@@ -16,6 +16,16 @@ in the :ref:`release-notes`.
 Fixes where mdrun could behave incorrectly
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Fix incorrect virial and pressure with perturbed atoms
+""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With free-energy calculations, perturbed non-bonded interactions would have
+incorrect virial contributions when interacting over a periodic boundary.
+This led to incorrect pressures. The effect would be small when only a few
+atoms were perturbed. This bug has been present in release 2025.0 to 2026.4.
+
+:issue:`5730`
+
 Fix race condition with stale shift vectors in GPU non-local nonbonded kernel
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
