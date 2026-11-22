@@ -247,23 +247,25 @@ int nm2type(int nnm, t_nm2type nm2t[], t_atoms* atoms, PreprocessingAtomTypes* a
         snew(match[i], maxbond);
     }
 
+    // Collect the bonded neighbors of every atom in one pass over the bonds, keeping
+    // the order of the bond list (a per-atom scan of all bonds is quadratic).
+    std::vector<std::vector<int>> neighbors(atoms->nr);
+    for (const auto& bond : bonds->interactionTypes)
+    {
+        const int ai = bond.ai();
+        const int aj = bond.aj();
+        neighbors[ai].push_back(aj);
+        neighbors[aj].push_back(ai);
+    }
+
     nresolved = 0;
     for (int i = 0; (i < atoms->nr); i++)
     {
         aname_i = *atoms->atomname[i];
         nb      = 0;
-        for (const auto& bond : bonds->interactionTypes)
+        for (const int neighbor : neighbors[i])
         {
-            int ai = bond.ai();
-            int aj = bond.aj();
-            if (ai == i)
-            {
-                bbb[nb++] = aj;
-            }
-            else if (aj == i)
-            {
-                bbb[nb++] = ai;
-            }
+            bbb[nb++] = neighbor;
         }
         if (nb != nbonds[i])
         {
