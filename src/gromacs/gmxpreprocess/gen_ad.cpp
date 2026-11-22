@@ -165,18 +165,10 @@ static void rm2par(std::vector<InteractionOfType>* p, peq eq)
         return;
     }
 
-    for (auto param = p->begin() + 1; param != p->end();)
-    {
-        auto prev = param - 1;
-        if (eq(*param, *prev))
-        {
-            param = p->erase(param);
-        }
-        else
-        {
-            ++param;
-        }
-    }
+    // Removes consecutive duplicates in a single pass. Each element is compared
+    // with the last one kept, exactly as the former element-by-element erase did,
+    // but without shifting the tail of the vector for every duplicate.
+    p->erase(std::unique(p->begin(), p->end(), eq), p->end());
 }
 
 static void cppar(ArrayRef<const InteractionOfType>                          types,
