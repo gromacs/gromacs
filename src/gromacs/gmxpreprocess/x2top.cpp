@@ -45,6 +45,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "gromacs/commandline/filenm.h"
@@ -67,6 +68,7 @@
 #include "gromacs/math/utilities.h"
 #include "gromacs/mdtypes/md_enums.h"
 #include "gromacs/pbcutil/pbc.h"
+#include "gromacs/selection/nbsearch.h"
 #include "gromacs/topology/atoms.h"
 #include "gromacs/topology/ifunc.h"
 #include "gromacs/topology/symtab.h"
@@ -124,6 +126,23 @@ static PbcType pbcTypeForCalculation(PbcType pbcType)
     return (pbcType == PbcType::No) ? PbcType::Unset : pbcType;
 }
 
+/*! \brief Return the longest distance at which is_bond() can still accept a bond.
+ *
+ * This is the longest bond length in the name-to-type table plus the 10% tolerance
+ * used by is_bond(), with a small margin for rounding. */
+static real maxBondSearchDistance(int nnm, const t_nm2type nmt[])
+{
+    double maxLength = 0;
+    for (int i = 0; i < nnm; i++)
+    {
+        for (int j = 0; j < nmt[i].nbonds; j++)
+        {
+            maxLength = std::max(maxLength, nmt[i].blen[j]);
+        }
+    }
+    return static_cast<real>(1.1 * maxLength + 1e-3);
+}
+
 static void mk_bonds(int                 nnm,
                      t_nm2type           nmt[],
                      t_atoms*            atoms,
@@ -134,38 +153,100 @@ static void mk_bonds(int                 nnm,
                      PbcType             pbcType,
                      matrix              box)
 {
-    int   i, j;
     t_pbc pbc;
-    rvec  dx;
-    real  dx2;
-
-    std::array<real, MAXFORCEPARAM> forceParam = { 0.0 };
     if (bPBC)
     {
         set_pbc(&pbc, pbcTypeForCalculation(pbcType), box);
     }
-    for (i = 0; (i < atoms->nr); i++)
-    {
-        for (j = i + 1; (j < atoms->nr); j++)
-        {
-            if (bPBC)
-            {
-                pbc_dx(&pbc, x[i], x[j], dx);
-            }
-            else
-            {
-                rvec_sub(x[i], x[j], dx);
-            }
 
-            dx2 = iprod(dx, dx);
-            if (is_bond(nnm, nmt, *atoms->atomname[i], *atoms->atomname[j], std::sqrt(dx2)))
+    // No bond lengths in the table means no bonds, and a zero cutoff would mean no cutoff
+    const real cutoff = maxBondSearchDistance(nnm, nmt);
+    if (atoms->nr < 2 || cutoff <= 1e-3)
+    {
+        return;
+    }
+
+    // Only pairs closer than the longest bond in the table can be bonded, so find those
+    // candidate pairs with a neighbor search instead of looping over all pairs.
+    //
+    // The neighbor search needs a periodic box to work on. A structure without a box gets a
+    // rectangular one, large enough that no atom pair gets closer than the cutoff through
+    // the periodic images, so that the pairs found are the same as without periodicity.
+    t_pbc             searchPbc;
+    std::vector<RVec> shiftedX;
+    const rvec*       searchX = x;
+    if (bPBC)
+    {
+        searchPbc = pbc;
+    }
+    else
+    {
+        RVec minX = { x[0][XX], x[0][YY], x[0][ZZ] };
+        RVec maxX = minX;
+        for (int i = 1; i < atoms->nr; i++)
+        {
+            for (int d = 0; d < DIM; d++)
             {
-                forceParam[0]             = std::sqrt(dx2);
-                std::vector<int> atomPair = { i, j };
-                add_param_to_list(bond, InteractionOfType(atomPair, forceParam));
-                nbond[i]++;
-                nbond[j]++;
+                minX[d] = std::min(minX[d], x[i][d]);
+                maxX[d] = std::max(maxX[d], x[i][d]);
             }
+        }
+        matrix searchBox = { { 0 } };
+        for (int d = 0; d < DIM; d++)
+        {
+            searchBox[d][d] = (maxX[d] - minX[d]) + 3 * cutoff;
+        }
+        shiftedX.resize(atoms->nr);
+        for (int i = 0; i < atoms->nr; i++)
+        {
+            for (int d = 0; d < DIM; d++)
+            {
+                shiftedX[i][d] = x[i][d] - minX[d] + cutoff;
+            }
+        }
+        searchX = as_rvec_array(shiftedX.data());
+        set_pbc(&searchPbc, PbcType::Xyz, searchBox);
+    }
+
+    AnalysisNeighborhood nb;
+    nb.setCutoff(cutoff);
+    AnalysisNeighborhoodSearch search =
+            nb.initSearch(&searchPbc, AnalysisNeighborhoodPositions(searchX, atoms->nr));
+    AnalysisNeighborhoodPairSearch pairSearch = search.startSelfPairSearch();
+
+    // The search returns the pairs in an unpredictable order and with unpredictable atom
+    // order within a pair. Sort them as (i < j) so that the bonds are added in the same
+    // order as a loop over all pairs would add them.
+    std::vector<std::pair<int, int>> candidates;
+    AnalysisNeighborhoodPair         pair;
+    while (pairSearch.findNextPair(&pair))
+    {
+        candidates.emplace_back(std::min(pair.refIndex(), pair.testIndex()),
+                                std::max(pair.refIndex(), pair.testIndex()));
+    }
+    std::sort(candidates.begin(), candidates.end());
+
+    std::array<real, MAXFORCEPARAM> forceParam = { 0.0 };
+    for (const auto& [i, j] : candidates)
+    {
+        // Calculate the distance as before, to get exactly the same bond lengths
+        rvec dx;
+        if (bPBC)
+        {
+            pbc_dx(&pbc, x[i], x[j], dx);
+        }
+        else
+        {
+            rvec_sub(x[i], x[j], dx);
+        }
+        const real distance = std::sqrt(iprod(dx, dx));
+        if (is_bond(nnm, nmt, *atoms->atomname[i], *atoms->atomname[j], distance))
+        {
+            forceParam[0]             = distance;
+            std::vector<int> atomPair = { i, j };
+            add_param_to_list(bond, InteractionOfType(atomPair, forceParam));
+            nbond[i]++;
+            nbond[j]++;
         }
     }
 }

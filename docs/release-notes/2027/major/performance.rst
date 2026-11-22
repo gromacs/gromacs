@@ -65,3 +65,14 @@ Currently, this feature is pending validation and requires explicit activation v
 ``GMX_GPU_TRIANGLE_CONSTRAINTS=1`` environment variable.
 
 :issue:`5665`
+
+``gmx x2top`` finds bonds much faster for large systems
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+:ref:`gmx x2top` generated the bonds from the distances by checking every pair of
+atoms. It now only checks the pairs that a neighbor search finds within the longest
+bond length of the name-to-type table, which makes this step scale linearly with the
+number of atoms instead of quadratically. The topologies are unchanged. For a
+structure with 12000 atoms, this step went from 9 minutes to a few seconds.
+
+:issue:`5794`

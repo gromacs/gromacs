@@ -158,6 +158,13 @@ TEST_F(X2topTest, OplsaaEthaneWrappedAcrossBoundary)
     runTest("ethane_wrapped.pdb", { "-ff", "oplsaa", "-name", "ETH" }, false);
 }
 
+TEST_F(X2topTest, OplsaaEthaneWithoutPeriodicBoundaries)
+{
+    // The bonds are found without a periodic box, for which the neighbor search needs
+    // a box of its own
+    runTest("ethane.pdb", { "-ff", "oplsaa", "-name", "ETH", "-nopbc" }, false);
+}
+
 TEST_F(X2topTest, OplsaaEthaneWithHydrogenAngleConstant)
 {
     runTest("ethane.pdb", { "-ff", "oplsaa", "-name", "ETH", "-kt", "300", "-ktH", "123" }, false);
