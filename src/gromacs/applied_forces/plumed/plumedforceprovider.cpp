@@ -122,9 +122,10 @@ try : plumed_(std::make_unique<PLMD::Plumed>())
        its default MPI_COMM_SELF, whose size is 1, and every replica concludes it
        is replica 0 of 1 -- so multi-replica biases silently act on one replica.
        PLUMED reads these arguments as MPI_Comm*. The intra-replica communicator
-       comes from the multi-simulation, because MpiComm::comm() is MPI_COMM_NULL
-       when the simulation has a single rank. GREX must be initialised before
-       setMPIComm. */
+       must contain only the PP ranks, which run PLUMED: GREX init is collective
+       on it, and PME-only ranks never call it. MpiComm::comm() is MPI_COMM_NULL
+       only when the simulation has a single rank, which is then the whole
+       simulation. GREX must be initialised before setMPIComm. */
     if (isMultiSim(options.ms_))
     {
 #if GMX_MPI
@@ -132,7 +133,9 @@ try : plumed_(std::make_unique<PLMD::Plumed>())
         {
             plumed_->cmd("GREX setMPIIntercomm", const_cast<MPI_Comm*>(&options.ms_->mainRanksComm_));
         }
-        plumed_->cmd("GREX setMPIIntracomm", const_cast<MPI_Comm*>(&options.ms_->simulationComm_));
+        MPI_Comm intraComm = options.mpiComm_->comm() != MPI_COMM_NULL ? options.mpiComm_->comm()
+                                                                       : options.ms_->simulationComm_;
+        plumed_->cmd("GREX setMPIIntracomm", &intraComm);
         plumed_->cmd("GREX init", nullptr);
 #endif
     }
