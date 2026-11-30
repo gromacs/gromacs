@@ -225,6 +225,9 @@ public:
      *
      * \param[in] topology     Topology data of system.
      * \param[in] inputRecord  Simulation parameters.
+     *
+     * \throws H5mdError if the name of a simulation group to be written to `/selections`
+     *         contains '/', which HDF5 reads as a path separator.
      */
     void setupFileFromInput(const gmx_mtop_t& topology, const t_inputrec& inputRecord);
 
@@ -237,6 +240,9 @@ public:
      * \param[in] selectionInds  Global particle indices for selection to setup
      *                           particle block for.
      * \param[in] selectionName  Name of selection to setup particle block for.
+     *
+     * \throws H5mdError if the name of a simulation group to be written to `/selections`
+     *         contains '/', which HDF5 reads as a path separator.
      */
     void setupFileFromInput(const gmx_mtop_t&   topology,
                             const t_inputrec&   inputRecord,
@@ -345,15 +351,15 @@ public:
 private:
     /*! \brief Copy simulation metadata from \p other to the current file.
      *
-     * Copies a selection of metadata for the /h5md group, including
-     * known groups in /h5md/modules.
+     * Copies a selection of metadata for the `/h5md` group, including
+     * known groups in `/h5md/modules`.
      *
-     * Entries in /h5md/author and /h5md/creator are unchanged, i.e.
+     * Entries in `/h5md/author` and `/h5md/creator` are unchanged, i.e.
      * will represent the current user instead of the original.
      *
-     * If \p copyTopology is true any known topology data groups will
-     * also be copied over. The MD parameters in /parameters are copied
-     * whatever \p copyTopology.
+     * If \p copyTopology is true any known topology data groups, and the
+     * selections in `/selections`, will also be copied over. The MD parameters
+     * in `/parameters` are copied whatever \p copyTopology.
      *
      * \param[in] other         File to copy metadata from.
      * \param[in] copyTopology  Whether to also copy topology data.
@@ -435,6 +441,27 @@ private:
      * \param[in] topology Molecular topology for the simulated system.
      */
     void setupBondConnectivity(const gmx_mtop_t& topology);
+
+    /*! \brief Write index-based selections derived from \ref SimulationGroups of
+     * \p topology to `/selections`.
+     *
+     * `/selections` holds index-based H5MD selections described at
+     * (https://gromacs.gitlab.io/h5md-biophysics/selection_groups.html). The selection names
+     * are unique and stores the global indices of its particles (similar to index .ndx file).
+     * A simulation group without particles is kept, since the MD parameters may name it.
+     * Nothing is written if there is no such simulation group.
+     *
+     * Create the following hierarchy (relative to the HDF5 root):
+     *
+     * /selections            (group for the index-based H5MD selections)
+     * \-- \<group_name\>      (one per unique simulation group name)
+     *
+     * \param[in] topology Molecular topology for the simulated system.
+     *
+     * \throws H5mdError if the name of such a simulation group contains '/', which HDF5 reads
+     *         as a path separator.
+     */
+    void setupSimulationGroups(const gmx_mtop_t& topology);
 };
 
 } // namespace gmx

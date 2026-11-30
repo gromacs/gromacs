@@ -52,6 +52,7 @@
 #include "gromacs/fileio/h5md/h5md_wrapper.h"
 #include "gromacs/mdtypes/inputrec.h"
 #include "gromacs/selection/selection.h"
+#include "gromacs/topology/index.h"
 #include "gromacs/topology/mtop_util.h"
 #include "gromacs/topology/topology.h"
 #include "gromacs/trajectory/trajectoryframe.h"
@@ -71,6 +72,7 @@
 #    include "h5md_framedatasetbuilder.h"
 #    include "h5md_group.h"
 #    include "h5md_guard.h"
+#    include "h5md_indexgroup.h"
 #    include "h5md_kvtree_writer.h"
 #    include "h5md_mdparameters.h"
 #    include "h5md_particleblock.h"
@@ -133,6 +135,8 @@ constexpr char c_h5mdTopologyGroupPath[] = "/topology";
 constexpr char c_h5mdConnectivityGroupPath[] = "/connectivity";
 //! \brief Path to the group of the MD parameters from the file root.
 constexpr char c_h5mdParametersGroupPath[] = "/parameters";
+//! \brief Path to the group of the selections from the file root.
+constexpr char c_h5mdSelectionsGroupPath[] = "/selections";
 //! \brief Unit for position data for simulations produced by mdrun.
 constexpr char c_positionUnit[] = "nm";
 //! \brief Unit for velocity data for simulations produced by mdrun.
@@ -602,6 +606,24 @@ void H5md::setupBondConnectivity(const gmx_mtop_t& topology)
 }
 
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+void H5md::setupSimulationGroups(const gmx_mtop_t& topology)
+{
+#if GMX_USE_HDF5
+    const std::vector<IndexGroup> indexGroups =
+            convertSimulationGroupsToIndexGroups(topology.groups, topology.natoms);
+    if (indexGroups.empty())
+    {
+        return;
+    }
+    const auto [selectionsGroup, selectionsGroupGuard] =
+            makeH5mdGroupGuard(createGroup(file_, c_h5mdSelectionsGroupPath));
+    writeIndexGroups(selectionsGroup, indexGroups);
+#else
+    GMX_UNUSED_VALUE(topology);
+#endif
+}
+
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 void H5md::setupModules()
 {
 #if GMX_USE_HDF5
@@ -636,6 +658,7 @@ void H5md::setupFileFromInput(const gmx_mtop_t&   topology,
     setupParticleBlockForGroup(topology, selectionInds, selectionName, inputRecord);
     setupSystemTopology(topology);
     setupBondConnectivity(topology);
+    setupSimulationGroups(topology);
 #else
     GMX_UNUSED_VALUE(topology);
     GMX_UNUSED_VALUE(inputRecord);
@@ -774,7 +797,7 @@ void H5md::copyMetaDataFromFile(const H5md& other, const bool copyTopology)
 {
 #if GMX_USE_HDF5
     // Helper to create full paths to a H5MD module from its name,
-    // i.e. from '<name>' to '/h5md/modules/<name>'
+    // i.e. from `<name>` to `/h5md/modules/<name>`
     auto pathToModule = [&](const char* moduleName) -> std::string
     { return joinStrings({ c_h5mdMetaDataGroupName, c_h5mdModulesGroupName, moduleName }, "/"); };
 
@@ -789,6 +812,7 @@ void H5md::copyMetaDataFromFile(const H5md& other, const bool copyTopology)
     {
         objectsToCopy.push_back(c_h5mdTopologyGroupPath);
         objectsToCopy.push_back(c_h5mdConnectivityGroupPath);
+        objectsToCopy.push_back(c_h5mdSelectionsGroupPath);
     }
 
     // To copy nested paths we need to set the option to create intermediate

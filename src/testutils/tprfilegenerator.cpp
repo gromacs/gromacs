@@ -97,6 +97,15 @@ void TprAndFileManager::setTopology(const std::filesystem::path& name)
     topology_ = name;
 }
 
+void TprAndFileManager::setIndexFile(const std::filesystem::path& name)
+{
+    if (hasGeneratedTpr_)
+    {
+        GMX_THROW(APIError("Cannot set file name after a TPR file has been generated"));
+    }
+    indexFile_ = name;
+}
+
 const std::filesystem::path& TprAndFileManager::tprName() const
 {
     if (!hasGeneratedTpr_)
@@ -110,6 +119,10 @@ const std::filesystem::path& TprAndFileManager::tprName() const
         if (!positionRestraints_.empty())
         {
             caller.addOption("-r", fileManager_.getInputFilePath(positionRestraints_));
+        }
+        if (!indexFile_.empty())
+        {
+            caller.addOption("-n", fileManager_.getInputFilePath(indexFile_));
         }
         caller.addOption("-o", tprFileName_);
         // Ensure mdout.mdp file is cleaned up

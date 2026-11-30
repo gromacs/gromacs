@@ -76,6 +76,8 @@ public:
 
     //! Set the path to the topology file (-p for grompp)
     void setTopology(const std::filesystem::path& name);
+    //! Set the path to the index file (-n for grompp)
+    void setIndexFile(const std::filesystem::path& name);
 
     /*! \brief Construct a .tpr file and return a path to it.
      *
@@ -115,6 +117,8 @@ private:
 
     //! Topology file (-p)
     std::filesystem::path topology_;
+    //! Index file (-n), only used if not-empty
+    std::filesystem::path indexFile_;
 };
 
 } // namespace test
