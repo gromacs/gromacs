@@ -179,13 +179,19 @@ static interaction_const_t setupInteractionConst(const NbnxmKernelBenchOptions& 
 {
     interaction_const_t ic;
 
-    ic.vdw.type     = VanDerWaalsType::Cut;
-    ic.vdw.modifier = InteractionModifiers::PotShift;
-    ic.vdw.cutoff   = options.pairlistCutoff;
+    // The interaction modifier selected with -interactmodifier applies to the LJ interactions.
+    // The switch modifiers need a switch distance, we use a typical ratio to the cut-off.
+    const real c_switchDistanceFraction = static_cast<real>(0.8);
+
+    ic.vdw.type           = VanDerWaalsType::Cut;
+    ic.vdw.modifier       = convertInteractionModifiers(options.interactionModifier);
+    ic.vdw.cutoff         = options.pairlistCutoff;
+    ic.vdw.switchDistance = c_switchDistanceFraction * options.pairlistCutoff;
+    ic.vdw                = setVdwModifierConstants(ic.vdw);
 
     ic.coulomb.type = (options.coulombType == NbnxmBenchMarkCoulomb::Pme ? CoulombInteractionType::Pme
                                                                          : CoulombInteractionType::RF);
-    ic.coulomb.modifier = convertInteractionModifiers(options.interactionModifier);
+    ic.coulomb.modifier = InteractionModifiers::PotShift;
     ic.coulomb.cutoff   = options.pairlistCutoff;
 
     // Reaction-field with reactionFieldPermitivity=inf

@@ -75,6 +75,21 @@ TEST(NonbondedBenchTest, BasicEndToEndTest)
                       &gmx::NonbondedBenchmarkInfo::create, &cmdline));
 }
 
+TEST(NonbondedBenchTest, EndToEndTestWithInteractionModifiers)
+{
+    for (const char* const modifier : { "PotSwitch", "ForceSwitch" })
+    {
+        const char* const command[] = { "nonbonded-benchmark" };
+        CommandLine       cmdline(command);
+        cmdline.addOption("-iter", 1);
+        cmdline.addOption("-size", 1);
+        cmdline.addOption("-warmup", 0);
+        cmdline.addOption("-interactmodifier", modifier);
+        EXPECT_EQ(0, gmx::test::CommandLineTestHelper::runModuleFactory(&gmx::NonbondedBenchmarkInfo::create, &cmdline))
+                << "with modifier " << modifier;
+    }
+}
+
 } // namespace
 } // namespace test
 } // namespace gmx

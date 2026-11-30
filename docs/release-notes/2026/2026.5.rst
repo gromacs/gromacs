@@ -208,6 +208,17 @@ versions 2025.0 to 2026.4.
 
 :issue:`5807`
 
+Fixed interaction modifier in ``gmx nonbonded-benchmark``
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+The ``-interactmodifier`` option of ``gmx nonbonded-benchmark`` set the
+modifier of the Coulomb interactions instead of that of the Lennard-Jones
+interactions, so the ``PotSwitch`` and ``ForceSwitch`` options timed
+the ``PotShift`` kernel. Now the modifier is applied to the Lennard-Jones
+interactions, with a switch distance of 0.8 times the cut-off distance, and the
+corresponding shift and switch constants are set.
+This has been present in versions 2026.0 to 2026.4.
+
 Fixes that affect portability
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
