@@ -57,6 +57,7 @@
 #include "gromacs/fileio/h5md/h5md_framedatasetbuilder.h"
 #include "gromacs/fileio/h5md/h5md_group.h"
 #include "gromacs/fileio/h5md/h5md_guard.h"
+#include "gromacs/fileio/h5md/h5md_indexgroup.h"
 #include "gromacs/fileio/h5md/h5md_topologycompound.h"
 #include "gromacs/fileio/h5md/tests/h5mdtestbase.h"
 #include "gromacs/mdtypes/inputrec.h"
@@ -92,6 +93,20 @@ constexpr matrix c_unusedBox = { { -1.0, -1.0, -1.0 }, { -1.0, -1.0, -1.0 }, { -
 // Helper variables
 constexpr int64_t oneParticle    = 1;
 constexpr int64_t sevenParticles = 7;
+
+//! \brief Read the solvated alanine dipeptide into \p mtop, with Protein and Water as T-coupling groups.
+void readTopologyWithSimulationGroups(gmx_mtop_t* mtop)
+{
+    const std::string mdpSettings =
+            "t-coupl = v-rescale\n"
+            "tc-grps = Protein Water\n"
+            "tau-t = 0.1 0.1\n"
+            "ref-t = 300 300\n";
+    TprAndFileManager tprFileHandle("alanine_vsite_solvated", mdpSettings);
+    tprFileHandle.setIndexFile("alanine_vsite_solvated.ndx");
+    bool haveTopology;
+    readConfAndTopology(tprFileHandle.tprName(), &haveTopology, mtop, nullptr, nullptr, nullptr, nullptr);
+}
 
 /*! \brief Test that opening (creating a new), closing, re-opening and closing
  * an H5MD file works
@@ -441,6 +456,32 @@ TEST_F(H5mdIoTest, SetupFromOtherFileCopiesSystemTopology)
     EXPECT_TRUE(objectExists(fileid(), "/topology/SOL/particle_data"));
 }
 
+TEST_F(H5mdIoTest, SetupFromOtherFileCopiesSimulationGroupsOnlyForTheWholeSystem)
+{
+    gmx_mtop_t mtop;
+    readTopologyWithSimulationGroups(&mtop);
+    t_inputrec inputRecord;
+
+    TestFileManager             fileManager;
+    const std::filesystem::path otherFileName = fileManager.getTemporaryFilePath("other.h5md");
+    {
+        H5md other(otherFileName, H5mdFileMode::Write);
+        other.setupFileFromInput(mtop, inputRecord);
+        const std::vector<RVec> positions(mtop.natoms, { 0.0, 0.0, 0.0 });
+        other.writeNextFrame(positions, {}, {}, c_unusedBox, 0, 0.0, std::nullopt);
+    }
+    const H5md other(otherFileName, H5mdFileMode::Read);
+
+    file().setupFromOtherFile(other, {}, "system");
+    EXPECT_TRUE(objectExists(fileid(), "/selections/Protein"));
+
+    // The indices of the selections are global, so a subset of the system gets none
+    H5md subsetFile(fileManager.getTemporaryFilePath("subset.h5md"), H5mdFileMode::Write);
+    const std::vector<int> subsetIndices = { 0, 1, 2 };
+    subsetFile.setupFromOtherFile(other, subsetIndices, "system");
+    EXPECT_FALSE(objectExists(subsetFile.fileid(), "/selections"));
+}
+
 TEST_F(H5mdIoTest, SetupFileFromInputThrowsForNoAtoms)
 {
     gmx_mtop_t mtop;
@@ -604,6 +645,28 @@ TEST_F(H5mdIoTest, SetupFileFromInputTopologyWritingSkipsEmptyTopology)
     t_inputrec inputRecord;
     file().setupFileFromInput(mtop, inputRecord);
     EXPECT_THROW_GMX(openGroup(fileid(), "/topology"), H5mdError);
+}
+
+TEST_F(H5mdIoTest, SetupFileFromInputWritesSimulationGroupsAsSelections)
+{
+    gmx_mtop_t mtop;
+    readTopologyWithSimulationGroups(&mtop);
+    t_inputrec inputRecord;
+
+    file().setupFileFromInput(mtop, inputRecord);
+
+    const auto [selections, selectionsGuard] =
+            makeH5mdGroupGuard(openGroup(fileid(), "/selections"));
+    EXPECT_EQ(getNamesOfIndexGroups(selections), (std::vector<std::string>{ "Protein", "Water" }));
+}
+
+TEST_F(H5mdIoTest, SetupFileFromInputWritesNothingWithoutSimulationGroups)
+{
+    gmx_mtop_t mtop;
+    mtop.natoms = 1;
+    t_inputrec inputRecord;
+    file().setupFileFromInput(mtop, inputRecord);
+    EXPECT_FALSE(objectExists(fileid(), "/selections"));
 }
 
 TEST_F(H5mdIoTest, BoxGroupForPbcXyz)
