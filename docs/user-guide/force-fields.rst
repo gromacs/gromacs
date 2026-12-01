@@ -19,8 +19,8 @@ AMBER
 * AMBER99SB
 * AMBER99SB-ILDN
 * AMBER03
-* AMBER14SB (with OL24 DNA and OL3 RNA)
-* AMBER19SB (with OL24 DNA and OL3 RNA)
+* AMBER14SB (with OL24 DNA, OL3 RNA, and Lipid21)
+* AMBER19SB (with OL24 DNA, OL3 RNA, and Lipid21)
 * AMBERGS
 
 If you intend to use AMBER19SB in |Gromacs|, please use the OPC or OPC3 model for water molecules.

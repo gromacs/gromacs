@@ -1,4 +1,4 @@
-AMBER14SB protein, OL24/OL3 nucleic (Maier, J. A. et al. JCTC 11, 3696–3713, 2015 / Miletic, V. et al. JCTC, 2026)
+AMBER14SB protein, OL24/OL3 nucleic, Lipid21 (Maier, J. A. et al. JCTC 11, 3696–3713, 2015 / Miletic, V. et al. JCTC, 2026)
 
 ********************************************************************
 * Amber ff14SB port, converted and validated by                    *
@@ -25,5 +25,10 @@ AMBER14SB protein, OL24/OL3 nucleic (Maier, J. A. et al. JCTC 11, 3696–3713, 2
 * Calculations of Glycosidic Torsion Profiles. J. Chem. Theory     *
 * Comput. 7, 2886–2902 (2011). doi:10.1021/ct200162x               *
 * and the references at https://fch.upol.cz/ff_ol/                 *
+*                                                                  *
+* Lipids use Amber Lipid21, see                                    *
+* Dickson, C. J. et al. Lipid21: Complex Lipid Membrane            *
+* Simulations with AMBER. J. Chem. Theory Comput. 18, 1726–1736    *
+* (2022). doi:10.1021/acs.jctc.1c01217                             *
 ********************************************************************
 

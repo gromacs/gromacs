@@ -376,3 +376,38 @@
     C7       6         12.01    0.0000   A   0.339966950842   0.457729600000
     C2       6         12.01    0.0000   A   0.339966950842   0.359824000000
     C1       6         12.01    0.0000   A   0.339966950842   0.359824000000
+; Lipid21
+    cA       6         12.01    0.0000   A   0.339966950842   0.457729600000
+    cB       6         12.01    0.0000   A   0.339966950842   0.359824000000
+    cC       6         12.01    0.0000   A   0.339966950842   0.359824000000
+    cD       6         12.01    0.0000   A   0.339966950842   0.457729600000
+; cDa is cD bonded to a cB (GROMACS only), so that cDa-cDa 1-4 pairs are not scaled by 1/6
+   cDa       6         12.01    0.0000   A   0.339966950842   0.457729600000
+    hA       1         1.008    0.0000   A   0.264953278775   0.065688800000
+    hB       1         1.008    0.0000   A   0.222724679535   0.029288000000
+    hE       1         1.008    0.0000   A   0.247135304412   0.065688800000
+    hL       1         1.008    0.0000   A   0.260142425697   0.041840000000
+    hN       1         1.008    0.0000   A   0.106907846177   0.065688800000
+    hO       1         1.008    0.0000   A   0.106907846177   0.065688800000
+    hX       1         1.008    0.0000   A   0.195997717991   0.065688800000
+    nA       7         14.01    0.0000   A   0.324999852378   0.711280000000
+    nN       7         14.01    0.0000   A   0.324999852378   0.711280000000
+    oC       8          16.0    0.0000   A   0.295992190115   0.878640000000
+    oH       8          16.0    0.0000   A   0.306647338784   0.880313600000
+    oO       8          16.0    0.0000   A   0.295992190115   0.878640000000
+    oP       8          16.0    0.0000   A   0.295992190115   0.878640000000
+    oS       8          16.0    0.0000   A   0.300001234347   0.711280000000
+    oT       8          16.0    0.0000   A   0.300001234347   0.711280000000
+    pA      15         30.97    0.0000   A   0.374177461619   0.836800000000
+
+[ pairtypes ]
+; Lipid21 scales 1-4 vdW by 1/SCNB = 1/6 along cD-cD-cD-cD only. cDa is a cD bonded to
+; a cB; cDa-cDa pairs (across a cis double bond) use the default fudgeLJ = 0.5.
+; Pairs listed here are not scaled by fudgeLJ: their sigma is that of cD, and their
+; epsilon is that of cD divided by SCNB (0.4577296 / 6 = 0.0762882667).
+; Limitation: two cDa atoms that are 1-4 through saturated carbons (cDa-cD-cD-cDa, two
+; double bonds four sp3 carbons apart) also get 0.5, where Lipid21 uses 1/6. No Lipid21
+; residue has this; a molecule that does needs an explicit [ pairs ] entry for that pair,
+; with the cD cD parameters below.
+    cD    cD    1   0.339966950842   0.076288266667
+    cD   cDa    1   0.339966950842   0.076288266667

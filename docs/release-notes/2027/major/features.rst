@@ -190,10 +190,14 @@ change until the specification reaches version 1.0.
 This feature is experimental for |Gromacs| 2027.
 
 
-AMBER14SB and AMBER19SB now include OL24 DNA and OL3 RNA
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+AMBER14SB and AMBER19SB now include OL24 DNA, OL3 RNA, and Lipid21
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-AMBER14SB and AMBER19SB now include Amber OL24 for DNA and OL3 for RNA.
+AMBER14SB and AMBER19SB now include Amber OL24 for DNA, OL3 for RNA,
+and Lipid21 for lipids. Lipid21 represents each supported
+glycerophospholipid as three consecutive residues in the input file.
+List the sn-1 tail, the head group residue, and the sn-2 tail in
+that order, e.g. ``PA PC OL`` for POPC.
 
 Nucleic acid residue topologies use the PDB version 3 atom names, e.g.
 ``OP1``, ``H5'``, and ``H5''``. Legacy |Gromacs| names such as ``O1P``,

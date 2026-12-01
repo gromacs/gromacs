@@ -376,3 +376,24 @@ Th4+_tip4pew    232.04
 C7           12.01             
 C2           12.01             
 C1           12.01             
+cA           12.01             
+cB           12.01             
+cC           12.01             
+cD           12.01             
+cDa          12.01              ; cD bonded to a cB (GROMACS only), see [ pairtypes ] in ffnonbonded.itp
+hA           1.008             
+hB           1.008             
+hE           1.008             
+hL           1.008             
+hN           1.008             
+hO           1.008             
+hX           1.008             
+nA           14.01             
+nN           14.01             
+oC           16.0              
+oH           16.0              
+oO           16.0              
+oP           16.0              
+oS           16.0              
+oT           16.0              
+pA           30.97             

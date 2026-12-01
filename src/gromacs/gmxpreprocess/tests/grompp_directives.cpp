@@ -40,11 +40,15 @@
 
 #include "gmxpre.h"
 
+#include <cmath>
+
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -57,6 +61,7 @@
 #include "gromacs/topology/ifunc.h"
 #include "gromacs/topology/topology.h"
 #include "gromacs/utility/futil.h"
+#include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/textreader.h"
 #include "gromacs/utility/textwriter.h"
 
@@ -612,6 +617,51 @@ TEST_F(GromppChargeScalingTest, NeutralSystemHasNoNetCharge)
     // grompp would stop on the warning about a net charge with PME, see the comment in
     // charge-scaling-neutral.top, so it is enough that it succeeds
     runGrompp("charge-scaling-neutral", "coulombtype = PME\n");
+}
+
+/*! \brief Tests that grompp applies the Lipid21 pair types of AMBER19SB
+ *
+ * Lipid21 scales 1-4 Lennard-Jones interactions by 1/6 only between atoms
+ * of type cD and cDa, which the [ pairtypes ] of the force field implement,
+ * and by fudgeLJ = 1/2 otherwise. The topology includes the force field, so
+ * this also tests that grompp applies its charge-scaling-factor.
+ */
+TEST_F(GromppChargeScalingTest, Amber19sbAppliesLipid21PairTypes)
+{
+    const auto  mtop    = readTopology(runGrompp("lipid21-pairs", ""));
+    const auto& moltype = mtop->moltype[mtop->molblock[0].type];
+
+    constexpr double c_amberChargeScalingFactor = 0.99998268990523353;
+    ASSERT_EQ(moltype.atoms.nr, 9);
+    EXPECT_REAL_EQ(0.5 * c_amberChargeScalingFactor, moltype.atoms.atom[0].q);
+    EXPECT_REAL_EQ(-0.5 * c_amberChargeScalingFactor, moltype.atoms.atom[8].q);
+
+    // Lennard-Jones parameters of cD, cDa, and cB in ffnonbonded.itp
+    constexpr double c_sigma     = 0.339966950842;
+    constexpr double c_epsilonCD = 0.4577296;
+    constexpr double c_epsilonCB = 0.359824;
+    // Expected epsilon for each pair, by the zero-based indices of its atoms
+    const std::map<std::pair<int, int>, double> expectedEpsilons = {
+        { { 0, 3 }, c_epsilonCD / 6 },                            // cD-cD
+        { { 1, 4 }, c_epsilonCD / 6 },                            // cD-cDa
+        { { 2, 5 }, 0.5 * std::sqrt(c_epsilonCD * c_epsilonCB) }, // cD-cB
+        { { 4, 7 }, 0.5 * c_epsilonCD },                          // cDa-cDa, across the double bond
+    };
+
+    const auto& pairs = moltype.ilist[InteractionFunction::LennardJones14];
+    ASSERT_EQ(pairs.size(), 3 * static_cast<int>(expectedEpsilons.size()));
+    for (int i = 0; i < pairs.size(); i += 3)
+    {
+        const std::pair<int, int> atoms{ pairs.iatoms[i + 1], pairs.iatoms[i + 2] };
+        SCOPED_TRACE(formatString("Pair of atoms %d and %d", atoms.first + 1, atoms.second + 1));
+        ASSERT_EQ(expectedEpsilons.count(atoms), 1);
+        const double     epsilon = expectedEpsilons.at(atoms);
+        const double     c6      = 4 * epsilon * std::pow(c_sigma, 6);
+        const double     c12     = 4 * epsilon * std::pow(c_sigma, 12);
+        const t_iparams& params  = mtop->ffparams.iparams[pairs.iatoms[i]];
+        EXPECT_REAL_EQ_TOL(c6, params.lj14.c6A, relativeToleranceAsFloatingPoint(c6, 1e-6));
+        EXPECT_REAL_EQ_TOL(c12, params.lj14.c12A, relativeToleranceAsFloatingPoint(c12, 1e-6));
+    }
 }
 
 //! Values of the charge-scaling-factor that grompp should reject

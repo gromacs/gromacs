@@ -1,0 +1,1478 @@
+[ bondedtypes ]
+; Column 1 : default bondtype
+; Column 2 : default angletype
+; Column 3 : default proper dihedraltype
+; Column 4 : default improper dihedraltype
+; Column 5 : This controls the generation of dihedrals from the bonding.
+;            All possible dihedrals are generated automatically. A value of
+;            1 here means that all these are retained. A value of
+;            0 here requires generated dihedrals be removed if
+;              * there are any dihedrals on the same central atoms
+;                specified in the residue topology, or
+;              * there are other identical generated dihedrals
+;                sharing the same central atoms, or
+;              * there are other generated dihedrals sharing the
+;                same central bond that have fewer hydrogen atoms
+; Column 6 : number of neighbors to exclude from non-bonded interactions
+; Column 7 : 1 = generate 1,4 interactions between pairs of hydrogen atoms
+;            0 = do not generate such
+; Column 8 : 1 = remove proper dihedrals if found centered on the same
+;                bond as an improper dihedral
+;            0 = do not generate such
+; Column 9 : 1 = ensure that residue names are replaced with residue types
+;            0 = permit keeping original residue names
+; bonds  angles  dihedrals  impropers all_dihedrals nrexcl HH14 RemoveDih
+1 1 9 4 1 3 1 0 0
+
+[ AR ]
+ [ atoms ]
+  C116   cDa           0.039100             1
+  H16R   hL            0.028848             2
+  H16S   hL            0.028848             3
+  C115   cB            -0.244149            4
+  H15R   hB            0.132793             5
+  C114   cB            -0.224769            6
+  H14R   hB            0.129616             7
+  C113   cDa           0.058197             8
+  H13R   hL            0.061350             9
+  H13S   hL            0.061350            10
+  C112   cB            -0.220164           11
+  H12R   hB            0.131986            12
+  C111   cB            -0.228704           13
+  H11R   hB            0.131341            14
+  C110   cDa           0.095406            15
+  H10R   hL            0.051140            16
+  H10S   hL            0.051140            17
+  C19    cB            -0.228694           18
+  H9R    hB            0.132167            19
+  C18    cB            -0.228527           20
+  H8R    hB            0.134735            21
+  C17    cDa           0.055784            22
+  H7R    hL            0.062775            23
+  H7S    hL            0.062775            24
+  C16    cB            -0.206786           25
+  H6R    hB            0.129858            26
+  C15    cB            -0.267890           27
+  H5R    hB            0.143577            28
+  C14    cDa           0.031382            29
+  H4R    hL            0.038708            30
+  H4S    hL            0.038708            31
+  C13    cD            0.025626            32
+  H3R    hL            0.025117            33
+  H3S    hL            0.025117            34
+  C12    cD            -0.123935           35
+  H2R    hL            0.024535            36
+  H2S    hL            0.024535            37
+  C117   cD            -0.028398           45
+  H17R   hL            0.019581            46
+  H17S   hL            0.019581            47
+  C118   cD            -0.019772           48
+  H18R   hL            0.014218            49
+  H18S   hL            0.014218            50
+  C119   cD            0.024957            51
+  H19R   hL            0.005426            52
+  H19S   hL            0.005426            53
+  C120   cD            -0.109302           54
+  H20R   hL            0.023723            55
+  H20S   hL            0.023723            56
+  H20T   hL            0.023723            57
+ [ bonds ]
+  C116   H16R
+  C116   H16S
+  C116   C115
+  C116   C117
+  C115   H15R
+  C115   C114
+  C114   H14R
+  C114   C113
+  C113   H13R
+  C113   H13S
+  C113   C112
+  C112   H12R
+  C112   C111
+  C111   H11R
+  C111   C110
+  C110   H10R
+  C110   H10S
+  C110   C19 
+  C19    H9R 
+  C19    C18 
+  C18    H8R 
+  C18    C17 
+  C17    H7R 
+  C17    H7S 
+  C17    C16 
+  C16    H6R 
+  C16    C15 
+  C15    H5R 
+  C15    C14 
+  C14    H4R 
+  C14    H4S 
+  C14    C13 
+  C13    H3R 
+  C13    H3S 
+  C13    C12 
+  C12    H2R 
+  C12    H2S 
+  C117   H17R
+  C117   H17S
+  C117   C118
+  C118   H18R
+  C118   H18S
+  C118   C119
+  C119   H19R
+  C119   H19S
+  C119   C120
+  C120   H20R
+  C120   H20S
+  C120   H20T
+ [ impropers ]
+ C111  C113  C112  H12R
+ C112  C110  C111  H11R
+ C114  C116  C115  H15R
+ C115  C113  C114  H14R
+ C15   C17   C16   H6R
+ C16   C14   C15   H5R
+ C18   C110  C19   H9R
+ C19   C17   C18   H8R
+
+
+[ CHL ]
+ [ atoms ]
+  C1     cA            -0.247736            1
+  H11    hA            0.048772             2
+  H12    hA            0.048772             3
+  C2     cA            -0.061498            4
+  H21    hA            0.048128             5
+  H22    hA            0.048128             6
+  C3     cA            0.400362             7
+  H31    hE            -0.008510            8
+  C4     cA            -0.237134            9
+  H41    hA            0.100619            10
+  H42    hA            0.100619            11
+  C5     cB            -0.257515           12
+  C6     cB            -0.243730           13
+  H61    hB            0.148607            14
+  C7     cA            -0.075453           15
+  H71    hA            0.051297            16
+  H72    hA            0.051297            17
+  C8     cA            0.017835            18
+  H81    hA            0.028120            19
+  C9     cA            -0.029839           20
+  H91    hA            -0.003361           21
+  C10    cA            0.546470            22
+  C11    cA            -0.127715           23
+  H111   hA            0.040257            24
+  H112   hA            0.040257            25
+  C12    cA            -0.158054           26
+  H121   hA            0.007687            27
+  H122   hA            0.007687            28
+  C13    cA            0.583692            29
+  C14    cA            0.013753            30
+  H141   hA            0.004469            31
+  C15    cA            -0.185047           32
+  H151   hA            0.041228            33
+  H152   hA            0.041228            34
+  C16    cA            -0.082919           35
+  H161   hA            0.027639            36
+  H162   hA            0.027639            37
+  C17    cA            -0.051767           38
+  H171   hA            -0.030436           39
+  C18    cA            -0.536004           40
+  H181   hA            0.103623            41
+  H182   hA            0.103623            42
+  H183   hA            0.103623            43
+  C19    cA            -0.352218           44
+  H191   hA            0.072469            45
+  H192   hA            0.072469            46
+  H193   hA            0.072469            47
+  C20    cD            0.178752            48
+  H201   hL            -0.016015           49
+  C21    cD            -0.427968           50
+  H211   hL            0.099219            51
+  H212   hL            0.099219            52
+  H213   hL            0.099219            53
+  C22    cD            -0.050256           54
+  H221   hL            0.009445            55
+  H222   hL            0.009445            56
+  C23    cD            0.078665            57
+  H231   hL            -0.007957           58
+  H232   hL            -0.007957           59
+  C24    cD            -0.282133           60
+  H241   hL            0.062972            61
+  H242   hL            0.062972            62
+  C25    cD            0.450601            63
+  H251   hL            -0.049128           64
+  C26    cD            -0.449300           65
+  H261   hL            0.099869            66
+  H262   hL            0.099869            67
+  H263   hL            0.099869            68
+  C27    cD            -0.449300           69
+  H271   hL            0.099869            70
+  H272   hL            0.099869            71
+  H273   hL            0.099869            72
+  O1     oH            -0.766581           73
+  HO1    hO            0.442970            74
+ [ bonds ]
+  C1     H11 
+  C1     H12 
+  C1     C2  
+  C1     C10 
+  C2     H21 
+  C2     H22 
+  C2     C3  
+  C3     H31 
+  C3     C4  
+  C3     O1  
+  C4     H41 
+  C4     H42 
+  C4     C5  
+  C5     C6  
+  C5     C10 
+  C6     H61 
+  C6     C7  
+  C7     H71 
+  C7     H72 
+  C7     C8  
+  C8     H81 
+  C8     C9  
+  C8     C14 
+  C9     H91 
+  C9     C10 
+  C9     C11 
+  C10    C19 
+  C11    H111
+  C11    H112
+  C11    C12 
+  C12    H121
+  C12    H122
+  C12    C13 
+  C13    C14 
+  C13    C17 
+  C13    C18 
+  C14    H141
+  C14    C15 
+  C15    H151
+  C15    H152
+  C15    C16 
+  C16    H161
+  C16    H162
+  C16    C17 
+  C17    H171
+  C17    C20 
+  C18    H181
+  C18    H182
+  C18    H183
+  C19    H191
+  C19    H192
+  C19    H193
+  C20    H201
+  C20    C21 
+  C20    C22 
+  C21    H211
+  C21    H212
+  C21    H213
+  C22    H221
+  C22    H222
+  C22    C23 
+  C23    H231
+  C23    H232
+  C23    C24 
+  C24    H241
+  C24    H242
+  C24    C25 
+  C25    H251
+  C25    C26 
+  C25    C27 
+  C26    H261
+  C26    H262
+  C26    H263
+  C27    H271
+  C27    H272
+  C27    H273
+  O1     HO1 
+ [ impropers ]
+ C4    C10   C5    C6
+ C7    C5    C6    H61
+
+[ DHA ]
+ [ atoms ]
+  C116   cB            -0.233897            1
+  H16R   hB            0.133812             2
+  C115   cDa           0.069215             3
+  H15R   hL            0.058341             4
+  H15S   hL            0.058341             5
+  C114   cB            -0.240419            6
+  H14R   hB            0.138337             7
+  C113   cB            -0.218668            8
+  H13R   hB            0.131575             9
+  C112   cDa           0.085245            10
+  H12R   hL            0.053422            11
+  H12S   hL            0.053422            12
+  C111   cB            -0.241205           13
+  H11R   hB            0.136308            14
+  C110   cB            -0.221433           15
+  H10R   hB            0.133628            16
+  C19    cDa           0.089043            17
+  H9R    hL            0.054255            18
+  H9S    hL            0.054255            19
+  C18    cB            -0.226254           20
+  H8R    hB            0.128147            21
+  C17    cB            -0.220895           22
+  H7R    hB            0.139863            23
+  C16    cDa           0.060337            24
+  H6R    hL            0.063515            25
+  H6S    hL            0.063515            26
+  C15    cB            -0.214845           27
+  H5R    hB            0.132504            28
+  C14    cB            -0.287059           29
+  H4R    hB            0.154038            30
+  C13    cDa           0.120999            31
+  H3R    hL            0.026097            32
+  H3S    hL            0.026097            33
+  C12    cD            -0.142937           34
+  H2R    hL            0.037544            35
+  H2S    hL            0.037544            36
+  C117   cB            -0.216499           44
+  H17R   hB            0.132121            45
+  C118   cDa           0.092718            46
+  H18R   hL            0.053227            47
+  H18S   hL            0.053227            48
+  C119   cB            -0.246833           49
+  H19R   hB            0.136323            50
+  C120   cB            -0.240216           51
+  H20R   hB            0.133048            52
+  C121   cDa           0.122022            53
+  H21R   hL            0.010042            54
+  H21S   hL            0.010042            55
+  C122   cD            -0.108913           56
+  H22R   hL            0.025968            57
+  H22S   hL            0.025968            58
+  H22T   hL            0.025968            59
+ [ bonds ]
+  C116   H16R
+  C116   C115
+  C116   C117
+  C115   H15R
+  C115   H15S
+  C115   C114
+  C114   H14R
+  C114   C113
+  C113   H13R
+  C113   C112
+  C112   H12R
+  C112   H12S
+  C112   C111
+  C111   H11R
+  C111   C110
+  C110   H10R
+  C110   C19 
+  C19    H9R 
+  C19    H9S 
+  C19    C18 
+  C18    H8R 
+  C18    C17 
+  C17    H7R 
+  C17    C16 
+  C16    H6R 
+  C16    H6S 
+  C16    C15 
+  C15    H5R 
+  C15    C14 
+  C14    H4R 
+  C14    C13 
+  C13    H3R 
+  C13    H3S 
+  C13    C12 
+  C12    H2R 
+  C12    H2S 
+  C117   H17R
+  C117   C118
+  C118   H18R
+  C118   H18S
+  C118   C119
+  C119   H19R
+  C119   C120
+  C120   H20R
+  C120   C121
+  C121   H21R
+  C121   H21S
+  C121   C122
+  C122   H22R
+  C122   H22S
+  C122   H22T
+ [ impropers ]
+ C110  C112  C111  H11R
+ C111  C19   C110  H10R
+ C113  C115  C114  H14R
+ C114  C112  C113  H13R
+ C116  C118  C117  H17R
+ C117  C115  C116  H16R
+ C119  C121  C120  H20R
+ C120  C118  C119  H19R
+ C14   C16   C15   H5R
+ C15   C13   C14   H4R
+ C17   C19   C18   H8R
+ C18   C16   C17   H7R
+
+
+[ LAL ]
+ [ atoms ]
+  H12T   hL            0.025809             1
+  C112   cD            -0.118534            2
+  H12R   hL            0.025809             3
+  H12S   hL            0.025809             4
+  C111   cD            0.023320             5
+  H11R   hL            0.008276             6
+  H11S   hL            0.008276             7
+  C110   cD            -0.019575            8
+  H10R   hL            0.015163             9
+  H10S   hL            0.015163            10
+  C19    cD            -0.021975           11
+  H9R    hL            0.005869            12
+  H9S    hL            0.005869            13
+  C18    cD            -0.020879           14
+  H8R    hL            0.010385            15
+  H8S    hL            0.010385            16
+  C17    cD            -0.019279           17
+  H7R    hL            0.011207            18
+  H7S    hL            0.011207            19
+  C16    cD            -0.019631           20
+  H6R    hL            0.010236            21
+  H6S    hL            0.010236            22
+  C15    cD            -0.015735           23
+  H5R    hL            0.009551            24
+  H5S    hL            0.009551            25
+  C14    cD            -0.024078           26
+  H4R    hL            0.020580            27
+  H4S    hL            0.020580            28
+  C13    cD            0.001510            29
+  H3R    hL            0.019108            30
+  H3S    hL            0.019108            31
+  C12    cD            -0.172159           32
+  H2R    hL            0.054419            33
+  H2S    hL            0.054419            34
+ [ bonds ]
+  H12T   C112
+  C112   H12R
+  C112   H12S
+  C112   C111
+  C111   C110
+  C111   H11S
+  C111   H11R
+  C110   C19 
+  C110   H10S
+  C110   H10R
+  C19    C18 
+  C19    H9S 
+  C19    H9R 
+  C18    C17 
+  C18    H8S 
+  C18    H8R 
+  C17    C16 
+  C17    H7S 
+  C17    H7R 
+  C16    C15 
+  C16    H6S 
+  C16    H6R 
+  C15    C14 
+  C15    H5S 
+  C15    H5R 
+  C14    C13 
+  C14    H4S 
+  C14    H4R 
+  C13    C12 
+  C13    H3R 
+  C13    H3S 
+  C12    H2S 
+  C12    H2R 
+
+
+[ MY ]
+ [ atoms ]
+  H14T   hL            0.025511             1
+  C114   cD            -0.111712            2
+  H14R   hL            0.025511             3
+  H14S   hL            0.025511             4
+  C113   cD            0.017463             5
+  H13R   hL            0.007531             6
+  H13S   hL            0.007531             7
+  C112   cD            -0.028094            8
+  H12R   hL            0.017208             9
+  H12S   hL            0.017208            10
+  C111   cD            -0.031787           11
+  H11R   hL            0.012677            12
+  H11S   hL            0.012677            13
+  C110   cD            -0.021025           14
+  H10R   hL            0.010037            15
+  H10S   hL            0.010037            16
+  C19    cD            -0.014653           17
+  H9R    hL            0.010172            18
+  H9S    hL            0.010172            19
+  C18    cD            -0.026451           20
+  H8R    hL            0.011241            21
+  H8S    hL            0.011241            22
+  C17    cD            -0.004386           23
+  H7R    hL            0.006833            24
+  H7S    hL            0.006833            25
+  C16    cD            -0.027812           26
+  H6R    hL            0.011511            27
+  H6S    hL            0.011511            28
+  C15    cD            -0.016521           29
+  H5R    hL            0.010573            30
+  H5S    hL            0.010573            31
+  C14    cD            -0.026954           32
+  H4R    hL            0.020431            33
+  H4S    hL            0.020431            34
+  C13    cD            -0.002435           35
+  H3R    hL            0.018859            36
+  H3S    hL            0.018859            37
+  C12    cD            -0.164200           38
+  H2R    hL            0.053944            39
+  H2S    hL            0.053944            40
+ [ bonds ]
+  H14T   C114
+  C114   C113
+  C114   H14R
+  C114   H14S
+  C113   C112
+  C113   H13R
+  C113   H13S
+  C112   C111
+  C112   H12S
+  C112   H12R
+  C111   C110
+  C111   H11R
+  C111   H11S
+  C110   C19 
+  C110   H10S
+  C110   H10R
+  C19    C18 
+  C19    H9R 
+  C19    H9S 
+  C18    C17 
+  C18    H8S 
+  C18    H8R 
+  C17    C16 
+  C17    H7R 
+  C17    H7S 
+  C16    C15 
+  C16    H6R 
+  C16    H6S 
+  C15    C14 
+  C15    H5R 
+  C15    H5S 
+  C14    C13 
+  C14    H4S 
+  C14    H4R 
+  C13    C12 
+  C13    H3S 
+  C13    H3R 
+  C12    H2S 
+  C12    H2R 
+
+
+[ OL ]
+ [ atoms ]
+  C12    cD            -0.143418            8
+  H2R    hL            0.042861             9
+  H2S    hL            0.042861            10
+  C13    cD            0.001619            11
+  H3R    hL            0.019529            12
+  H3S    hL            0.019529            13
+  C14    cD            -0.022960           14
+  H4R    hL            0.018134            15
+  H4S    hL            0.018134            16
+  C15    cD            -0.016692           17
+  H5R    hL            0.008690            18
+  H5S    hL            0.008690            19
+  C16    cD            -0.023789           20
+  H6R    hL            0.009266            21
+  H6S    hL            0.009266            22
+  C17    cD            -0.017495           23
+  H7R    hL            0.019598            24
+  H7S    hL            0.019598            25
+  C18    cDa           0.031775            26
+  H8R    hL            0.032685            27
+  H8S    hL            0.032685            28
+  C19    cB            -0.244228           29
+  H9R    hB            0.131512            30
+  C110   cB            -0.239284           31
+  H10R   hB            0.126878            32
+  C111   cDa           0.029059            33
+  H11R   hL            0.033531            34
+  H11S   hL            0.033531            35
+  C112   cD            -0.026353           36
+  H12R   hL            0.019717            37
+  H12S   hL            0.019717            38
+  C113   cD            -0.018257           39
+  H13R   hL            0.013800            40
+  H13S   hL            0.013800            41
+  C114   cD            -0.024849           42
+  H14R   hL            0.008572            43
+  H14S   hL            0.008572            44
+  C115   cD            -0.023247           45
+  H15R   hL            0.010403            46
+  H15S   hL            0.010403            47
+  C116   cD            -0.012488           48
+  H16R   hL            0.013659            49
+  H16S   hL            0.013659            50
+  C117   cD            0.008684            51
+  H17R   hL            0.010026            52
+  H17S   hL            0.010026            53
+  C118   cD            -0.117290           54
+  H18R   hL            0.026627            55
+  H18S   hL            0.026627            56
+  H18T   hL            0.026627            57
+ [ bonds ]
+  C12    H2R 
+  C12    H2S 
+  C12    C13 
+  C13    H3R 
+  C13    H3S 
+  C13    C14 
+  C14    H4R 
+  C14    H4S 
+  C14    C15 
+  C15    H5R 
+  C15    H5S 
+  C15    C16 
+  C16    H6R 
+  C16    H6S 
+  C16    C17 
+  C17    H7R 
+  C17    H7S 
+  C17    C18 
+  C18    H8R 
+  C18    H8S 
+  C18    C19 
+  C19    H9R 
+  C19    C110
+  C110   H10R
+  C110   C111
+  C111   H11R
+  C111   H11S
+  C111   C112
+  C112   H12R
+  C112   H12S
+  C112   C113
+  C113   H13R
+  C113   H13S
+  C113   C114
+  C114   H14R
+  C114   H14S
+  C114   C115
+  C115   H15R
+  C115   H15S
+  C115   C116
+  C116   H16R
+  C116   H16S
+  C116   C117
+  C117   H17R
+  C117   H17S
+  C117   C118
+  C118   H18R
+  C118   H18S
+  C118   H18T
+ [ impropers ]
+ C110  C18   C19   H9R
+ C19   C111  C110  H10R
+
+
+[ PA ]
+ [ atoms ]
+  C116   cD            -0.125447            1
+  H16R   hL            0.029047             2
+  H16S   hL            0.029047             3
+  H16T   hL            0.029047             4
+  C115   cD            0.013975             5
+  H15R   hL            0.009292             6
+  H15S   hL            0.009292             7
+  C114   cD            -0.020086            8
+  H14R   hL            0.015929             9
+  H14S   hL            0.015929            10
+  C113   cD            -0.033096           11
+  H13R   hL            0.014621            12
+  H13S   hL            0.014621            13
+  C112   cD            -0.027633           14
+  H12R   hL            0.011368            15
+  H12S   hL            0.011368            16
+  C111   cD            -0.025206           17
+  H11R   hL            0.014334            18
+  H11S   hL            0.014334            19
+  C110   cD            -0.028831           20
+  H10R   hL            0.014691            21
+  H10S   hL            0.014691            22
+  C19    cD            -0.030472           23
+  H9R    hL            0.013897            24
+  H9S    hL            0.013897            25
+  C18    cD            -0.015793           26
+  H8R    hL            0.009067            27
+  H8S    hL            0.009067            28
+  C17    cD            -0.019630           29
+  H7R    hL            0.011041            30
+  H7S    hL            0.011041            31
+  C16    cD            -0.024427           32
+  H6R    hL            0.013334            33
+  H6S    hL            0.013334            34
+  C15    cD            -0.029387           35
+  H5R    hL            0.016763            36
+  H5S    hL            0.016763            37
+  C14    cD            -0.030099           38
+  H4R    hL            0.020877            39
+  H4S    hL            0.020877            40
+  C13    cD            -0.004882           41
+  H3R    hL            0.019007            42
+  H3S    hL            0.019007            43
+  C12    cD            -0.149259           44
+  H2R    hL            0.047345            45
+  H2S    hL            0.047345            46
+ [ bonds ]
+  C116   H16R
+  C116   H16S
+  C116   H16T
+  C116   C115
+  C115   H15R
+  C115   H15S
+  C115   C114
+  C114   H14R
+  C114   H14S
+  C114   C113
+  C113   H13R
+  C113   H13S
+  C113   C112
+  C112   H12R
+  C112   H12S
+  C112   C111
+  C111   H11R
+  C111   H11S
+  C111   C110
+  C110   H10R
+  C110   H10S
+  C110   C19 
+  C19    H9R 
+  C19    H9S 
+  C19    C18 
+  C18    H8R 
+  C18    H8S 
+  C18    C17 
+  C17    H7R 
+  C17    H7S 
+  C17    C16 
+  C16    H6R 
+  C16    H6S 
+  C16    C15 
+  C15    H5R 
+  C15    H5S 
+  C15    C14 
+  C14    H4R 
+  C14    H4S 
+  C14    C13 
+  C13    H3R 
+  C13    H3S 
+  C13    C12 
+  C12    H2R 
+  C12    H2S 
+
+
+[ PC ]
+ [ atoms ]
+  C11    cC            0.910403             5
+  O12    oC            -0.671566            6
+  O11    oS            -0.575489            7
+  C1     cA            0.196939             8
+  HR     hE            0.070469             9
+  HS     hE            0.070469            10
+  C2     cA            0.281242            11
+  HX     hE            0.063253            12
+  C3     cA            0.017459            13
+  HA     hE            0.095591            14
+  HB     hE            0.095591            15
+  O31    oT            -0.509480           16
+  P31    pA            1.339721            17
+  O32    oT            -0.508176           18
+  C31    cA            0.166801            19
+  H1A    hE            0.078534            20
+  H1B    hE            0.078534            21
+  C32    cA            -0.170824           22
+  H2A    hX            0.136415            23
+  H2B    hX            0.136415            24
+  N31    nA            0.245262            25
+  C33    cA            -0.338973           26
+  H3A    hX            0.172230            27
+  H3B    hX            0.172230            28
+  H3C    hX            0.172230            29
+  C34    cA            -0.338973           30
+  H4A    hX            0.172230            31
+  H4B    hX            0.172230            32
+  H4C    hX            0.172230            33
+  C35    cA            -0.338973           34
+  H5A    hX            0.172230            35
+  H5B    hX            0.172230            36
+  H5C    hX            0.172230            37
+  O33    oP            -0.875812           38
+  O34    oP            -0.875812           39
+  O21    oS            -0.552948           40
+  C21    cC            0.897613            41
+  O22    oC            -0.673755           42
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    H1A 
+  C31    H1B 
+  C31    C32 
+  C32    H2A 
+  C32    H2B 
+  C32    N31 
+  N31    C33 
+  N31    C34 
+  N31    C35 
+  C33    H3A 
+  C33    H3B 
+  C33    H3C 
+  C34    H4A 
+  C34    H4B 
+  C34    H4C 
+  C35    H5A 
+  C35    H5B 
+  C35    H5C 
+  O21    C21 
+  C21    O22 
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+
+
+[ PE ]
+ [ atoms ]
+  C11    cC            0.888359             5
+  O12    oC            -0.650802            6
+  O11    oS            -0.593826            7
+  C1     cA            0.273776             8
+  HR     hE            0.044574             9
+  HS     hE            0.044574            10
+  C2     cA            0.339004            11
+  HX     hE            0.032843            12
+  C3     cA            0.040967            13
+  HA     hE            0.090994            14
+  HB     hE            0.090994            15
+  O31    oT            -0.546623           16
+  P31    pA            1.373656            17
+  O32    oT            -0.514542           18
+  C31    cA            0.075159            19
+  H1A    hE            0.091516            20
+  H1B    hE            0.091516            21
+  C32    cA            0.077319            22
+  H2A    hX            0.091630            23
+  H2B    hX            0.091630            24
+  N31    nA            -0.368132           25
+  HN1A   hN            0.348549            26
+  HN1B   hN            0.348549            27
+  HN1C   hN            0.348549            28
+  O33    oP            -0.877447           29
+  O34    oP            -0.877447           30
+  O21    oS            -0.575480           31
+  C21    cC            0.869340            32
+  O22    oC            -0.649199           33
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    H1A 
+  C31    H1B 
+  C31    C32 
+  C32    H2A 
+  C32    H2B 
+  C32    N31 
+  N31    HN1A
+  N31    HN1B
+  N31    HN1C
+  O21    C21 
+  C21    O22 
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+
+
+[ PGR ]
+ [ atoms ]
+  C11    cC            0.877006             5
+  O12    oC            -0.649265            6
+  O11    oS            -0.585165            7
+  C1     cA            0.295119             8
+  HR     hE            0.033797             9
+  HS     hE            0.033797            10
+  C2     cA            0.353807            11
+  HX     hE            0.037488            12
+  C3     cA            0.043713            13
+  HA     hE            0.091041            14
+  HB     hE            0.091041            15
+  O31    oT            -0.546098           16
+  P31    pA            1.380464            17
+  O32    oT            -0.534308           18
+  C31    cA            -0.056706           19
+  H1A    hE            0.093354            20
+  H1B    hE            0.093354            21
+  C32    cA            0.336816            22
+  H2A    hE            0.030042            23
+  O35    oH            -0.726192           24
+  HO5A   hO            0.439523            25
+  C33    cA            0.193597            26
+  H3A    hE            0.034715            27
+  H3B    hE            0.034715            28
+  O33    oP            -0.873444           29
+  O34    oP            -0.873444           30
+  O21    oS            -0.599131           31
+  C21    cC            0.883669            32
+  O22    oC            -0.655762           33
+  O36    oH            -0.700871           38
+  HO6A   hO            0.423328            39
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    H1A 
+  C31    H1B 
+  C31    C32 
+  C32    H2A 
+  C32    O35 
+  C32    C33 
+  O35    HO5A
+  C33    H3A 
+  C33    H3B 
+  C33    O36 
+  O21    C21 
+  C21    O22 
+  O36    HO6A
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+
+
+[ PGS ]
+ [ atoms ]
+  C11    cC            0.877006             5
+  O12    oC            -0.649265            6
+  O11    oS            -0.585165            7
+  C1     cA            0.295119             8
+  HR     hE            0.033797             9
+  HS     hE            0.033797            10
+  C2     cA            0.353807            11
+  HX     hE            0.037488            12
+  C3     cA            0.043713            13
+  HA     hE            0.091041            14
+  HB     hE            0.091041            15
+  O31    oT            -0.546098           16
+  P31    pA            1.380464            17
+  O32    oT            -0.534308           18
+  C31    cA            -0.056706           19
+  H1A    hE            0.093354            20
+  H1B    hE            0.093354            21
+  C32    cA            0.336816            22
+  H2A    hE            0.030042            23
+  O35    oH            -0.726192           24
+  HO5A   hO            0.439523            25
+  C33    cA            0.193597            26
+  H3A    hE            0.034715            27
+  H3B    hE            0.034715            28
+  O33    oP            -0.873444           29
+  O34    oP            -0.873444           30
+  O21    oS            -0.599131           31
+  C21    cC            0.883669            32
+  O22    oC            -0.655762           33
+  O36    oH            -0.700871           38
+  HO6A   hO            0.423328            39
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    H1A 
+  C31    H1B 
+  C31    C32 
+  C32    H2A 
+  C32    O35 
+  C32    C33 
+  O35    HO5A
+  C33    H3A 
+  C33    H3B 
+  C33    O36 
+  O21    C21 
+  C21    O22 
+  O36    HO6A
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+
+
+[ PH- ]
+ [ atoms ]
+  C11    cC            0.888207             5
+  O12    oC            -0.671142            6
+  O11    oS            -0.547824            7
+  C1     cA            0.185299             8
+  HR     hE            0.067676             9
+  HS     hE            0.067676            10
+  C2     cA            0.283546            11
+  HX     hE            0.063862            12
+  C3     cA            0.081528            13
+  HA     hE            0.083099            14
+  HB     hE            0.083099            15
+  O31    oT            -0.594197           16
+  P31    pA            1.456663            17
+  O32    oH            -0.706197           18
+  HO2A   hO            0.415628            19
+  O33    oP            -0.914158           20
+  O34    oP            -0.914158           21
+  O21    oS            -0.554487           22
+  C21    cC            0.897502            23
+  O22    oC            -0.671622           24
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    HO2A
+  O21    C21 
+  C21    O22 
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+
+
+[ PS ]
+ [ atoms ]
+  C11    cC            0.887549             5
+  O12    oC            -0.663331            6
+  O11    oS            -0.579073            7
+  C1     cA            0.271173             8
+  HR     hE            0.037454             9
+  HS     hE            0.037454            10
+  C2     cA            0.440650            11
+  HX     hE            0.002473            12
+  C3     cA            0.012366            13
+  HA     hE            0.097347            14
+  HB     hE            0.097347            15
+  O31    oT            -0.556992           16
+  P31    pA            1.380208            17
+  O32    oT            -0.520128           18
+  C31    cA            0.060375            19
+  H1A    hE            0.093484            20
+  H1B    hE            0.093484            21
+  C32    cA            0.039448            22
+  H2A    hX            0.090549            23
+  N31    nA            -0.414327           24
+  HN1A   hN            0.353866            25
+  HN1B   hN            0.353866            26
+  HN1C   hN            0.353866            27
+  C33    cC            0.809867            28
+  O33    oP            -0.877922           29
+  O34    oP            -0.877922           30
+  O21    oS            -0.634381           31
+  C21    cC            0.891897            32
+  O22    oC            -0.650291           33
+  O35    oO            -0.815178           38
+  O36    oO            -0.815178           39
+ [ bonds ]
+  C11    O12 
+  C11    O11 
+  O11    C1  
+  C1     HR  
+  C1     HS  
+  C1     C2  
+  C2     HX  
+  C2     C3  
+  C2     O21 
+  C3     HA  
+  C3     HB  
+  C3     O31 
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    H1A 
+  C31    H1B 
+  C31    C32 
+  C32    H2A 
+  C32    N31 
+  C32    C33 
+  N31    HN1A
+  N31    HN1B
+  N31    HN1C
+  C33    O35 
+  C33    O36 
+  O21    C21 
+  C21    O22 
+  -C12   C11
+  C21    +C12
+ [ impropers ]
+ +C12  O22   C21   O21
+ -C12  O12   C11   O11
+ C32   O35   C33   O36
+
+
+[ SA ]
+ [ atoms ]
+  C116   cD            -0.199999            1
+  H16R   hL            0.049471             2
+  H16S   hL            0.049471             3
+  H16T   hL            0.049471             4
+  C115   cD            -0.046781            5
+  H15R   hL            0.026484             6
+  H15S   hL            0.026484             7
+  C114   cD            0.044648             8
+  H14R   hL            0.010970             9
+  H14S   hL            0.010970            10
+  C113   cD            -0.119225           11
+  H13R   hL            0.040330            12
+  H13S   hL            0.040330            13
+  C112   cD            0.001048            14
+  H12R   hL            0.016935            15
+  H12S   hL            0.016935            16
+  C111   cD            -0.079417           17
+  H11R   hL            0.023502            18
+  H11S   hL            0.023502            19
+  C110   cD            -0.066372           20
+  H10R   hL            0.021723            21
+  H10S   hL            0.021723            22
+  C19    cD            0.053352            23
+  H9R    hL            0.020200            24
+  H9S    hL            0.020200            25
+  C18    cD            -0.187889           26
+  H8R    hL            0.046909            27
+  H8S    hL            0.046909            28
+  C17    cD            0.049288            29
+  H7R    hL            0.006045            30
+  H7S    hL            0.006045            31
+  C16    cD            -0.012997           32
+  H6R    hL            0.003223            33
+  H6S    hL            0.003223            34
+  C15    cD            0.093171            35
+  H5R    hL            -0.011690           36
+  H5S    hL            -0.011690           37
+  C14    cDa           -0.258138           38
+  H4R    hL            0.076843            39
+  H4S    hL            0.076843            40
+  C13    cB            0.028290            41
+  H3R    hB            0.116281            42
+  C12    cB            -0.341889           43
+  H2R    hB            0.145550            44
+ [ bonds ]
+  C116   C115
+  C116   H16S
+  C116   H16R
+  C116   H16T
+  C115   C114
+  C115   H15S
+  C115   H15R
+  C114   C113
+  C114   H14R
+  C114   H14S
+  C113   C112
+  C113   H13S
+  C113   H13R
+  C112   C111
+  C112   H12S
+  C112   H12R
+  C111   C110
+  C111   H11S
+  C111   H11R
+  C110   C19 
+  C110   H10R
+  C110   H10S
+  C19    C18 
+  C19    H9R 
+  C19    H9S 
+  C18    C17 
+  C18    H8S 
+  C18    H8R 
+  C17    C16 
+  C17    H7S 
+  C17    H7R 
+  C16    C15 
+  C16    H6R 
+  C16    H6S 
+  C15    C14 
+  C15    H5S 
+  C15    H5R 
+  C14    C13 
+  C14    H4R 
+  C14    H4S 
+  C13    C12 
+  C13    H3R 
+  C12    H2R 
+ [ impropers ]
+ -C1   C13   C12   H2R
+ C12   C14   C13   H3R
+
+
+[ SPM ]
+ [ atoms ]
+  C2     cA            0.012739             1
+  HX     hE            0.087455             2
+  C3     cA            0.176625             3
+  HA     hE            0.051622             4
+  HB     hE            0.051622             5
+  O31    oT            -0.533356            6
+  P31    pA            1.324762             7
+  O32    oT            -0.459308            8
+  C31    cA            0.282447             9
+  H1A    hE            0.049886            10
+  H1B    hE            0.049886            11
+  C32    cA            -0.493665           12
+  H2A    hX            0.233840            13
+  H2B    hX            0.233840            14
+  N31    nA            0.245275            15
+  C33    cA            -0.386611           16
+  H3A    hX            0.191569            17
+  H3B    hX            0.191569            18
+  H3C    hX            0.191569            19
+  C34    cA            -0.386611           20
+  H4A    hX            0.191569            21
+  H4B    hX            0.191569            22
+  H4C    hX            0.191569            23
+  C35    cA            -0.386611           24
+  H5A    hX            0.191569            25
+  H5B    hX            0.191569            26
+  H5C    hX            0.191569            27
+  O33    oP            -0.884789           28
+  O34    oP            -0.884789           29
+  N11    nN            -0.388410           30
+  H11    hN            0.273592            31
+  C11    cC            0.617231            32
+  O12    oC            -0.645303           33
+  C1     cA            0.323092            34
+  HR     hE            0.069208            35
+  O22    oH            -0.723033           36
+  H22    hO            0.434964            37
+ [ bonds ]
+  C2     N11 
+  C2     C3  
+  C2     HX  
+  C2     C1  
+  C3     O31 
+  C3     HB  
+  C3     HA  
+  O31    P31 
+  P31    O32 
+  P31    O33 
+  P31    O34 
+  O32    C31 
+  C31    C32 
+  C31    H1B 
+  C31    H1A 
+  C32    N31 
+  C32    H2A 
+  C32    H2B 
+  N31    C34 
+  N31    C35 
+  N31    C33 
+  C33    H3A 
+  C33    H3B 
+  C33    H3C 
+  C34    H4C 
+  C34    H4B 
+  C34    H4A 
+  C35    H5C 
+  C35    H5A 
+  C35    H5B 
+  N11    C11 
+  N11    H11 
+  C11    O12 
+  C1     HR  
+  C1     O22 
+  O22    H22 
+  -C12   C11
+  C1     +C12
+ [ impropers ]
+ -C12  N11   C11   O12
+ C2    C11   N11   H11
+
+
+[ ST ]
+ [ atoms ]
+  C118   cD            -0.120069            1
+  H18R   hL            0.027938             2
+  H18S   hL            0.027938             3
+  H18T   hL            0.027938             4
+  C117   cD            0.020665             5
+  H17R   hL            0.008483             6
+  H17S   hL            0.008483             7
+  C116   cD            -0.027654            8
+  H16R   hL            0.015627             9
+  H16S   hL            0.015627            10
+  C115   cD            -0.032444           11
+  H15R   hL            0.010253            12
+  H15S   hL            0.010253            13
+  C114   cD            -0.013489           14
+  H14R   hL            0.010073            15
+  H14S   hL            0.010073            16
+  C113   cD            -0.011590           17
+  H13R   hL            0.006022            18
+  H13S   hL            0.006022            19
+  C112   cD            -0.019153           20
+  H12R   hL            0.008198            21
+  H12S   hL            0.008198            22
+  C111   cD            -0.017093           23
+  H11R   hL            0.010206            24
+  H11S   hL            0.010206            25
+  C110   cD            -0.026418           26
+  H10R   hL            0.010825            27
+  H10S   hL            0.010825            28
+  C19    cD            -0.017997           29
+  H9R    hL            0.009595            30
+  H9S    hL            0.009595            31
+  C18    cD            -0.014623           32
+  H8R    hL            0.007326            33
+  H8S    hL            0.007326            34
+  C17    cD            -0.019469           35
+  H7R    hL            0.009292            36
+  H7S    hL            0.009292            37
+  C16    cD            -0.037627           38
+  H6R    hL            0.017740            39
+  H6S    hL            0.017740            40
+  C15    cD            -0.013443           41
+  H5R    hL            0.008191            42
+  H5S    hL            0.008191            43
+  C14    cD            -0.059792           44
+  H4R    hL            0.024241            45
+  H4S    hL            0.024241            46
+  C13    cD            -0.000128           47
+  H3R    hL            0.013886            48
+  H3S    hL            0.013886            49
+  C12    cD            -0.117020           50
+  H2R    hL            0.051807            51
+  H2S    hL            0.051807            52
+ [ bonds ]
+  C118   C117
+  C118   H18T
+  C118   H18S
+  C118   H18R
+  C117   C116
+  C117   H17S
+  C117   H17R
+  C116   C115
+  C116   H16R
+  C116   H16S
+  C115   C114
+  C115   H15S
+  C115   H15R
+  C114   C113
+  C114   H14R
+  C114   H14S
+  C113   C112
+  C113   H13S
+  C113   H13R
+  C112   C111
+  C112   H12R
+  C112   H12S
+  C111   C110
+  C111   H11S
+  C111   H11R
+  C110   C19 
+  C110   H10R
+  C110   H10S
+  C19    C18 
+  C19    H9S 
+  C19    H9R 
+  C18    C17 
+  C18    H8R 
+  C18    H8S 
+  C17    C16 
+  C17    H7S 
+  C17    H7R 
+  C16    C15 
+  C16    H6R 
+  C16    H6S 
+  C15    C14 
+  C15    H5S 
+  C15    H5R 
+  C14    C13 
+  C14    H4R 
+  C14    H4S 
+  C13    C12 
+  C13    H3S 
+  C13    H3R 
+  C12    H2R 
+  C12    H2S 
+
+

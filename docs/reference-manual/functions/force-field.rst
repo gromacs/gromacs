@@ -139,10 +139,12 @@ AMBER
 -  AMBERGS \ :ref:`117 <refGarcia2002>`
 
 -  AMBER14SB \ :ref:`199 <refMiletic2026>`, :ref:`197 <refMaier2015>`,
-   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`
+   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`,
+   :ref:`205 <refDickson2022>`
 
 -  AMBER19SB \ :ref:`199 <refMiletic2026>`, :ref:`198 <refTian2020>`,
-   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`
+   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`,
+   :ref:`205 <refDickson2022>`
 
 Dihedrals
 ^^^^^^^^^
@@ -277,6 +279,61 @@ matches to both names in the residue topology.
 
 The uranium(IV) ion residue is named ``U4`` in both force fields to avoid
 a clash with the RNA residue ``U``.
+
+Lipids
+^^^^^^
+
+AMBER14SB and AMBER19SB include the Lipid21 force field for
+lipids\ :ref:`205 <refDickson2022>`. Lipid21 represents each supported
+glycerophospholipid as three consecutive residues in the input file.
+The labels sn-1, sn-2, and sn-3 identify the three carbons of the
+glycerol backbone by stereospecific numbering. List the sn-1 tail
+first, followed by the head group residue and then the sn-2 tail.
+
+For POPC (1-palmitoyl-2-oleoyl-sn-glycero-3-phosphocholine), use
+``PA PC OL``. The tail residues supply the hydrocarbon portions of
+the palmitoyl chain at sn-1 (``PA``) and the oleoyl chain at sn-2
+(``OL``). The ``PC`` residue contains the glycerol backbone, both ester
+linkages, and the phosphocholine head group at sn-3.
+
+The available acyl tail residues are ``AR``, ``DHA``, ``LAL``, ``MY``,
+``OL``, ``PA``, and ``ST``. The head group residues for
+glycerophospholipids are ``PC``, ``PE``, ``PGR``, ``PGS``, ``PH-``, and
+``PS``.
+
+In sphingomyelin, one hydrocarbon chain is part of the sphingosine
+backbone. An amide bond links the fatty acyl chain to this backbone.
+List the acyl tail residue followed by ``SPM`` and ``SA``, e.g.
+``PA SPM SA`` for N-palmitoylsphingomyelin. The ``SPM`` residue contains
+the phosphocholine head group, the amide linkage, and the first three
+carbons of sphingosine. The ``SA`` residue supplies the rest of the
+sphingosine chain.
+
+Cholesterol uses a single residue, ``CHL``.
+
+Neither force field has a hydrogen database for lipids. Input to
+:ref:`pdb2gmx <gmx pdb2gmx>` must therefore include all lipid hydrogens,
+named as in ``lipids.rtp``.
+
+For four consecutive carbons of Amber type ``cD``, Lipid21 scales the
+1-4 Lennard-Jones interaction between the first and fourth carbons by
+1/6. Such sequences occur in acyl chains, the sphingosine chain, and
+the side chain of cholesterol. Across a cis double bond
+(``cD-cB-cB-cD``), Lipid21 uses the default factor of 1/2.
+
+In |Gromacs|, the parameters in ``[ pairtypes ]`` depend only on the
+atom types at the two ends of the sequence. To distinguish these cases,
+both ports assign the type ``cDa`` to each ``cD`` bonded to a ``cB``.
+The bonded and ordinary Lennard-Jones parameters of ``cDa`` and ``cD``
+are identical. The 1-4 Lennard-Jones scaling factor is 1/6 for
+``cD cD`` and ``cD cDa`` pairs and 1/2 for ``cDa cDa`` pairs.
+
+When writing a topology by hand, use ``cDa`` for every ``cD`` bonded to
+a ``cB``. If four saturated carbons separate two double bonds, the
+intervening sequence is ``cDa-cD-cD-cDa``. The 1-4 pair then receives
+a factor of 1/2 where Lipid21 requires 1/6. None of the supplied
+residues contains this sequence. For a custom lipid that does, specify
+the ``cD cD`` parameters in the ``[ pairs ]`` entry for that pair.
 
 .. _charmmff:
 

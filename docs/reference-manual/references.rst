@@ -2816,3 +2816,15 @@ GROMACS-CP2K Interface", *Journal of Chemical Information and Modeling* (2026).
 .. raw:: html
 
    </div>
+
+.. raw:: html
+
+   <div id="refDickson2022">
+
+.. _refDickson2022:
+
+:sup:`205` Dickson, C. J., Walker, R. C., and Gould, I. R., "Lipid21: Complex Lipid Membrane Simulations with AMBER", *J. Chem. Theory Comput.* **18**, 1726–1736 (2022).
+
+.. raw:: html
+
+   </div>

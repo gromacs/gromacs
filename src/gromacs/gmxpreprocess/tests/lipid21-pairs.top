@@ -1,0 +1,51 @@
+; Part of an unsaturated acyl chain with Lipid21 atom types, to test the
+; Lipid21 pair types and the charge-scaling-factor of AMBER19SB.
+;
+;   C1 - C2 - C3 - C4 - C5 - C6 = C7 - C8 - C9
+;   cD   cD   cD   cD   cDa  cB   cB   cDa  cD
+;
+; Lipid21 scales the 1-4 Lennard-Jones interactions of cD with cD (C1-C4)
+; and with cDa (C2-C5) by 1/6, and those with cB (C3-C6) and across the
+; double bond (C5-C8) by 1/2.
+
+#include "amber19sb.ff/forcefield.itp"
+
+[ moleculetype ]
+; name    nrexcl
+CHAIN     3
+
+[ atoms ]
+;  nr  type  resnr  res  atom  cgnr  charge  mass
+    1  cD    1      CHN  C1    1      0.5    12.01
+    2  cD    1      CHN  C2    2      0.0    12.01
+    3  cD    1      CHN  C3    3      0.0    12.01
+    4  cD    1      CHN  C4    4      0.0    12.01
+    5  cDa   1      CHN  C5    5      0.0    12.01
+    6  cB    1      CHN  C6    6      0.0    12.01
+    7  cB    1      CHN  C7    7      0.0    12.01
+    8  cDa   1      CHN  C8    8      0.0    12.01
+    9  cD    1      CHN  C9    9     -0.5    12.01
+
+[ bonds ]
+;  ai  aj  funct
+    1   2  1
+    2   3  1
+    3   4  1
+    4   5  1
+    5   6  1
+    6   7  1
+    7   8  1
+    8   9  1
+
+[ pairs ]
+;  ai  aj  funct
+    1   4  1
+    2   5  1
+    3   6  1
+    5   8  1
+
+[ system ]
+Lipid21 pair types
+
+[ molecules ]
+CHAIN     1

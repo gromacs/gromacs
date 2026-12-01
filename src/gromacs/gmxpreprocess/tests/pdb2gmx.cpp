@@ -569,6 +569,29 @@ TEST_F(Pdb2gmxAlreadyPresentHydrogenTest, TerminalHydrogensInInputMatchGenerated
     }
 }
 
+/*! \brief
+ * Tests the AMBER19SB topology of a lipid.
+ *
+ * There is no hydrogen database for Lipid21, so the input contains all
+ * hydrogens and, unlike in Pdb2gmxTest, pdb2gmx is run without -ignh.
+ */
+class Pdb2gmxAmberLipidTest : public test::CommandLineTestBase
+{
+};
+
+TEST_F(Pdb2gmxAmberLipidTest, Amber19sbPopcTopologyMatchesReference)
+{
+    setOutputFile("-o", "conf.gro", ConfMatch());
+    setOutputFile("-p", "topol.top", TextFileMatch(c_textMatcher));
+    setInputFile("-f", "popc.pdb");
+    const std::string cmdline[] = { "pdb2gmx", "-ff", "amber19sb", "-water", "none" };
+    commandLine().merge(CommandLine(cmdline));
+
+    ASSERT_EQ(0, CommandLineTestHelper::runModuleFactory(&pdb2gmxInfo::create, &commandLine()));
+
+    checkOutputFiles();
+}
+
 //! PDB version 3 names of nucleic acid atoms and the legacy GROMACS names for them
 const std::map<std::string, std::string> c_legacyNucleicAcidAtomNames = {
     { "OP1", "O1P" },   { "OP2", "O2P" },  { "H5'", "H5'1" },
