@@ -1,0 +1,6 @@
+; rtp residue to rtp building block table
+;GMX   Force-field
+A	A	A5	A3	AN
+U	U	U5	U3	UN
+C	C	C5	C3	CN
+G	G	G5	G3	GN

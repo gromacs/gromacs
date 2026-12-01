@@ -113,12 +113,37 @@ static bool hasNumericSuffixAfterStem(const std::string& atomName, const std::st
                        [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; });
 }
 
+static bool hasPrimeSuffixAfterStem(const std::string& atomName, const std::string& stem)
+{
+    // Nucleic acid hydrogens in PDB/AMBER naming, e.g. H5' and H5'' for the
+    // stem H5', are distinguished by the number of primes. Only stems that
+    // already end with a prime use this scheme.
+    if (stem.empty() || stem.back() != '\'' || atomName.size() < stem.size())
+    {
+        return false;
+    }
+
+    if (gmx_strncasecmp(atomName.c_str(), stem.c_str(), stem.size()) != 0)
+    {
+        return false;
+    }
+
+    // Everything after the stem must be additional primes (possibly none).
+    return std::all_of(
+            atomName.begin() + stem.size(), atomName.end(), [](char c) { return c == '\''; });
+}
+
 static int numericSuffixAfterStem(const std::string& atomName, const std::string& stem)
 {
+    if (hasPrimeSuffixAfterStem(atomName, stem))
+    {
+        // H5' sorts before H5''
+        return static_cast<int>(atomName.size() - stem.size());
+    }
     if (!hasNumericSuffixAfterStem(atomName, stem))
     {
         gmx_fatal(FARGS,
-                  "Expected atom name '%s' to have a numeric suffix after stem '%s'",
+                  "Expected atom name '%s' to have a numeric or prime suffix after stem '%s'",
                   atomName.c_str(),
                   stem.c_str());
     }
@@ -178,8 +203,10 @@ static bool matchesHydrogenNameFromResidueTopology(const char* bondedAtomName, c
     }
 
     // Multi-hydrogen HDB entries specify a shared stem, e.g. HB, which should
-    // match numbered names such as HB2/HB3 from the .rtp entry.
-    return hasNumericSuffixAfterStem(bondedAtomName, patch.nname);
+    // match numbered names such as HB2/HB3 from the .rtp entry, or, for stems
+    // ending with a prime, e.g. H5', primed names such as H5'/H5''.
+    return hasNumericSuffixAfterStem(bondedAtomName, patch.nname)
+           || hasPrimeSuffixAfterStem(bondedAtomName, patch.nname);
 }
 
 static void sortHydrogenNamesByNumericSuffix(std::vector<std::string>* names, const MoleculePatch& patch)

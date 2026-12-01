@@ -1,0 +1,10 @@
+; Atom renaming specification for legacy GROMACS input names.
+; residue   input   forcefield
+  DNA       O1P     OP1
+  DNA       O2P     OP2
+  DNA       H5'1    H5'
+  DNA       H5'2    H5''
+  DNA       H2'1    H2'
+  DNA       H2'2    H2''
+  DNA       H5T     HO5'
+  DNA       H3T     HO3'

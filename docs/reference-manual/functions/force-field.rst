@@ -138,9 +138,11 @@ AMBER
 
 -  AMBERGS \ :ref:`117 <refGarcia2002>`
 
--  AMBER14SB \ :ref:`197 <refMaier2015>`, :ref:`199 <refMiletic2026>`
+-  AMBER14SB \ :ref:`199 <refMiletic2026>`, :ref:`197 <refMaier2015>`,
+   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`
 
--  AMBER19SB \ :ref:`198 <refTian2020>`, :ref:`199 <refMiletic2026>`
+-  AMBER19SB \ :ref:`199 <refMiletic2026>`, :ref:`198 <refTian2020>`,
+   :ref:`203 <refZgarbova2025>`, :ref:`204 <refZgarbova2011>`
 
 Dihedrals
 ^^^^^^^^^
@@ -243,6 +245,38 @@ types as usual. Note that these examples use a 3-letter
 residue abbreviation to describe the CMAP type, but this
 is merely convenient for this simple example; any
 non-numeric name is valid.
+
+Nucleic acids
+^^^^^^^^^^^^^
+
+AMBER14SB and AMBER19SB include the OL24 force field for
+DNA\ :ref:`203 <refZgarbova2025>` and the OL3 force field for
+RNA\ :ref:`204 <refZgarbova2011>`. Both |Gromacs| ports use the same OL3
+glycosidic torsion parameters. Amber provides these in ``parm10.dat`` for
+ff14SB and ``parm19.dat`` for ff19SB. OL24 adds the atom types
+``C1``, ``C2``, and ``C7`` with their bonded parameters.
+
+DNA residues are named ``DA``, ``DC``, ``DG``, and ``DT``, and RNA
+residues ``A``, ``C``, ``G``, and ``U``, as in PDB files.
+:ref:`pdb2gmx <gmx pdb2gmx>` selects the terminal residue topologies
+listed in ``dna.r2b`` and ``rna.r2b``. For example, it uses ``DA5`` for a
+``DA`` residue at the 5' end of a linear chain and ``DA3`` at the 3' end.
+For a chain consisting of a single ``DA`` residue, it uses ``DAN``, which
+represents 2'-deoxyadenosine with free 5' and 3' hydroxyl groups.
+
+Atom names follow version 3 of the PDB format, e.g. ``OP1``, ``OP2``,
+``H5'``, and ``H5''``. Input with the legacy |Gromacs| names, e.g.
+``O1P``, ``H5'1``, and ``H5T``, is accepted:
+:ref:`pdb2gmx <gmx pdb2gmx>` renames these atoms as listed in
+``dna.arn`` and ``rna.arn``.
+
+Missing hydrogens are added from ``dna.hdb`` and ``rna.hdb``. The two
+hydrogens bonded to ``C5'`` are named ``H5'`` and ``H5''``. The hydrogen
+database lists the stem ``H5'``, which :ref:`pdb2gmx <gmx pdb2gmx>`
+matches to both names in the residue topology.
+
+The uranium(IV) ion residue is named ``U4`` in both force fields to avoid
+a clash with the RNA residue ``U``.
 
 .. _charmmff:
 

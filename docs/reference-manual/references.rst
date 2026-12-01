@@ -2721,7 +2721,7 @@ structures into cryoelectron microscopy maps using biased molecular dynamics sim
 
 .. _refMaier2015:
 
-:sup:`197` Maier, J. A., Martinez, C., Kasavajhala, K., Wickstrom, L., Hauser, K. E., and Simmerling, C. , and Simmerling, C., "ff14SB: Improving the Accuracy of Protein Side Chain and Backbone Parameters from ff99SB", *J. Chem. Theory Comput.* **11**, 3696–3713 (2015).
+:sup:`197` Maier, J. A., Martinez, C., Kasavajhala, K., Wickstrom, L., Hauser, K. E., and Simmerling, C., "ff14SB: Improving the Accuracy of Protein Side Chain and Backbone Parameters from ff99SB", *J. Chem. Theory Comput.* **11**, 3696–3713 (2015).
 
 .. raw:: html
 
@@ -2788,6 +2788,30 @@ GROMACS-CP2K Interface", *Journal of Chemical Information and Modeling* (2026).
 "The Adaptive Biasing Force Method: Everything You Always Wanted To Know but Were Afraid To Ask",
 *J. Phys. Chem. B* (2015).
 `doi:10.1021/jp506633n <https://doi.org/10.1021/jp506633n>`_.
+
+.. raw:: html
+
+   </div>
+
+.. raw:: html
+
+   <div id="refZgarbova2025">
+
+.. _refZgarbova2025:
+
+:sup:`203` Zgarbová, M., Šponer, J., and Jurečka, P., "Refinement of the Sugar Puckering Torsion Potential in the AMBER DNA Force Field", *J. Chem. Theory Comput.* **21**, 833–846 (2025).
+
+.. raw:: html
+
+   </div>
+
+.. raw:: html
+
+   <div id="refZgarbova2011">
+
+.. _refZgarbova2011:
+
+:sup:`204` Zgarbová, M., Otyepka, M., Šponer, J., Mládek, A., Banáš, P., Cheatham III, T. E., and Jurečka, P., "Refinement of the Cornell et al. Nucleic Acids Force Field Based on Reference Quantum Chemical Calculations of Glycosidic Torsion Profiles", *J. Chem. Theory Comput.* **7**, 2886–2902 (2011).
 
 .. raw:: html
 

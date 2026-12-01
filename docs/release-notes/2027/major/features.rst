@@ -189,3 +189,17 @@ change until the specification reaches version 1.0.
 
 This feature is experimental for |Gromacs| 2027.
 
+
+AMBER14SB and AMBER19SB now include OL24 DNA and OL3 RNA
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+AMBER14SB and AMBER19SB now include Amber OL24 for DNA and OL3 for RNA.
+
+Nucleic acid residue topologies use the PDB version 3 atom names, e.g.
+``OP1``, ``H5'``, and ``H5''``. Legacy |Gromacs| names such as ``O1P``,
+``H5'1``, and ``H5T`` are renamed when read by :ref:`gmx pdb2gmx`.
+
+To avoid a clash with the RNA residue ``U``, both force fields now use
+``U4`` for the uranium(IV) residue and molecule type. In existing
+topologies, change ``U`` to ``U4`` in ``[ molecules ]`` for uranium(IV)
+ions.

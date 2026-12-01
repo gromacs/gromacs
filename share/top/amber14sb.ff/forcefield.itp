@@ -1,4 +1,4 @@
-; AMBER14SB (Amber ff14SB) protein
+; AMBER14SB (Amber ff14SB) protein, with OL24 DNA and OL3 RNA
 ;
 ; If you are using this force field in GROMACS, please cite
 ; Miletic, V. et al. J. Chem. Theory Comput. (2026).

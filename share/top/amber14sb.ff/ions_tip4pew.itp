@@ -459,11 +459,11 @@ TM              1
 
 [ moleculetype ]
 ; molname       nrexcl
-U              1
+U4             1
 
 [ atoms ]
 ; id    at type         res nr  residu name     at name  cg nr  charge
-1       U4+_tip4pew     1       U              U       1      +4.000000
+1       U4+_tip4pew     1       U4             U       1      +4.000000
 
 
 [ moleculetype ]

@@ -15,7 +15,9 @@ their names in the residue topology entry of the selected force field instead of
 relying on hard-coded numbering rules. This allows force fields that use
 different hydrogen naming schemes, such as original AMBER/IUPAC names for
 methylene hydrogens, to work without naming-specific code paths or command-line
-options.
+options. Names that differ only by the number of primes, such as ``H5'`` and
+``H5''`` in nucleic acids, are supported for hydrogen database entries whose
+name ends with a prime.
 
 ``-w`` now displays more file types, and falls back to other viewers
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""

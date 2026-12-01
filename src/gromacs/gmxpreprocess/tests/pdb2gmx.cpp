@@ -48,6 +48,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -61,12 +62,14 @@
 #include "gromacs/fileio/confio.h"
 #include "gromacs/fileio/filetypes.h"
 #include "gromacs/topology/atoms.h"
+#include "gromacs/topology/residuetypes.h"
 #include "gromacs/topology/symtab.h"
 #include "gromacs/utility/arrayref.h"
 #include "gromacs/utility/exceptions.h"
 #include "gromacs/utility/futil.h"
 #include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/textreader.h"
+#include "gromacs/utility/textwriter.h"
 #include "gromacs/utility/unique_cptr.h"
 #include "gromacs/utility/vec.h"
 
@@ -117,10 +120,11 @@ bool contains(const std::vector<std::string>& values, const std::string& value)
 }
 
 std::map<std::string, std::vector<std::string>> readRtpAtomNames(const std::string& forceFieldName,
+                                                                 const std::string& rtpBaseName,
                                                                  const std::vector<std::string>& residueNamesToCheck)
 {
-    const std::filesystem::path rtpFileName =
-            findLibraryFile(formatString("%s.ff/aminoacids.rtp", forceFieldName.c_str()), false, true);
+    const std::filesystem::path rtpFileName = findLibraryFile(
+            formatString("%s.ff/%s.rtp", forceFieldName.c_str(), rtpBaseName.c_str()), false, true);
 
     std::ifstream inputFile(rtpFileName);
     if (!inputFile.is_open())
@@ -179,15 +183,14 @@ std::map<std::string, std::vector<std::string>> readRtpAtomNames(const std::stri
     return atomNamesByResidue;
 }
 
-void checkGeneratedHydrogenNamesMatchRtp(const std::string& outputConfFileName, const std::string& forceFieldName)
+void checkGeneratedHydrogenNamesMatchRtp(const std::string&              outputConfFileName,
+                                         const std::string&              forceFieldName,
+                                         const std::string&              rtpBaseName,
+                                         const std::vector<std::string>& residueNamesToCheck)
 {
-    // Keep this targeted: these stock residues include generated hydrogens whose names come from
-    // HDB stems, including methylene hydrogens, without adding a test-only force field.
-    const std::vector<std::string> residueNamesToCheck = { "ASP", "CYS", "ILE", "LEU", "PRO" };
-
     // The RTP is the expected naming source. This test therefore passes both before and after an
     // AMBER data rename, as long as generated hydrogen names follow the selected force field.
-    const auto rtpAtomNamesByResidue = readRtpAtomNames(forceFieldName, residueNamesToCheck);
+    const auto rtpAtomNamesByResidue = readRtpAtomNames(forceFieldName, rtpBaseName, residueNamesToCheck);
     ASSERT_EQ(rtpAtomNamesByResidue.size(), residueNamesToCheck.size());
 
     std::ifstream inputFile(outputConfFileName);
@@ -227,7 +230,7 @@ void checkGeneratedHydrogenNamesMatchRtp(const std::string& outputConfFileName, 
         ASSERT_NE(rtpResidue, rtpAtomNamesByResidue.end());
         EXPECT_TRUE(contains(rtpResidue->second, atomName))
                 << "Generated hydrogen atom " << atomName << " in residue " << residueName
-                << " is not present in " << forceFieldName << ".ff/aminoacids.rtp";
+                << " is not present in " << forceFieldName << ".ff/" << rtpBaseName << ".rtp";
     }
 
     for (const auto& residueName : residueNamesToCheck)
@@ -327,7 +330,10 @@ TEST_P(Pdb2gmxTest, Runs)
 class Pdb2gmxAmberHydrogenNamingTest : public test::CommandLineTestBase
 {
 public:
-    void runTest(const std::string& forceFieldName)
+    void runTest(const std::string&              forceFieldName,
+                 const std::string&              inputFileName,
+                 const std::string&              rtpBaseName,
+                 const std::vector<std::string>& residueNamesToCheck)
     {
         const std::string outputConfFileName = fileManager().getTemporaryFilePath("conf.gro").string();
         const std::string outputTopologyFileName =
@@ -340,25 +346,91 @@ public:
                                   "-merge",    "no",
                                   "-o",        outputConfFileName,
                                   "-p",        outputTopologyFileName };
-        setInputFile("-f", "A.pdb");
+        setInputFile("-f", inputFileName);
 
         CommandLine& commandLine = this->commandLine();
         commandLine.merge(CommandLine(cmdline));
 
         ASSERT_EQ(0, CommandLineTestHelper::runModuleFactory(&pdb2gmxInfo::create, &commandLine));
 
-        checkGeneratedHydrogenNamesMatchRtp(outputConfFileName, forceFieldName);
+        checkGeneratedHydrogenNamesMatchRtp(
+                outputConfFileName, forceFieldName, rtpBaseName, residueNamesToCheck);
     }
 };
 
+// Keep this targeted: these stock residues include generated hydrogens whose names come from
+// HDB stems, including methylene hydrogens, without adding a test-only force field.
+const std::vector<std::string> c_proteinResidueNamesToCheck = { "ASP", "CYS", "ILE", "LEU", "PRO" };
+
+// Nucleotides have methylene hydrogens whose names differ only by primes, e.g. H5' and H5''.
+const std::vector<std::string> c_rnaResidueNamesToCheck = { "A", "C", "G", "U" };
+
 TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber14sbHydrogenNamesMatchResidueTopology)
 {
-    runTest("amber14sb");
+    runTest("amber14sb", "A.pdb", "aminoacids", c_proteinResidueNamesToCheck);
 }
 
 TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber19sbHydrogenNamesMatchResidueTopology)
 {
-    runTest("amber19sb");
+    runTest("amber19sb", "A.pdb", "aminoacids", c_proteinResidueNamesToCheck);
+}
+
+TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber14sbRnaHydrogenNamesMatchResidueTopology)
+{
+    runTest("amber14sb", "cyc-rna.pdb", "rna", c_rnaResidueNamesToCheck);
+}
+
+TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber19sbRnaHydrogenNamesMatchResidueTopology)
+{
+    runTest("amber19sb", "cyc-rna.pdb", "rna", c_rnaResidueNamesToCheck);
+}
+
+/*! \brief
+ * AMBER19SB writes the names of the residue topology building blocks, e.g.
+ * A5 and C3 at the ends of an RNA chain. Tools that read the output of
+ * pdb2gmx classify residues using residuetypes.dat, so these names must be
+ * listed there as RNA.
+ */
+TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber19sbRnaOutputResiduesAreRna)
+{
+    const std::filesystem::path outputConfFileName = fileManager().getTemporaryFilePath("conf.gro");
+
+    CommandLine commandLine;
+    commandLine.addOption("pdb2gmx");
+    commandLine.addOption("-f", TestFileManager::getInputFilePath("rna-linear-chain.pdb"));
+    commandLine.addOption("-ignh");
+    commandLine.addOption("-ff", "amber19sb");
+    commandLine.addOption("-water", "none");
+    commandLine.addOption("-o", outputConfFileName);
+    commandLine.addOption("-p", fileManager().getTemporaryFilePath("topol.top"));
+    ASSERT_EQ(0, CommandLineTestHelper::runModuleFactory(&pdb2gmxInfo::create, &commandLine));
+
+    t_symtab symtab;
+    open_symtab(&symtab);
+    const unique_cptr<t_symtab, done_symtab> symtabGuard(&symtab);
+    char*                                    title = nullptr;
+    t_atoms                                  atoms;
+    rvec*                                    x = nullptr;
+    PbcType                                  pbcType;
+    matrix                                   box;
+    readConfAndAtoms(outputConfFileName, &symtab, &title, &atoms, &pbcType, &x, nullptr, box);
+    const sfree_guard                     titleGuard(title);
+    const sfree_guard                     xGuard(x);
+    const unique_cptr<t_atoms, done_atom> atomsGuard(&atoms);
+
+    std::vector<std::string> residueNames;
+    residueNames.reserve(atoms.nres);
+    for (int i = 0; i < atoms.nres; i++)
+    {
+        residueNames.emplace_back(*atoms.resinfo[i].name);
+    }
+    EXPECT_THAT(residueNames, testing::ElementsAre("A5", "G", "U", "C3"));
+
+    const ResidueTypeMap residueTypeMap = residueTypeMapFromLibraryFile("residuetypes.dat");
+    for (const auto& residueName : residueNames)
+    {
+        EXPECT_TRUE(namedResidueHasType(residueTypeMap, residueName, "RNA")) << residueName;
+    }
 }
 
 //! An atom read from a coordinate file: its name and position (nm).
@@ -496,6 +568,125 @@ TEST_F(Pdb2gmxAlreadyPresentHydrogenTest, TerminalHydrogensInInputMatchGenerated
                                        std::vector<RVec>{ inputAtom.position }));
     }
 }
+
+//! PDB version 3 names of nucleic acid atoms and the legacy GROMACS names for them
+const std::map<std::string, std::string> c_legacyNucleicAcidAtomNames = {
+    { "OP1", "O1P" },   { "OP2", "O2P" },  { "H5'", "H5'1" },
+    { "H5''", "H5'2" }, { "H2'", "H2'1" }, { "H2''", "H2'2" },
+    { "HO2'", "HO'2" }, { "HO5'", "H5T" }, { "HO3'", "H3T" }
+};
+
+/*! \brief
+ * Tests that input with the legacy GROMACS names of nucleic acid atoms, e.g.
+ * O1P, H5'1, and H5T, gives the same topology as input with the PDB version
+ * 3 names, which pdb2gmx renames them to as listed in dna.arn and rna.arn.
+ *
+ * The input with PDB names and all hydrogens is the output of pdb2gmx for
+ * the test input file; a copy of it with the atoms renamed is the input with
+ * legacy names. Both are read with their hydrogens, which keep their place in
+ * the input. AMBER14SB is used because it writes the PDB residue names, e.g. A
+ * instead of A5, unlike AMBER19SB, and the two force fields share these files.
+ */
+class Pdb2gmxAmberLegacyAtomNamesTest :
+    public test::CommandLineTestBase,
+    public ::testing::WithParamInterface<std::string>
+{
+public:
+    /*! \brief Runs pdb2gmx and returns the lines of the topology
+     *
+     * Comments and empty lines are left out, as is the [ system ] section,
+     * which contains the title of the input file.
+     */
+    std::vector<std::string> runPdb2gmx(const std::filesystem::path& inputFile,
+                                        const bool                   ignoreHydrogens,
+                                        const std::filesystem::path& outputConfFile,
+                                        const std::string&           topologyName)
+    {
+        const std::filesystem::path topologyFile = fileManager().getTemporaryFilePath(topologyName);
+
+        CommandLine commandLine;
+        commandLine.addOption("pdb2gmx");
+        commandLine.addOption("-f", inputFile);
+        if (ignoreHydrogens)
+        {
+            commandLine.addOption("-ignh");
+        }
+        commandLine.addOption("-ff", "amber14sb");
+        commandLine.addOption("-water", "none");
+        commandLine.addOption("-o", outputConfFile);
+        commandLine.addOption("-p", topologyFile);
+        EXPECT_EQ(0, CommandLineTestHelper::runModuleFactory(&pdb2gmxInfo::create, &commandLine));
+
+        std::vector<std::string> lines;
+        for (const auto& line : splitDelimitedString(TextReader::readFileToString(topologyFile), '\n'))
+        {
+            const std::string strippedLine = stripString(line);
+            if (strippedLine == "[ system ]")
+            {
+                break;
+            }
+            if (!strippedLine.empty() && strippedLine[0] != ';')
+            {
+                lines.push_back(strippedLine);
+            }
+        }
+        return lines;
+    }
+};
+
+TEST_P(Pdb2gmxAmberLegacyAtomNamesTest, GiveSameTopologyAsPdbNames)
+{
+    const std::filesystem::path pdbNamesFile = fileManager().getTemporaryFilePath("pdb-names.pdb");
+    runPdb2gmx(TestFileManager::getInputFilePath(GetParam()), true, pdbNamesFile, "hydrogens.top");
+    const auto topologyWithPdbNames =
+            runPdb2gmx(pdbNamesFile,
+                       false,
+                       fileManager().getTemporaryFilePath("pdb-names-out.pdb"),
+                       "pdb-names.top");
+
+    // Rename the atoms in the PDB file. Atom names of four characters start
+    // in column 13, shorter ones in column 14.
+    std::string           legacyNames;
+    std::set<std::string> renamedAtomNames;
+    for (const auto& line : splitDelimitedString(TextReader::readFileToString(pdbNamesFile), '\n'))
+    {
+        std::string newLine = line;
+        if ((startsWith(line, "ATOM") || startsWith(line, "HETATM")) && line.size() >= 16)
+        {
+            const auto legacyName = c_legacyNucleicAcidAtomNames.find(stripString(line.substr(12, 4)));
+            if (legacyName != c_legacyNucleicAcidAtomNames.end())
+            {
+                renamedAtomNames.insert(legacyName->first);
+                const std::string field = legacyName->second.size() == 4
+                                                  ? legacyName->second
+                                                  : formatString(" %-3s", legacyName->second.c_str());
+                newLine.replace(12, 4, field);
+            }
+        }
+        legacyNames += newLine + "\n";
+    }
+    // Atoms of every nucleotide and at both ends of the chain were renamed
+    EXPECT_THAT(renamedAtomNames,
+                testing::IsSupersetOf({ "OP1", "OP2", "H5'", "H5''", "HO5'", "HO3'" }));
+    const std::filesystem::path legacyNamesFile =
+            fileManager().getTemporaryFilePath("legacy-names.pdb");
+    TextWriter::writeFileFromString(legacyNamesFile, legacyNames);
+
+    const auto topologyWithLegacyNames =
+            runPdb2gmx(legacyNamesFile,
+                       false,
+                       fileManager().getTemporaryFilePath("legacy-names-out.pdb"),
+                       "legacy-names.top");
+
+    EXPECT_GT(topologyWithPdbNames.size(), 100);
+    EXPECT_EQ(topologyWithPdbNames, topologyWithLegacyNames);
+}
+
+INSTANTIATE_TEST_SUITE_P(NucleicAcids,
+                         Pdb2gmxAmberLegacyAtomNamesTest,
+                         ::testing::Values("dna-linear-chain.pdb", "rna-linear-chain.pdb"),
+                         [](const testing::TestParamInfo<std::string>& paramInfo)
+                         { return paramInfo.param.substr(0, paramInfo.param.find('-')); });
 #endif
 
 //! Help GoogleTest name our test cases
@@ -624,6 +815,18 @@ INSTANTIATE_TEST_SUITE_P(Amber19SbHo4,
                                             ::testing::Values("tip4p.pdb"),
                                             ::testing::Values(efGRO),
                                             ::testing::Values(true)),
+                         namesOfTests);
+INSTANTIATE_TEST_SUITE_P(Amber19Sb,
+                         Pdb2gmxTest,
+                         ::testing::Combine(::testing::Values("amber19sb"),
+                                            ::testing::Values("none"),
+                                            ::testing::Values("none"),
+                                            ::testing::Values("id_or_ter"),
+                                            ::testing::Values("no"),
+                                            ::testing::Values("dna-linear-chain.pdb",
+                                                              "rna-linear-chain.pdb"),
+                                            ::testing::Values(efGRO),
+                                            ::testing::Values(false)),
                          namesOfTests);
 #endif
 
