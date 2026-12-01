@@ -258,6 +258,31 @@ std::vector<ConstraintSystem> c_constraintReorderSystemList = []
         largeSystem.referenceData   = generateReferenceData(0, 0, numEthanol, numConstraintThreads);
         constraintReorderSystemList.emplace_back(largeSystem);
     }
+    {
+        // The carbon of the CH2 group is also the second atom of the C-C constraint,
+        // so the C-H constraints are not grouped
+        ConstraintSystem ch2NextToConstrainedCarbon;
+        ch2NextToConstrainedCarbon.constraintsHost = { { 0, 1 }, { 1, 2 }, { 1, 3 }, { -1, -1 } };
+        ch2NextToConstrainedCarbon.referenceData   = { -1, -1, -1, -1 };
+        constraintReorderSystemList.emplace_back(ch2NextToConstrainedCarbon);
+    }
+    {
+        // Ethane with all bonds constrained: all constraints of the first carbon are
+        // grouped, but the second carbon is also in the C-C constraint
+        ConstraintSystem ethaneAllBonds;
+        ethaneAllBonds.constraintsHost = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 0, 4 },
+                                           { 1, 5 }, { 1, 6 }, { 1, 7 }, { -1, -1 } };
+        ethaneAllBonds.referenceData   = { 3, 0, 0, 0, -1, -1, -1, -1 };
+        constraintReorderSystemList.emplace_back(ethaneAllBonds);
+    }
+    {
+        // The first atom of the first two constraints also has a later constraint,
+        // so they are not grouped
+        ConstraintSystem sharedAtomConstrainedLater;
+        sharedAtomConstrainedLater.constraintsHost = { { 0, 1 }, { 0, 2 }, { 3, 4 }, { 0, 5 }, { -1, -1 } };
+        sharedAtomConstrainedLater.referenceData = { -1, -1, -1, -1, -1 };
+        constraintReorderSystemList.emplace_back(sharedAtomConstrainedLater);
+    }
 
     return constraintReorderSystemList;
 }();

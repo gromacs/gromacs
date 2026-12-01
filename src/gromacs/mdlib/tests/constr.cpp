@@ -382,6 +382,62 @@ const std::vector<ConstraintsTestSystem> c_constraintsTestSystemList = []
 
         constraintsTestSystemList.emplace_back(constraintsTestSystem);
     }
+    {
+        ConstraintsTestSystem constraintsTestSystem;
+
+        // The central atom of the CH2 group is also in the C-C constraint
+        constraintsTestSystem.title         = "four atoms, CH2 group next to a constrained C";
+        constraintsTestSystem.numAtoms      = 4;
+        constraintsTestSystem.masses        = { 12.0, 12.0, 1.0, 1.0 };
+        constraintsTestSystem.constraints   = { 0, 0, 1, 1, 1, 2, 1, 1, 3 };
+        constraintsTestSystem.constraintsR0 = { 0.15, 0.1 };
+
+        constraintsTestSystem.x = { { 0.0, 0.0, 0.0 },
+                                    { 0.15, 0.0, 0.0 },
+                                    { 0.18333, 0.09428, 0.0 },
+                                    { 0.18333, -0.04714, 0.08165 } };
+
+        constraintsTestSystem.xPrime = { { -0.005, 0.004, -0.003 },
+                                         { 0.158, -0.006, 0.004 },
+                                         { 0.190, 0.101, -0.008 },
+                                         { 0.176, -0.052, 0.090 } };
+
+        constraintsTestSystem.v = { { 1.0, 0.0, 0.0 }, { 0.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 }, { 1.0, 1.0, 0.0 } };
+
+        constraintsTestSystemList.emplace_back(constraintsTestSystem);
+    }
+    {
+        ConstraintsTestSystem constraintsTestSystem;
+
+        // The C-C constraint is coupled to six other constraints
+        constraintsTestSystem.title         = "ethane with all bonds constrained";
+        constraintsTestSystem.numAtoms      = 8;
+        constraintsTestSystem.masses        = { 12.0, 12.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
+        constraintsTestSystem.constraints   = { 0, 0, 1,                     // C1-C2
+                                                1, 0, 2, 1, 0, 3, 1, 0, 4,   // C1-H
+                                                1, 1, 5, 1, 1, 6, 1, 1, 7 }; // C2-H
+        constraintsTestSystem.constraintsR0 = { 0.15, 0.1 };
+
+        constraintsTestSystem.x = { { 0.0, 0.0, 0.0 },
+                                    { 0.15, 0.0, 0.0 },
+                                    { -0.03333, 0.09428, 0.0 },
+                                    { -0.03333, -0.04714, 0.08165 },
+                                    { -0.03333, -0.04714, -0.08165 },
+                                    { 0.18333, 0.04714, 0.08165 },
+                                    { 0.18333, -0.09428, 0.0 },
+                                    { 0.18333, 0.04714, -0.08165 } };
+
+        constraintsTestSystem.xPrime = { { 0.004, -0.003, 0.002 },   { 0.143, 0.005, -0.004 },
+                                         { -0.040, 0.101, 0.006 },   { -0.028, -0.052, 0.088 },
+                                         { -0.036, -0.043, -0.077 }, { 0.190, 0.052, 0.077 },
+                                         { 0.177, -0.100, 0.006 },   { 0.186, 0.044, -0.090 } };
+
+        constraintsTestSystem.v = { { 1.0, 0.0, 0.0 }, { -1.0, 0.0, 0.0 }, { 0.0, 1.0, 0.0 },
+                                    { 0.0, 0.0, 1.0 }, { 0.0, -1.0, 0.0 }, { 0.0, 0.0, -1.0 },
+                                    { 1.0, 1.0, 0.0 }, { 0.0, 1.0, 1.0 } };
+
+        constraintsTestSystemList.emplace_back(constraintsTestSystem);
+    }
 
     return constraintsTestSystemList;
 }();
@@ -655,6 +711,8 @@ private:
  * 5. Three atoms, connected by three constraints in a triangle
  *      (e.g. H2O with constrained H-O-H angle).
  * 6. Four atoms, connected by three consequential constraints.
+ * 7. Four atoms, a CH2 group next to a constrained C.
+ * 8. Ethane with all bonds constrained.
  *
  * For all systems, the final lengths of the constraints are tested against the
  * reference values, the direction of each constraint is checked.

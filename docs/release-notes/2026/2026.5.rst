@@ -152,6 +152,16 @@ in all simulations. This has been present in versions 2025.0 to 2026.4.
 
 :issue:`5684`
 
+Fix possible wrong constraint calculation with AMD HIP backend
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+When using all-bonds constraints and the HIP backend, some constraints
+could be missed. This was not the issue with the usual recommended
+h-bonds constraints.
+
+:issue:`5838`
+
+
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
 
