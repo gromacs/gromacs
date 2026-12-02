@@ -44,7 +44,6 @@
 
 #include <memory>
 
-#include "gromacs/fileio/oenv.h"
 #include "gromacs/options/ioptionsbehavior.h"
 #include "gromacs/utility/classhelpers.h"
 
@@ -53,6 +52,9 @@ namespace gmx
 
 class IOptionsContainer;
 class Options;
+/* Declared opaquely, so that the options module does not depend on the
+ * fileio module, which defines TimeUnit in gromacs/fileio/oenv.h. */
+enum class TimeUnit : int;
 
 /*! \brief
  * Provides common functionality for time unit conversions.
