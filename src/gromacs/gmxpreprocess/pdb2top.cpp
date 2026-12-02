@@ -620,10 +620,7 @@ void print_top_header(FILE*                        out,
     print_top_heavy_H(out, mHmult);
     fprintf(out, "; Include forcefield parameters\n");
 
-    fprintf(out,
-            "#include \"%s/%s\"\n\n",
-            ffdir.string().c_str(),
-            fflib_forcefield_itp().generic_string().c_str());
+    fprintf(out, "#include \"%s\"\n\n", (ffdir / fflib_forcefield_itp()).generic_string().c_str());
 }
 
 static void print_top_posre(FILE* out, const std::filesystem::path& pr)
