@@ -957,7 +957,7 @@ int gmx_x2top(int argc, char* argv[])
         "without parameters unless [TT]-kb[tt] is given, and the [TT][ angles ][tt]",
         "get the measured angle and the force constant, annotated with the atom types.",
         "No pairs or dihedrals are written. For these force fields the defaults are",
-        "441050 for [TT]-kb[tt], 500 for [TT]-kt[tt], 110 for [TT]-ktH[tt], 1 for",
+        "441050 for [TT]-kb[tt], 500 for [TT]-kt[tt], 125.52 for [TT]-ktH[tt], 1 for",
         "[TT]-nexcl[tt] and MIN for [TT]-name[tt]. The bonded parameters are measured",
         "from the structure, with periodic boundary conditions taken into account when",
         "[TT]-pbc[tt] is set. With [TT]-dM[tt] and [TT]-dH[tt] the printed bond length",
@@ -965,6 +965,12 @@ int gmx_x2top(int argc, char* argv[])
         "angles involving hydrogen are printed with a fixed value. Any of these, as",
         "well as [TT]-kb[tt], also adds the bond length and force constant columns to",
         "[TT][ bonds ][tt].[PAR]",
+        "The default of [TT]-ktH[tt] is the M-O-H bending constant of the MINFF parameter files",
+        "for Al, Si, Fe and Ca, 15 kcal/mol/rad^2. For Mg it is 6 kcal/mol/rad^2 (50.208), so use",
+        "[TT]-ktH 50.208[tt] for minerals where Mg is the only metal with hydroxyl groups, such as",
+        "brucite, talc and hectorite. One [TT]-ktH[tt] value cannot be right for both metals in a",
+        "sheet that has hydroxyl groups with Al and with Mg, which needs the parameters of the",
+        "force field itself.[PAR]",
         "Hydrogen atoms (for [TT]-ktH[tt]) are recognized from the atomic mass given in the",
         "[TT]atomname2type.n2t[tt] file (below 2.5 u), otherwise from the element column of a",
         "[REF].pdb[ref] file, and as a last resort from the atom name starting with an H.[PAR]",
@@ -1068,7 +1074,11 @@ int gmx_x2top(int argc, char* argv[])
         { "-param", FALSE, etBOOL, { &bParam }, "Print parameters in the output" },
         { "-round", FALSE, etBOOL, { &bRound }, "Round off measured values" },
         { "-kb", FALSE, etREAL, { &kb }, "Bonded force constant (kJ/mol/nm^2)" },
-        { "-kt", FALSE, etREAL, { &kt }, "Angle force constant (kJ/mol/rad^2)" },
+        { "-kt",
+                       FALSE,
+                       etREAL,
+                       { &kt },
+                       "Angle force constant (kJ/mol/rad^2). The default is 500 with [TT]-ff min[tt]" },
         { "-ktH",
                        FALSE,
                        etREAL,
@@ -1183,7 +1193,7 @@ int gmx_x2top(int argc, char* argv[])
         }
         if (!opt2parg_bSet("-ktH", asize(pa), pa))
         {
-            ktHydrogen = 110;
+            ktHydrogen = 125.52_real;
         }
         if (!opt2parg_bSet("-name", asize(pa), pa))
         {

@@ -49,7 +49,10 @@ also useful with other force fields, and none of them changes the output unless 
   for MINFF. The MINFF force field directory ``min.ff`` is not distributed with |Gromacs|.
 * ``-ktH`` sets a separate angle force constant for angles that involve a hydrogen
   atom. Hydrogens are recognized from the mass given in the n2t table, otherwise from
-  the element column of a PDB file, and otherwise from the atom name.
+  the element column of a PDB file, and otherwise from the atom name. With ``-ff min`` it
+  defaults to 125.52, the M-O-H force constant of the MINFF parameter files for
+  Al, Si, Fe and Ca. For Mg it is 50.208, so use ``-ktH 50.208`` for minerals
+  whose only hydroxyl metal is Mg.
 * ``-dH``, ``-dM`` and ``-aH`` override the printed bond length of bonds to hydrogen, the
   bond length of all bonds, and the angle of angles involving hydrogen, in the MINFF format.
 * ``-smear`` (with ``-ff min``) computes the charges of oxygens and structural fluorines
