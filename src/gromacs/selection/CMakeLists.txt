@@ -118,6 +118,15 @@ target_link_libraries(selection INTERFACE
 # TODO: Explicitly link specific modules.
 #target_link_libraries(selection PRIVATE legacy_modules)
 
+# We do not want to lint generated code
+set_source_files_properties(parser.cpp PROPERTIES
+    SKIP_LINTING ON
+)
+# We do not want to lint generated code
+set_source_files_properties(scanner.cpp PROPERTIES
+    SKIP_LINTING ON
+)
+
 # Headers that are installed as part of the legacy API. The module owns its
 # part of the installed include tree and installs it through a target file set.
 target_include_directories(selection INTERFACE

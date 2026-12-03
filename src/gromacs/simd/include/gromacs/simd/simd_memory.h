@@ -169,6 +169,7 @@ public:
     }
     //! \copydoc ArrayRef::ArrayRef(U&&)
     template<typename U, typename = std::enable_if_t<std::is_convertible_v<typename U::pointer, pointer>>>
+    // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward) nicer than using std::forward only once
     SimdArrayRef(U&& o) :
         begin_(reinterpret_cast<pointer>(o.data())),
         end_(reinterpret_cast<pointer>(o.data() + o.size()))

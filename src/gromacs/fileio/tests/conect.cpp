@@ -42,7 +42,7 @@
 
 #include <gtest/gtest.h>
 
-#include "external/scope_guard/scope_guard.h"
+#include "scope_guard/scope_guard.h"
 
 #include "gromacs/fileio/pdbio.h"
 #include "gromacs/topology/topology.h"

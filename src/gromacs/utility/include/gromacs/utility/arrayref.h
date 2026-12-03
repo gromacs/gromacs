@@ -191,6 +191,7 @@ public:
      * a temporary to a method that takes ArrayRef.
      */
     template<typename U, typename = std::enable_if_t<std::is_convertible_v<typename U::pointer, pointer>>>
+    // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward,bugprone-forwarding-reference-overload) nicer than using std::forward only once
     ArrayRef(U&& o) : begin_(o.data()), end_(o.data() + o.size())
     {
     }

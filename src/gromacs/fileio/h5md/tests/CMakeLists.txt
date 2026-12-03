@@ -62,6 +62,7 @@ endif()
 
 gmx_add_unit_test(H5mdTests h5md-test CPP_SOURCE_FILES ${H5MD_TEST_SOURCE_FILES})
 target_link_libraries(h5md-test PRIVATE
+    external_scope_guard
     h5md
     topology
 )

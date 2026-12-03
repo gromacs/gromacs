@@ -224,7 +224,7 @@ public:
     }
 
     //! Reduces the accumulated energies to the final output buffer
-    void reduceIEnergies(const bool calculateCoulomb)
+    gmx_inline void reduceIEnergies(const bool calculateCoulomb)
     {
         if (calculateCoulomb)
         {
@@ -387,7 +387,7 @@ public:
 #endif
 
     //! Nothing do to here, reduction happens after the kernel call
-    inline void reduceIEnergies(const bool gmx_unused calculateCoulomb) {}
+    gmx_inline void reduceIEnergies(const bool gmx_unused calculateCoulomb) {}
 
     /*! \brief Reduce the group-pair energy buffers produced by a SIMD kernels
      * and return the results in the output buffers.

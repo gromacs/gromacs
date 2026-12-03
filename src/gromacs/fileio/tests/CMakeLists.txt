@@ -54,4 +54,8 @@ gmx_add_unit_test(FileIOTests fileio-test
         xtcio.cpp
         xvgio.cpp
     )
-target_link_libraries(fileio-test PRIVATE fileio legacy_api math)
+target_link_libraries(fileio-test PRIVATE
+    fileio
+    external_scope_guard
+    legacy_api
+    math)

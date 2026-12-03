@@ -496,7 +496,7 @@ static PruneSettings calcNextPruneSettings(const std::optional<int>          pre
     const real c_pruneCost =
             (psp.useGpuList ? (psp.useGpuUpdate ? c_nbnxmPruneCostGpu : c_nbnxmPruneCostGpuWithCpuUpdate)
                             : c_nbnxmPruneCostCpu);
-    settings.cost = psp.nstlist / listParams.mtsFactor * power3(settings.rlistInner + psp.rlistInc)
+    settings.cost = real(psp.nstlist) / listParams.mtsFactor * power3(settings.rlistInner + psp.rlistInc)
                     + numPrunings * c_pruneCost * power3(listParams.rlistOuter + psp.rlistInc);
 
     return settings;

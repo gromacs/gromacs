@@ -122,6 +122,7 @@ public:
     }
     //! Convenience overload constructor to make an ArrayRefWithPadding<const T> from a non-const one (rvalue overload).
     template<typename U, typename = std::enable_if_t<std::is_same_v<value_type, const typename std::remove_reference_t<U>::value_type>>>
+    // NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward) nicer than using std::forward only once
     ArrayRefWithPadding(U&& o)
     {
         auto constArrayRefWithPadding = o.constArrayRefWithPadding();

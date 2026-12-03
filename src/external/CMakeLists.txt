@@ -96,6 +96,20 @@ if(BUILD_TESTING)
 
     add_subdirectory(thread_mpi/test)
 endif()
+
+# Please add things to the list below in alphabetical order, to reduce
+# the incidence of trivial clashes appending things to the end of this
+# list.
+
 add_subdirectory(boost)
-add_subdirectory(rpc_xdr)
+
+add_library(external_scope_guard INTERFACE)
+# Ensure we don't get warnings or linting suggestions for these headers.
+target_include_directories(external_scope_guard SYSTEM INTERFACE scope_guard)
+
 add_subdirectory(mmcif-dict-suite)
+add_subdirectory(rpc_xdr)
+
+# Please add things to the list above in alphabetical order, to reduce
+# the incidence of trivial clashes appending things to the end of this
+# list.
