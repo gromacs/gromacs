@@ -250,10 +250,6 @@ int ReportMethods::run()
 
 } // namespace
 
-LIBGROMACS_EXPORT const char ReportMethodsInfo::name[] = "report-methods";
-LIBGROMACS_EXPORT const char ReportMethodsInfo::shortDescription[] =
-        "Write short summary about the simulation setup to a text file "
-        "and/or to the standard output.";
 ICommandLineOptionsModulePointer ReportMethodsInfo::create()
 {
     return ICommandLineOptionsModulePointer(std::make_unique<ReportMethods>());

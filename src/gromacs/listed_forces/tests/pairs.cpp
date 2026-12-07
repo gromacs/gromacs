@@ -93,6 +93,8 @@
 #include "testutils/refdata.h"
 #include "testutils/testasserts.h"
 
+#include "bondedtestdata.h"
+
 namespace gmx
 {
 namespace test

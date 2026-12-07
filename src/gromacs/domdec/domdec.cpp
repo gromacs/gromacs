@@ -1595,7 +1595,7 @@ static void check_dd_restrictions(const gmx_domdec_t* dd, const t_inputrec& inpu
     {
         gmx_fatal(FARGS,
                   "With pbc=%s can only do domain decomposition in the x-direction",
-                  c_pbcTypeNames[inputrec.pbcType].c_str());
+                  c_pbcTypeNames[inputrec.pbcType]);
     }
 
     if (inputrec.nstlist == 0)

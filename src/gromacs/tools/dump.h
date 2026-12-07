@@ -39,7 +39,6 @@
 #define GMX_TOOLS_DUMP_H
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
-#include "gromacs/libgromacs_export.h"
 
 namespace gmx
 {
@@ -48,8 +47,8 @@ class DumpInfo
 {
 
 public:
-    static LIBGROMACS_EXPORT const char     name[];
-    static LIBGROMACS_EXPORT const char     shortDescription[];
+    static constexpr char                   name[]             = "dump";
+    static constexpr char                   shortDescription[] = "Make binary files human readable";
     static ICommandLineOptionsModulePointer create();
 };
 

@@ -883,7 +883,7 @@ void AnalysisNeighborhoodSearchImpl::init(AnalysisNeighborhood::SearchMode     m
         {
             std::string message = formatString(
                     "Computations in the XY plane are not supported with PBC type '%s'",
-                    c_pbcTypeNames[pbc->pbcType].c_str());
+                    c_pbcTypeNames[pbc->pbcType]);
             GMX_THROW(NotImplementedError(message));
         }
         if (pbc->pbcType == PbcType::Xyz

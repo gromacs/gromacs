@@ -43,7 +43,6 @@ set(TOPOLOGY_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/exclusionblocks.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/forcefieldparameters.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/idef.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/ifunc.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/index.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/invblock.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/mtop_atomloops.cpp

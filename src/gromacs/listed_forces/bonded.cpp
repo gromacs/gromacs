@@ -83,12 +83,6 @@
 
 using namespace gmx; // TODO: Remove when this file is moved into gmx namespace
 
-const EnumerationArray<BondedKernelFlavor, std::string> c_bondedKernelFlavorStrings = {
-    "forces, using SIMD when available",
-    "forces, not using SIMD",
-    "forces, virial, and energy (ie. not using SIMD)",
-    "forces and energy (ie. not using SIMD)"
-};
 namespace
 {
 
@@ -4017,7 +4011,7 @@ struct BondedInteractions
 
 /*! \brief Lookup table of bonded interaction functions
  *
- * This must have as many entries as interaction_function in ifunc.cpp */
+ * This must have as many entries as interaction_function in ifunc.h */
 template<BondedKernelFlavor flavor>
 constexpr gmx::EnumerationArray<InteractionFunction, BondedInteractions> c_bondedInteractionFunctions = {
     BondedInteractions{ bonds<flavor>, eNR_BONDS },       // InteractionFunction::Bonds

@@ -769,8 +769,6 @@ int Dump::run()
 
 } // namespace
 
-LIBGROMACS_EXPORT const char     DumpInfo::name[]             = "dump";
-LIBGROMACS_EXPORT const char     DumpInfo::shortDescription[] = "Make binary files human readable";
 ICommandLineOptionsModulePointer DumpInfo::create()
 {
     return std::make_unique<Dump>();

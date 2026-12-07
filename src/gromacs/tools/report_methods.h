@@ -37,7 +37,6 @@
 #include <string>
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
-#include "gromacs/libgromacs_export.h"
 #include "gromacs/utility/filestream.h"
 #include "gromacs/utility/textwriter.h"
 
@@ -50,8 +49,10 @@ namespace gmx
 class ReportMethodsInfo
 {
 public:
-    static LIBGROMACS_EXPORT const char     name[];
-    static LIBGROMACS_EXPORT const char     shortDescription[];
+    static constexpr char name[] = "report-methods";
+    static constexpr char shortDescription[] =
+            "Write short summary about the simulation setup to a text file and/or to the standard "
+            "output.";
     static ICommandLineOptionsModulePointer create();
 };
 

@@ -161,7 +161,7 @@ std::array<real, static_cast<size_t>(FreeEnergyPerturbationCouplingType::Count)>
 TEST_P(PositionRestraintsTest, BasicPosResNoFreeEnergy)
 {
     SCOPED_TRACE(formatString("Testing PBC type: %s, refcoord type: %s",
-                              c_pbcTypeNames[pbcType_].c_str(),
+                              c_pbcTypeNames[pbcType_],
                               enumValueToString(refCoordScaling_)));
     const std::vector<RVec> positions          = { { 0.0, 0.0, 0.0 }, { 0.4, 0.5, 0.6 } };
     const std::vector<RVec> referencePositions = { { 0.0, 0.0, 0.0 }, { 0.5, 0.6, 0.0 } };

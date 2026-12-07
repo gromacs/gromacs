@@ -35,7 +35,6 @@
 #define GMX_GMXPREPROCESS_PDB2GMX_H
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
-#include "gromacs/libgromacs_export.h"
 
 namespace gmx
 {
@@ -44,8 +43,9 @@ class pdb2gmxInfo
 {
 
 public:
-    static LIBGROMACS_EXPORT const char     name[];
-    static LIBGROMACS_EXPORT const char     shortDescription[];
+    static constexpr char name[] = "pdb2gmx";
+    static constexpr char shortDescription[] =
+            "Convert coordinate files to topology and FF-compliant coordinate files";
     static ICommandLineOptionsModulePointer create();
 };
 

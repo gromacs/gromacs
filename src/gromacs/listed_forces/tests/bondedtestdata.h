@@ -43,6 +43,7 @@
 #include <array>
 #include <optional>
 #include <ostream>
+#include <string>
 #include <vector>
 
 #include "gromacs/listed_forces/bonded.h"
@@ -50,6 +51,7 @@
 #include "gromacs/pbcutil/ishift.h"
 #include "gromacs/topology/idef.h"
 #include "gromacs/topology/ifunc.h"
+#include "gromacs/utility/enumerationhelpers.h"
 #include "gromacs/utility/real.h"
 #include "gromacs/utility/vec.h"
 #include "gromacs/utility/vectypes.h"
@@ -60,6 +62,14 @@ namespace gmx
 {
 namespace test
 {
+
+//! Human-readable descriptions of the bonded kernel flavors, for test messages
+inline const EnumerationArray<BondedKernelFlavor, std::string> c_bondedKernelFlavorStrings = {
+    "forces, using SIMD when available",
+    "forces, not using SIMD",
+    "forces, virial, and energy (ie. not using SIMD)",
+    "forces and energy (ie. not using SIMD)"
+};
 
 //! Number of atoms used in these tests.
 constexpr int c_numAtomsBondedTest = 4;

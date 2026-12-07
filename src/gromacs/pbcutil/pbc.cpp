@@ -70,10 +70,6 @@
 #include "gromacs/utility/vecdump.h"
 #include "gromacs/utility/vectypes.h"
 
-const gmx::EnumerationArray<PbcType, std::string> c_pbcTypeNames = {
-    { "xyz", "no", "xy", "screw", "unset" }
-};
-
 /* Skip 0 so we have more chance of detecting if we forgot to call set_pbc. */
 enum
 {
@@ -275,7 +271,7 @@ PbcType guessPbcType(const matrix box)
 
     if (debug)
     {
-        fprintf(debug, "Guessed pbc = %s from the box matrix\n", c_pbcTypeNames[pbcType].c_str());
+        fprintf(debug, "Guessed pbc = %s from the box matrix\n", c_pbcTypeNames[pbcType]);
     }
 
     return pbcType;
@@ -1445,7 +1441,7 @@ static void putAtomsInBoxTemplated(PbcType                  pbcType,
 
     if (pbcType == PbcType::Screw)
     {
-        gmx_fatal(FARGS, "Sorry, %s pbc is not yet supported", c_pbcTypeNames[pbcType].c_str());
+        gmx_fatal(FARGS, "Sorry, %s pbc is not yet supported", c_pbcTypeNames[pbcType]);
     }
 
     if (pbcType == PbcType::XY)

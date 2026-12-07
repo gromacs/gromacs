@@ -50,7 +50,6 @@
 #include <utility>
 #include <vector>
 
-#include "gromacs/libgromacs_export.h"
 #include "gromacs/simd/simd.h"
 #include "gromacs/tables/tableinput.h"
 #include "gromacs/utility/alignedallocator.h"
@@ -170,7 +169,11 @@ public:
      * table generation code will lead to some precision loss even
      * in double precision.
      */
-    static LIBGROMACS_EXPORT const real defaultTolerance;
+#if GMX_DOUBLE
+    static constexpr real defaultTolerance = 1e-10;
+#else
+    static constexpr real defaultTolerance = 10.0 * GMX_FLOAT_EPS;
+#endif
 
     /*! \brief Initialize table data from function
      *

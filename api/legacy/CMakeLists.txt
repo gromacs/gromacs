@@ -59,11 +59,6 @@ target_include_directories(legacy_api INTERFACE
                            $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/gromacs/utility/include>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
                            $<INSTALL_INTERFACE:include>)
-if(BUILD_SHARED_LIBS AND WIN32)
-  target_compile_definitions(legacy_api INTERFACE
-                             $<BUILD_INTERFACE:libgromacs_EXPORTS>)
-endif()
-
 configure_file(version.h.cmakein include/gromacs/version.h)
 
 # Allow an export target for legacy_api since it is a dependency of the
@@ -78,7 +73,5 @@ if(GMX_INSTALL_LEGACY_API)
 
     # Install "configured" files from the build tree.
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/gromacs/version.h
-            DESTINATION include/gromacs)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/gromacs/libgromacs_export.h
             DESTINATION include/gromacs)
 endif()

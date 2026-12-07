@@ -2974,9 +2974,6 @@ int pdb2gmx::run()
 
 } // namespace
 
-LIBGROMACS_EXPORT const char pdb2gmxInfo::name[] = "pdb2gmx";
-LIBGROMACS_EXPORT const char pdb2gmxInfo::shortDescription[] =
-        "Convert coordinate files to topology and FF-compliant coordinate files";
 ICommandLineOptionsModulePointer pdb2gmxInfo::create()
 {
     return std::make_unique<pdb2gmx>();

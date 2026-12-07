@@ -36,9 +36,6 @@
 
 #include <cstdio>
 
-#include <string>
-
-#include "gromacs/libgromacs_export.h"
 #include "gromacs/mdtypes/md_enums.h"
 #include "gromacs/utility/basedefinitions.h"
 #include "gromacs/utility/enumerationhelpers.h"
@@ -55,7 +52,9 @@ class ArrayRef;
 } // namespace gmx
 
 //! Names for all values in PBC types enumeration
-extern LIBGROMACS_EXPORT const gmx::EnumerationArray<PbcType, std::string> c_pbcTypeNames;
+inline constexpr gmx::EnumerationArray<PbcType, const char*> c_pbcTypeNames = {
+    { "xyz", "no", "xy", "screw", "unset" }
+};
 
 /* Maximum number of combinations of single triclinic box vectors
  * required to shift atoms that are within a brick of the size of

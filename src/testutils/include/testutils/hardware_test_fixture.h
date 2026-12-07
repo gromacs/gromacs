@@ -126,7 +126,7 @@
  * // Step 5: Create formatters for input config and execution modes
  * static const auto sc_configFormatters = std::make_tuple(
  *     [](int n) { return formatString("_%dAtoms", n); },
- *     [](PbcType pbc) { return formatString("_%s", c_pbcTypeNames[pbc].c_str()); });
+ *     [](PbcType pbc) { return formatString("_%s", c_pbcTypeNames[pbc]); });
  *
  * static const auto sc_executionFormatters = std::make_tuple(
  *     [](BondedKernelFlavor f) {

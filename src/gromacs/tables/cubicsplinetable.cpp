@@ -298,12 +298,6 @@ void fillSingleCubicSplineTableData(ArrayRef<const double>       function,
 } // namespace
 
 
-#if GMX_DOUBLE
-const real CubicSplineTable::defaultTolerance = 1e-10;
-#else
-const real CubicSplineTable::defaultTolerance = 10.0 * GMX_FLOAT_EPS;
-#endif
-
 CubicSplineTable::CubicSplineTable(std::initializer_list<AnalyticalSplineTableInput> analyticalInputList,
                                    const std::pair<real, real>& range,
                                    real                         tolerance) :

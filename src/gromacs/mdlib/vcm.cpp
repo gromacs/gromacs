@@ -75,7 +75,7 @@ t_vcm::t_vcm(const SimulationGroups& groups, const t_inputrec& ir, const int num
 
     if (mode == ComRemovalAlgorithm::Angular && ndim < 3)
     {
-        gmx_fatal(FARGS, "Can not have angular comm removal with pbc=%s", c_pbcTypeNames[ir.pbcType].c_str());
+        gmx_fatal(FARGS, "Can not have angular comm removal with pbc=%s", c_pbcTypeNames[ir.pbcType]);
     }
 
     if (mode != ComRemovalAlgorithm::No)

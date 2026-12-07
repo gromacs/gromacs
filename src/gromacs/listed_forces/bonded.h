@@ -44,9 +44,6 @@
 #ifndef GMX_LISTED_FORCES_BONDED_H
 #define GMX_LISTED_FORCES_BONDED_H
 
-#include <string>
-
-#include "gromacs/libgromacs_export.h"
 #include "gromacs/topology/idef.h"
 #include "gromacs/topology/ifunc.h"
 #include "gromacs/utility/basedefinitions.h"
@@ -62,8 +59,6 @@ union t_iparams;
 
 namespace gmx
 {
-template<typename EnumType, typename DataType, EnumType ArraySize>
-struct EnumerationArray;
 template<typename>
 class ArrayRef;
 } // namespace gmx
@@ -140,9 +135,6 @@ enum class BondedKernelFlavor
     ForcesAndEnergy,          //!< Compute forces and energy (no SIMD)
     Count                     //!< The number of flavors
 };
-
-//! Helper strings for human-readable messages
-extern LIBGROMACS_EXPORT const gmx::EnumerationArray<BondedKernelFlavor, std::string, BondedKernelFlavor::Count> c_bondedKernelFlavorStrings;
 
 /*! \brief Returns whether the energy should be computed */
 static constexpr bool computeEnergy(const BondedKernelFlavor flavor)

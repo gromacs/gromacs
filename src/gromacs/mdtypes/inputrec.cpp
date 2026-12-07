@@ -897,7 +897,7 @@ void pr_inputrec(FILE* fp, int indent, const char* title, const t_inputrec* ir, 
         /* Neighborsearching parameters */
         PS("cutoff-scheme", enumValueToString(ir->cutoff_scheme));
         PI("nstlist", ir->nstlist);
-        PS("pbc", c_pbcTypeNames[ir->pbcType].c_str());
+        PS("pbc", c_pbcTypeNames[ir->pbcType]);
         PS("periodic-molecules", EBOOL(ir->bPeriodicMols));
         PR("verlet-buffer-tolerance", ir->verletbuf_tol);
         PR("verlet-buffer-pressure-tolerance", ir->verletBufferPressureTolerance);

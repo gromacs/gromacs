@@ -22,3 +22,17 @@ which can be ``nullptr`` if time control is not desired.
 
 ``check_times`` takes an extra ``gmx::TimeControl&`` input containing the time control
 parameters to check against.
+
+The installed header ``gromacs/libgromacs_export.h`` is removed
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+The generated header and its ``LIBGROMACS_EXPORT`` macro were only needed
+so that code linking to a Windows DLL of ``libgromacs`` could use data
+symbols of the library. The data that is used from outside the library
+is now defined in the installed headers that declare it: the
+``interaction_function`` table in ``gromacs/topology/ifunc.h`` and
+``c_pbcTypeNames`` in ``gromacs/pbcutil/pbc.h`` are ``inline constexpr``.
+Code that included ``gromacs/libgromacs_export.h``
+or used ``LIBGROMACS_EXPORT`` should no longer do so.
+
+:issue:`3288`

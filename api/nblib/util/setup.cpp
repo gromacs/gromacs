@@ -53,7 +53,6 @@
 #include "gromacs/random/tabulatednormaldistribution.h"
 #include "gromacs/random/threefry.h"
 #include "gromacs/utility/arrayref.h"
-#include "gromacs/utility/fatalerror.h"
 #include "gromacs/utility/vectypes.h"
 
 namespace nblib
@@ -101,14 +100,6 @@ static std::vector<Vec3> low_mspeed(real tempi, std::vector<real> const& masses,
         }
     }
     fprintf(stderr, "Velocities were taken from a Maxwell distribution at %g K\n", tempi);
-    if (debug)
-    {
-        fprintf(debug,
-                "Velocities were taken from a Maxwell distribution\n"
-                "Initial generated temperature: %12.5e (scaled to: %12.5e)\n",
-                temp,
-                tempi);
-    }
 
     return velocities;
 }

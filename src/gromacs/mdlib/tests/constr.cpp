@@ -1030,7 +1030,7 @@ TEST_P(ConstraintsTest, SatisfiesConstraints)
 #if GMX_GPU && !GMX_GPU_OPENCL
         SCOPED_TRACE(formatString("Testing %s with %s PBC using %s (LINCS).",
                                   testData.title_.c_str(),
-                                  c_pbcTypeNames[pbc.pbcType].c_str(),
+                                  c_pbcTypeNames[pbc.pbcType],
                                   hardwareContext()->description().c_str()));
 
         activateHardware();
@@ -1048,7 +1048,7 @@ TEST_P(ConstraintsTest, SatisfiesConstraints)
         {
             SCOPED_TRACE(formatString("Testing %s with %s PBC using %s (SHAKE).",
                                       testData.title_.c_str(),
-                                      c_pbcTypeNames[pbc.pbcType].c_str(),
+                                      c_pbcTypeNames[pbc.pbcType],
                                       hardwareContext()->description().c_str()));
             testData.reset();
             applyShakeCpu(&testData, pbc);
@@ -1059,7 +1059,7 @@ TEST_P(ConstraintsTest, SatisfiesConstraints)
         {
             SCOPED_TRACE(formatString("Testing %s with %s PBC using %s (LINCS).",
                                       testData.title_.c_str(),
-                                      c_pbcTypeNames[pbc.pbcType].c_str(),
+                                      c_pbcTypeNames[pbc.pbcType],
                                       hardwareContext()->description().c_str()));
             testData.reset();
             applyLincsCpu(&testData, pbc);

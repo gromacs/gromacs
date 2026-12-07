@@ -35,7 +35,6 @@
 #define GMX_TOOLS_CONVERT_TPR_H
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
-#include "gromacs/libgromacs_export.h"
 
 namespace gmx
 {
@@ -45,9 +44,9 @@ class ConvertTprInfo
 {
 public:
     //! Name of the module.
-    static LIBGROMACS_EXPORT const char name[];
+    static constexpr char name[] = "convert-tpr";
     //! Short description what the module does.
-    static LIBGROMACS_EXPORT const char shortDescription[];
+    static constexpr char shortDescription[] = "Make a modified run-input file";
     //! Instantiatiates the module.
     static ICommandLineOptionsModulePointer create();
 };

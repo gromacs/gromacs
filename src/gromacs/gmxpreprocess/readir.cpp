@@ -658,7 +658,7 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
     /* TPI STUFF */
     if (EI_TPI(ir->eI))
     {
-        sprintf(err_buf, "TPI only works with pbc = %s", c_pbcTypeNames[PbcType::Xyz].c_str());
+        sprintf(err_buf, "TPI only works with pbc = %s", c_pbcTypeNames[PbcType::Xyz]);
         CHECK(ir->pbcType != PbcType::Xyz);
         sprintf(err_buf, "with TPI nstlist should be larger than zero");
         CHECK(ir->nstlist <= 0);
@@ -1239,7 +1239,7 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
     }
 
     /* PBC/WALLS */
-    sprintf(err_buf, "walls only work with pbc=%s", c_pbcTypeNames[PbcType::XY].c_str());
+    sprintf(err_buf, "walls only work with pbc=%s", c_pbcTypeNames[PbcType::XY]);
     CHECK(ir->nwall && ir->pbcType != PbcType::XY);
 
     /* VACUUM STUFF */
@@ -1255,17 +1255,13 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
         }
         else
         {
-            sprintf(err_buf,
-                    "Can not have pressure coupling with pbc=%s",
-                    c_pbcTypeNames[ir->pbcType].c_str());
+            sprintf(err_buf, "Can not have pressure coupling with pbc=%s", c_pbcTypeNames[ir->pbcType]);
             CHECK(ir->pressureCouplingOptions.epc != PressureCoupling::No);
         }
-        sprintf(err_buf, "Can not have Ewald with pbc=%s", c_pbcTypeNames[ir->pbcType].c_str());
+        sprintf(err_buf, "Can not have Ewald with pbc=%s", c_pbcTypeNames[ir->pbcType]);
         CHECK(usingFullElectrostatics(ir->coulombtype));
 
-        sprintf(err_buf,
-                "Can not have dispersion correction with pbc=%s",
-                c_pbcTypeNames[ir->pbcType].c_str());
+        sprintf(err_buf, "Can not have dispersion correction with pbc=%s", c_pbcTypeNames[ir->pbcType]);
         CHECK(ir->eDispCorr != DispersionCorrectionType::No);
     }
 
@@ -1278,7 +1274,7 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
                 "rcoulomb and rvdw set to zero",
                 enumValueToString(CoulombInteractionType::Cut),
                 enumValueToString(CoulombInteractionType::User),
-                c_pbcTypeNames[PbcType::No].c_str());
+                c_pbcTypeNames[PbcType::No]);
         CHECK(((ir->coulombtype != CoulombInteractionType::Cut)
                && (ir->coulombtype != CoulombInteractionType::User))
               || (ir->pbcType != PbcType::No) || (ir->rcoulomb != 0.0) || (ir->rvdw != 0.0));
@@ -1708,7 +1704,7 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
         {
             sprintf(warn_buf,
                     "With pbc=%s you should use ewald-geometry=%s",
-                    c_pbcTypeNames[ir->pbcType].c_str(),
+                    c_pbcTypeNames[ir->pbcType],
                     enumValueToString(EwaldGeometry::ThreeDC));
             wi->addWarning(warn_buf);
         }
@@ -1723,7 +1719,7 @@ void check_ir(const char* mdparin, MDModules* mdModules, t_inputrec* ir, t_gromp
                 "With %s and ewald_geometry = %s you should use pbc = %s",
                 enumValueToString(ir->coulombtype),
                 enumValueToString(EwaldGeometry::ThreeDC),
-                c_pbcTypeNames[PbcType::XY].c_str());
+                c_pbcTypeNames[PbcType::XY]);
         wi->addWarning(warn_buf);
     }
     if ((ir->epsilon_surface != 0) && usingFullElectrostatics(ir->coulombtype))
@@ -2496,7 +2492,7 @@ void get_ir(const char*     mdparin,
     std::vector<const char*> pbcTypesNamesChar;
     for (const auto& pbcTypeName : c_pbcTypeNames)
     {
-        pbcTypesNamesChar.push_back(pbcTypeName.c_str());
+        pbcTypesNamesChar.push_back(pbcTypeName);
     }
     ir->pbcType       = static_cast<PbcType>(get_eeenum(&inp, "pbc", pbcTypesNamesChar.data(), wi));
     ir->bPeriodicMols = getEnum<Boolean>(&inp, "periodic-molecules", wi) != Boolean::No;

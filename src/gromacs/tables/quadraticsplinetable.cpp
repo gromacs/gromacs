@@ -269,9 +269,6 @@ void fillDdfzTableData(const std::vector<real>& functionTableData,
 } // namespace
 
 
-const real QuadraticSplineTable::defaultTolerance = 10.0 * GMX_FLOAT_EPS;
-
-
 QuadraticSplineTable::QuadraticSplineTable(std::initializer_list<AnalyticalSplineTableInput> analyticalInputList,
                                            const std::pair<real, real>& range,
                                            real                         tolerance) :
