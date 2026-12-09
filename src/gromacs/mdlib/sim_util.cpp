@@ -2233,7 +2233,6 @@ void do_force(FILE*                         fplog,
                                    mdatoms->chargeB,
                                    makeConstArrayRef(mdatoms->bPerturbed),
                                    mdatoms->cENER,
-                                   mdatoms->nPerturbed,
                                    haveDDAtomOrdering(*cr) ? cr->dd->globalAtomIndices.data() : nullptr,
                                    stepWork);
         }

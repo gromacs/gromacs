@@ -81,6 +81,19 @@ This has been present in versions 2026.0 to 2026.4.
 
 :issue:`5736`
 
+Fixed expanded-ensemble free-energy calculations with multiple energy groups
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Expanded-ensemble simulations were correct only when the number of
+perturbed particles matched the number of energy-output groups
+(including the automatically generated "all the rest of the particles"
+group, if applicable) because the former was passed to an internal
+function instead of the latter. In almost all cases the result will
+have been a crash, so silent wrong results are not expected. Now
+the correct value is passed in these cases.
+
+:issue:`5109`
+
 Fixed free energy calculations with multiple time stepping of listed interactions
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 

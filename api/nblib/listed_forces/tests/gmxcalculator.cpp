@@ -158,7 +158,6 @@ void ListedGmxCalculator::compute(gmx::ArrayRef<const gmx::RVec>     x,
                                 mdatoms_.chargeB,
                                 makeConstArrayRef(mdatoms_.bPerturbed),
                                 mdatoms_.cENER,
-                                mdatoms_.nPerturbed,
                                 nullptr,
                                 stepWork);
 

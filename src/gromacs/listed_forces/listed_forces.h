@@ -191,7 +191,6 @@ public:
                    gmx::ArrayRef<const real>                 chargeB,
                    gmx::ArrayRef<const bool>                 atomIsPerturbed,
                    gmx::ArrayRef<const unsigned short>       cENER,
-                   int                                       nPerturbed,
                    int*                                      global_atom_index,
                    const gmx::StepWorkload&                  stepWork);
 
