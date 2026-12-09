@@ -92,6 +92,7 @@ public:
         if (iList_.empty() || jRanges_.back() > jRanges_[iList_.size() - 1])
         {
             iList_.push_back(iEntry);
+            jRanges_.push_back(jRanges_.back());
         }
         else
         {
@@ -99,7 +100,6 @@ public:
             iList_.back() = iEntry;
         }
         const int numJEntries = jRanges_.back();
-        jRanges_.push_back(numJEntries);
         if (numJEntries + maxJEntries > gmx::ssize(jList_))
         {
             jList_.resize(numJEntries + maxJEntries);
