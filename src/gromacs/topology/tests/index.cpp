@@ -42,6 +42,7 @@
 
 #include "gromacs/topology/index.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -157,6 +158,43 @@ TEST_F(IndexTest, WriteAndReadIndexWorks)
     write_index(fullPath.c_str(), indexGroups, false, atoms()->nr);
     auto newIndex = init_index(fullPath.c_str());
     compareBlocks(indexGroups, newIndex);
+}
+
+/*! \brief
+ * RNA and DNA each get their own default index group, even when another
+ * residue category is encountered first.
+ */
+TEST(AnalyseDefaultIndexGroupsTest, RnaAndDnaBothGetCategoryGroups)
+{
+    /* t_atoms reaches residue names through char**, so resinfo[i].name must point
+     * at a modifiable char* that outlives the analyse() call. done_atom() frees the
+     * arrays but not the names, which here live on the stack. */
+    char  dnaStorage[] = "DA";
+    char  rnaStorage[] = "A";
+    char* dnaName      = dnaStorage;
+    char* rnaName      = rnaStorage;
+
+    t_atoms atoms = {};
+    atoms.nr      = 2;
+    atoms.nres    = 2;
+    snew(atoms.atom, atoms.nr);
+    snew(atoms.resinfo, atoms.nres);
+    atoms.atom[0].resind  = 0;
+    atoms.atom[1].resind  = 1;
+    atoms.resinfo[0].name = &dnaName;
+    atoms.resinfo[1].name = &rnaName;
+
+    const std::vector<IndexGroup> indexGroups = analyse(&atoms, false, false);
+
+    std::vector<std::string> groupNames(indexGroups.size());
+    std::transform(indexGroups.begin(),
+                   indexGroups.end(),
+                   groupNames.begin(),
+                   [](const IndexGroup& group) { return group.name; });
+    EXPECT_THAT(groupNames, ::testing::Contains("DNA"));
+    EXPECT_THAT(groupNames, ::testing::Contains("RNA"));
+
+    done_atom(&atoms);
 }
 
 } // namespace

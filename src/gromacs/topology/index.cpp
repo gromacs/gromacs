@@ -627,7 +627,10 @@ std::vector<IndexGroup> analyse(const t_atoms* atoms, gmx_bool bASK, gmx_bool bV
                 indexGroups.push_back({ "non-Water", aidSolvent });
             }
         }
-        else if (!gmx_strcasecmp(moleculeCategory.c_str(), "Ion") && !aidCategory.empty())
+        else if ((!gmx_strcasecmp(moleculeCategory.c_str(), "Ion")
+                  || !gmx_strcasecmp(moleculeCategory.c_str(), "RNA")
+                  || !gmx_strcasecmp(moleculeCategory.c_str(), "DNA"))
+                 && !aidCategory.empty())
         {
             indexGroups.push_back({ moleculeCategory, aidCategory });
         }
