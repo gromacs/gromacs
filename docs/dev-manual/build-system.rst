@@ -515,7 +515,7 @@ SZ3
 
    .. cmake:: GMX_USE_SZ3
 
-      Set to ``EXTERNAL``, ``INTERNAL`` or ``NONE``` to build |Gromacs| against
+      Set to ``EXTERNAL``, ``INTERNAL`` or ``NONE`` to build |Gromacs| against
       an external, internal or disabled SZ3 library, respectively. Defaults
       to ``AUTO`` which uses an external library if one is found and otherwise
       uses the internal library.
