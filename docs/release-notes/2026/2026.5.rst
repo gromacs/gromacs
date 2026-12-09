@@ -25,6 +25,16 @@ cavity center on the first step of a frame. This has been present in versions
 
 :issue:`5820`
 
+Fixed a race in GPU free-energy pairlist transfers
+""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With domain decomposition and GPU non-bonded free-energy calculations (``-nbfe gpu``),
+the non-local pairlist could overwrite host buffers while the local pairlist
+was still being transferred to the GPU. This could cause incorrect forces,
+energies, or crashes. Each interaction locality now uses separate host buffers.
+
+:issue:`5812`
+
 Fixed incorrect LJ-PME forces and energies for perturbed particles
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 

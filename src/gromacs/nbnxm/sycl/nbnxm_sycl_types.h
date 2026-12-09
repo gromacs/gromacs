@@ -103,7 +103,7 @@ struct NbnxmGpu
     /*! \brief fep-list data structures (local and non-local) */
     EnumerationArray<InteractionLocality, std::unique_ptr<GpuFeplist>> feplist = { { nullptr } };
     /*! \brief host buffers required for the FEP H2D copies */
-    GpuFepHostData* fephostdata = nullptr;
+    std::unique_ptr<GpuFepHostData> fephostdata;
     /*! \brief staging area where fshift/energies get downloaded. Will be removed in SYCL. */
     NBStagingData nbst;
     /*! \brief local and non-local GPU streams */

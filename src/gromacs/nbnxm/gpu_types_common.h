@@ -508,15 +508,13 @@ public:
 };
 
 /*! \internal
- * \brief GPU FEP Host Buffers */
-struct GpuFepHostData
+ * \brief Host staging buffers for the FEP pairlist of one interaction locality
+ *
+ * Each locality needs its own buffers, as the asynchronous H2D copy of the local
+ * list can still be pending while the non-local list is constructed.
+ */
+struct GpuFepListHostData
 {
-    // Arrays of all lambda values
-    HostVector<float> allLambdaCoul{ { PinningPolicy::PinnedIfSupported } };
-    HostVector<float> allLambdaVdw{ { PinningPolicy::PinnedIfSupported } };
-
-    // The inverse of atom indices, used to find the correct atom indices
-    std::vector<int> atomIndicesInv;
     // The i-atom list on host
     HostVector<int> iinrHost{ { PinningPolicy::PinnedIfSupported } };
     // The j-atom list on host
@@ -527,6 +525,20 @@ struct GpuFepHostData
     HostVector<int> shiftHost{ { PinningPolicy::PinnedIfSupported } };
     // The FEP exclusions on host
     HostVector<int> exclFepHost{ { PinningPolicy::PinnedIfSupported } };
+};
+
+/*! \internal
+ * \brief GPU FEP Host Buffers */
+struct GpuFepHostData
+{
+    // Arrays of all lambda values
+    HostVector<float> allLambdaCoul{ { PinningPolicy::PinnedIfSupported } };
+    HostVector<float> allLambdaVdw{ { PinningPolicy::PinnedIfSupported } };
+
+    // The inverse of atom indices, used to find the correct atom indices
+    std::vector<int> atomIndicesInv;
+    // The pairlist staging buffers, per interaction locality
+    EnumerationArray<InteractionLocality, GpuFepListHostData> listHost;
 
     //! atom typeA&B indices, size numAtoms, only in FEP
     HostVector<int> atomTypes4Host{ { PinningPolicy::PinnedIfSupported } };
