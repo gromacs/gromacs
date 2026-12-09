@@ -44,6 +44,8 @@
 
 #include <hdf5.h>
 
+#include <cmath>
+
 #include <iostream>
 #include <optional>
 #include <string>
@@ -380,7 +382,9 @@ const DataSetDimensions g_validDimensionCombinations[] = {
     // maxDims can be unlimited along any dimension
     { { 0, 1 }, { H5S_UNLIMITED, 1 }, {}, true },
     { { 0, 1 }, { 0, H5S_UNLIMITED }, {}, true },
-    { { 0, 1 }, { H5S_UNLIMITED, H5S_UNLIMITED }, {}, true }
+    { { 0, 1 }, { H5S_UNLIMITED, H5S_UNLIMITED }, {}, true },
+    // chunkDims can be set for unlimited max dimensions
+    { { 0 }, { H5S_UNLIMITED }, { 1 }, true },
 };
 
 //! \brief Combinations which should result in a throw when constructing data sets.
@@ -402,6 +406,11 @@ const DataSetDimensions g_invalidDimensionCombinations[] = {
     // chunkDims equal to zero along any dimension is not valid
     { { 1, 1 }, {}, { 0, 1 }, false },
     { { 1, 1 }, {}, { 1, 0 }, false },
+    // chunkDims cannot be larger than maxDims along any dimension
+    { { 2, 2 }, { 1, 1 }, { 2, 1 }, false },
+    { { 2, 2 }, { 1, 1 }, { 1, 2 }, false },
+    // chunkDims have a maximum total size
+    { { 0 }, { H5S_UNLIMITED }, { static_cast<hsize_t>(std::pow(2, 32)) }, false },
 };
 
 /*! \brief Instantiate parametrized test suites for int32_t data sets.

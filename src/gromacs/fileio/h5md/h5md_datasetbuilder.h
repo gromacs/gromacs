@@ -43,6 +43,7 @@
 #include <hdf5.h>
 
 #include <initializer_list>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -235,6 +236,21 @@ public:
         GMX_H5MD_THROW_UPON_ERROR(chunkDims_.size() != dims_.size(),
                                   "Inconsistent input when creating data set: "
                                   "chunkDims must be of same dimension as data set dims.");
+
+        // Maximum number of elements per chunk for HDF5 data sets is 2^32 - 1
+        constexpr uint64_t c_maxChunkNumElements = 4294967295;
+        // Maximum size of chunk for HDF5 data sets is 4GB
+        constexpr uint64_t c_maxChunkSize = 4000000000;
+
+        const size_t numElementsInChunk = std::accumulate(
+                chunkDims_.cbegin(), chunkDims_.cend(), 1llu, std::multiplies<size_t>());
+        const size_t chunkSize = numElementsInChunk * H5Tget_size(dataType);
+
+        GMX_H5MD_THROW_UPON_ERROR(
+                numElementsInChunk > c_maxChunkNumElements,
+                "Cannot create data set: number of elements in chunk exceeds HDF5 maximum");
+        GMX_H5MD_THROW_UPON_ERROR(chunkSize > c_maxChunkSize,
+                                  "Cannot create data set: size of chunk exceeds HDF5 maximum");
 
         // To create HDF5 data sets we need non-default property lists
         // for data access and data creation.
