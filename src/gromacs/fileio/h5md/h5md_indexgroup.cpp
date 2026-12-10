@@ -76,6 +76,8 @@ constexpr char c_atomRangesDataSetName[] = "ranges";
 constexpr char c_simpleIndicesDataSetName[] = "indices";
 //! \brief Number of elements in a row of the atom ranges dataset: [start, stop, step]
 constexpr int c_atomRangeRowSize = 3;
+//! \brief Default lossless compression scheme for index group data.
+constexpr H5mdCompression c_losslessCompression = H5mdCompression::LosslessShuffle;
 
 namespace
 {
@@ -277,6 +279,7 @@ void writeIndexGroups(const hid_t baseContainer, ArrayRef<const IndexGroup> inde
         {
             const H5mdFixedDataSet<int> dataset = H5mdDataSetBuilder<int>(group, c_simpleIndicesDataSetName)
                                                           .withDimension({ indices.size() })
+                                                          .withCompression(c_losslessCompression)
                                                           .build();
             dataset.writeData(indices);
         }
@@ -287,6 +290,7 @@ void writeIndexGroups(const hid_t baseContainer, ArrayRef<const IndexGroup> inde
             const H5mdFixedDataSet<int> dataset =
                     H5mdDataSetBuilder<int>(group, c_atomRangesDataSetName)
                             .withDimension({ numRanges, c_atomRangeRowSize })
+                            .withCompression(c_losslessCompression)
                             .build();
             dataset.writeData(ranges);
         }

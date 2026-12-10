@@ -114,6 +114,7 @@ std::vector<std::string> getNamesOfIndexGroups(hid_t baseContainer);
 /*! \brief Write an array of index groups to the base HDF5 container.
  *
  * The groups are stored in the format described in the file documentation.
+ * Data sets are created to use lossless compression.
  *
  * \param[in] baseContainer The base HDF5 container for group information.
  * \param[in] indexGroups   The vector of \c IndexGroup objects to write.
