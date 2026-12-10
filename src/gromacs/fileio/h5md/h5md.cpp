@@ -903,6 +903,7 @@ void H5md::writeNextFrame(ArrayRef<const RVec>      positions,
     // For extra debugging we leave this assert as a bread crumb.
     GMX_ASSERT(particleBlocks_.find(c_fullSystemGroupName) != particleBlocks_.cend(),
                "Could not find particle block when writing trajectory data");
+    H5mdParticleBlock& particleBlock = particleBlocks_.at(c_fullSystemGroupName).block();
 
     const auto createTimeDataBlock = [&](const char*                name,
                                          const char*                unit,
@@ -914,9 +915,11 @@ void H5md::writeNextFrame(ArrayRef<const RVec>      positions,
                 joinStrings({ c_particlesGroupPath, c_fullSystemGroupName }, "/");
         const auto [selectionGroup, selectionGroupGuard] =
                 makeH5mdGroupGuard(openGroup(fileid(), selectionGroupPath.c_str()));
+
         return H5mdTimeDataBlockBuilder<RVec>(selectionGroup, name)
                 .withCompression(compression, absoluteError)
                 .withFrameDimension({ values.size() })
+                .withFrameChunkDimension(particleBlock.getFrameChunkDims())
                 .withUnit(unit)
                 .build();
     };
@@ -925,7 +928,6 @@ void H5md::writeNextFrame(ArrayRef<const RVec>      positions,
             [&](const char* name, const char* unit, const ArrayRef<const RVec> values)
     { return createTimeDataBlock(name, unit, values, H5mdCompression::Uncompressed, 0.0); };
 
-    H5mdParticleBlock& particleBlock = particleBlocks_.at(c_fullSystemGroupName).block();
     if (!positions.empty())
     {
         if (!particleBlock.hasPosition())

@@ -258,6 +258,29 @@ H5mdTimeDataBlockBuilder<ValueType>::withFrameDimension(std::initializer_list<hs
 }
 
 template<typename ValueType>
+H5mdTimeDataBlockBuilder<ValueType>&
+H5mdTimeDataBlockBuilder<ValueType>::withFrameChunkDimension(ArrayRef<const hsize_t> frameChunkDims)
+{
+    valueDataSetBuilder_.withFrameChunkDimension(frameChunkDims);
+    return *this;
+}
+
+template<typename ValueType>
+H5mdTimeDataBlockBuilder<ValueType>&
+H5mdTimeDataBlockBuilder<ValueType>::withFrameChunkDimension(std::initializer_list<hsize_t> frameChunkDims)
+{
+    return withFrameChunkDimension(ArrayRef<const hsize_t>(frameChunkDims.begin(), frameChunkDims.end()));
+}
+
+template<typename ValueType>
+H5mdTimeDataBlockBuilder<ValueType>&
+H5mdTimeDataBlockBuilder<ValueType>::withNumFramesPerChunk(const hsize_t numFramesPerChunk)
+{
+    valueDataSetBuilder_.withNumFramesPerChunk(numFramesPerChunk);
+    return *this;
+}
+
+template<typename ValueType>
 H5mdTimeDataBlockBuilder<ValueType>& H5mdTimeDataBlockBuilder<ValueType>::withUnit(std::string_view unit)
 {
     valueDataSetBuilder_.withUnit(unit);

@@ -50,6 +50,19 @@
 namespace gmx
 {
 
+/*! \brief Default maximum number of particles per chunk for trajectory data sets.
+ *
+ * The optimal configuration is probably to fit as many particles as possible within
+ * a single chunk, but this has not been tested for extremely large systems yet.
+ * A value of 24 million particles is currently used to contain modest systems
+ * withing single chunks, while limiting memory usage of chunks to ~290MB each,
+ * for position, velocity and force data.
+ *
+ * TODO: Evaluate the impact of this value on read/write performance
+ * and memory usage for large systems to further optimize it.
+ */
+constexpr int c_defaultMaxNumParticlesPerChunk = 24000000;
+
 /*! \brief Class which manages trajectory data inside of a H5md particle group.
  *
  * Per the H5md specification, trajectory data for subgroups is stored in
@@ -109,6 +122,9 @@ public:
      * data set frame dimensions are not { DIM, DIM }.
      */
     void addBox(H5mdFrameDataSet<real>&& box);
+
+    //! \brief Return chunk dimensions for trajectory data in block.
+    DataSetDims getFrameChunkDims(int64_t maxNumParticlesPerChunk = c_defaultMaxNumParticlesPerChunk) const;
 
     //! \brief Return whether the block stores a per-position-frame box value, else false.
     bool hasBox() const { return box_.has_value(); }

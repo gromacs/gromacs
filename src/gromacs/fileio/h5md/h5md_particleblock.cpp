@@ -39,11 +39,38 @@
 
 #include "h5md_particleblock.h"
 
+#include <algorithm>
+
 #include "gromacs/fileio/h5md/exceptions.h"
 #include "gromacs/utility/stringutil.h"
 
 namespace gmx
 {
+
+namespace
+{
+
+//! \brief Return the smallest prime number (<100) that divides \p number, or std::nullopt if none do.
+static std::optional<int> getPrimeDivisor(const int64_t number)
+{
+    // List of the 25 first prime numbers (all below 100)
+    constexpr std::array<int, 25> c_primeNumbers = {
+        2,  3,  5,  7,  11, 13, 17, 19, 23, 29, 31, 37, 41,
+        43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
+    };
+
+    for (const int divisor : c_primeNumbers)
+    {
+        if (number % divisor == 0)
+        {
+            return divisor;
+        }
+    }
+
+    return std::nullopt;
+}
+
+} // namespace
 
 void H5mdParticleBlock::addPosition(H5mdTimeDataBlock<RVec>&& position)
 {
@@ -109,6 +136,43 @@ void H5mdParticleBlock::addBox(H5mdFrameDataSet<real>&& box)
             box.frameDims().size() != 2 || box.frameDims()[0] != DIM || box.frameDims()[1] != DIM,
             "Simulation box does not have required dimensions { 3, 3 }");
     box_.emplace(std::move(box));
+}
+
+DataSetDims H5mdParticleBlock::getFrameChunkDims(int64_t maxNumParticlesPerChunk) const
+{
+    GMX_RELEASE_ASSERT(maxNumParticlesPerChunk >= 1,
+                       "Maximum number of particles per chunk must be positive");
+    int64_t numChunks            = 1;
+    int64_t numParticlesPerChunk = numParticles_;
+
+    while (numParticlesPerChunk > maxNumParticlesPerChunk)
+    {
+        // Try to factorize numParticles_ into even chunks of primes.
+        if (auto divisor = getPrimeDivisor(numParticlesPerChunk); divisor.has_value())
+        {
+            numChunks *= divisor.value();
+            numParticlesPerChunk /= divisor.value();
+        }
+        else
+        {
+            // We either could not factorize numParticles_ into primes, or still
+            // have a too many particles per chunk after factorizing it. Compute
+            // the smallest remaining factor required to fit within the maximum.
+            numChunks *= std::ceil(static_cast<double>(numParticlesPerChunk) / maxNumParticlesPerChunk);
+
+            // Since we cannot evenly factorize numParticles_, we will have
+            // an edge chunk filled with fewer particles than the rest. The
+            // maximum unused space is (numParticles_ / numChunks), so we set
+            // a minimum number of chunks to minimize this.
+            constexpr int64_t c_minNumChunksIfUneven = 20; // <5% unused space
+            numChunks                                = std::max(numChunks, c_minNumChunksIfUneven);
+
+            numParticlesPerChunk = std::ceil(static_cast<double>(numParticles_) / numChunks);
+            break;
+        }
+    }
+
+    return DataSetDims{ static_cast<hsize_t>(numParticlesPerChunk) };
 }
 
 void H5mdParticleBlock::trimDataSetsFromStep(const int64_t maxStep)

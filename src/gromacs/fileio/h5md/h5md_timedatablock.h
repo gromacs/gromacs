@@ -279,6 +279,22 @@ public:
     //! \copydoc withFrameDimension()
     H5mdTimeDataBlockBuilder& withFrameDimension(std::initializer_list<hsize_t> dims);
 
+    /*! \brief Set chunk dimension for a single frame in the value data set.
+     *
+     * By default the chunk dimension is the frame dimension, set through
+     * withFrameDimension(). If both are set, they must have equal sizes.
+     * Furthermore, frame chunk dimensions cannot exceed the corresponding
+     * frame dimension for any value. The call to build() will throw if
+     * either of these conditions is not true.
+     */
+    H5mdTimeDataBlockBuilder& withFrameChunkDimension(ArrayRef<const hsize_t> frameChunkDims);
+
+    //! \copydoc withFrameChunkDimension()
+    H5mdTimeDataBlockBuilder& withFrameChunkDimension(std::initializer_list<hsize_t> frameChunkDims);
+
+    //! \brief Set the number of frames per chunk in the value data set (default is 1).
+    H5mdTimeDataBlockBuilder& withNumFramesPerChunk(const hsize_t numFramesPerChunk);
+
     //! \brief Set a unit attribute to the value data set.
     H5mdTimeDataBlockBuilder& withUnit(std::string_view unit);
 

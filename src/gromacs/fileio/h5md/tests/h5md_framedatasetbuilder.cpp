@@ -51,6 +51,7 @@
 #include "gromacs/fileio/h5md/h5md_guard.h"
 #include "gromacs/fileio/h5md/h5md_type.h"
 #include "gromacs/fileio/h5md/tests/h5mdtestbase.h"
+#include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/vectypes.h"
 
 #include "testutils/testasserts.h"
@@ -155,6 +156,131 @@ TYPED_TEST(H5mdFrameDataSetBuilderTest, SetMaxNumFramesWorks)
     H5Sget_simple_extent_dims(dataSpace, nullptr, maxDims.data());
     EXPECT_EQ(maxDims[0], maxNumFrames) << "Incorrect maximum number of frames in data set";
 }
+
+//! Parameters for frame chunk dimension setter tests.
+struct TestFrameChunkParams
+{
+    //! Frame dimensions to set for data sets.
+    DataSetDims frameDims;
+    //! Per-frame chunk dimensions to set for data sets.
+    DataSetDims frameChunkDims;
+};
+
+//! Helper function for GTest to print dimension parameters.
+void PrintTo(const TestFrameChunkParams& info, std::ostream* os)
+{
+    const auto toString = [](const hsize_t value) -> std::string { return std::to_string(value); };
+    *os << "FrameDims { " << formatAndJoin(info.frameDims, " ", toString) << " }, FrameChunkDims { "
+        << formatAndJoin(info.frameChunkDims, " ", toString) << " }";
+}
+
+//! Test fixture parametrized for tuples of <FrameDims, FrameChunkDims>
+class H5mdFrameDataSetBuilderFrameChunkDimsTest :
+    public H5mdTestBase,
+    public ::testing::WithParamInterface<TestFrameChunkParams>
+{
+public:
+    //! Read the chunk dimensions for input \p dataSet and return.
+    template<typename T>
+    DataSetDims readChunkDimsFromDataSet(const H5mdDataSetBase<T>& dataSet) const
+    {
+        const auto [propertyList, propertyListGuard] =
+                makeH5mdPropertyListGuard(H5Dget_create_plist(dataSet.id()));
+        const int   numDims = H5Pget_chunk(propertyList, 0, nullptr);
+        DataSetDims chunkDims(numDims, 0);
+        H5Pget_chunk(propertyList, numDims, chunkDims.data());
+        return chunkDims;
+    }
+
+    static DataSetDims appendDimsToNumFramesPerChunk(const hsize_t numFramesPerChunk, const DataSetDims& dims)
+    {
+        DataSetDims chunkDims = { numFramesPerChunk };
+        chunkDims.insert(chunkDims.end(), dims.begin(), dims.end());
+        return chunkDims;
+    }
+};
+
+using H5mdFrameDataSetBuilderWithoutFrameChunkDimsTest = H5mdFrameDataSetBuilderFrameChunkDimsTest;
+
+TEST_P(H5mdFrameDataSetBuilderWithoutFrameChunkDimsTest, ChunkDimsDefaultToFrameDims)
+{
+    H5mdDataSetBase<int> dataSet = H5mdFrameDataSetBuilder<int>(this->fileid(), "testDataSet")
+                                           .withFrameDimension(GetParam().frameDims)
+                                           .build();
+
+    const DataSetDims expectedChunkDims = appendDimsToNumFramesPerChunk(1, GetParam().frameDims);
+    EXPECT_EQ(readChunkDimsFromDataSet(dataSet), expectedChunkDims);
+}
+
+TEST_P(H5mdFrameDataSetBuilderWithoutFrameChunkDimsTest, SetNumFramesPerChunk)
+{
+    constexpr hsize_t    numFramesPerChunk = 5;
+    H5mdDataSetBase<int> dataSet = H5mdFrameDataSetBuilder<int>(this->fileid(), "testDataSet")
+                                           .withFrameDimension(GetParam().frameDims)
+                                           .withNumFramesPerChunk(numFramesPerChunk)
+                                           .build();
+
+    const DataSetDims expectedChunkDims =
+            appendDimsToNumFramesPerChunk(numFramesPerChunk, GetParam().frameDims);
+    EXPECT_EQ(readChunkDimsFromDataSet(dataSet), expectedChunkDims);
+}
+
+static const TestFrameChunkParams sc_withoutFrameChunkDimsParams[] = {
+    { {}, {} },
+    { { 7 }, {} },
+    { { 7, 5 }, {} },
+};
+
+INSTANTIATE_TEST_SUITE_P(Works,
+                         H5mdFrameDataSetBuilderWithoutFrameChunkDimsTest,
+                         ::testing::ValuesIn(sc_withoutFrameChunkDimsParams));
+
+using H5mdFrameDataSetBuilderWithFrameChunkDimsTest = H5mdFrameDataSetBuilderFrameChunkDimsTest;
+
+TEST_P(H5mdFrameDataSetBuilderWithFrameChunkDimsTest, FrameChunkDimsSetterWorks)
+{
+    H5mdDataSetBase<int> dataSet = H5mdFrameDataSetBuilder<int>(this->fileid(), "testDataSet")
+                                           .withFrameChunkDimension(GetParam().frameChunkDims)
+                                           .withFrameDimension(GetParam().frameDims)
+                                           .build();
+
+    const DataSetDims expectedChunkDims = appendDimsToNumFramesPerChunk(1, GetParam().frameChunkDims);
+    EXPECT_EQ(readChunkDimsFromDataSet(dataSet), expectedChunkDims);
+}
+
+TEST_P(H5mdFrameDataSetBuilderWithFrameChunkDimsTest, SetNumFramesPerChunkWorks)
+{
+    constexpr hsize_t    numFramesPerChunk = 5;
+    H5mdDataSetBase<int> dataSet = H5mdFrameDataSetBuilder<int>(this->fileid(), "testDataSet")
+                                           .withFrameChunkDimension(GetParam().frameChunkDims)
+                                           .withFrameDimension(GetParam().frameDims)
+                                           .withNumFramesPerChunk(numFramesPerChunk)
+                                           .build();
+
+    const DataSetDims expectedChunkDims =
+            appendDimsToNumFramesPerChunk(numFramesPerChunk, GetParam().frameChunkDims);
+    EXPECT_EQ(readChunkDimsFromDataSet(dataSet), expectedChunkDims);
+}
+
+static const TestFrameChunkParams sc_withFrameChunkDimsParams[] = {
+    // frameDims == frameChunkDims
+    { {}, {} },
+    { { 7 }, { 7 } },
+    { { 7, 5 }, { 7, 5 } },
+    // frameChunkDims[i] < frameDims[i]
+    { { 7 }, { 1 } },
+    { { 7, 5 }, { 7, 1 } },
+    { { 7, 5 }, { 1, 5 } },
+    { { 7, 5 }, { 1, 1 } },
+    // Not tested here:
+    // - frameDims.size() != frameChunkDims.size() (tested in H5mdDataSetBuilder test suite)
+    // - frameChunkDims[i] > frameDims[i], since max dims are set from the latter
+    //   and chunk dims cannot exceed them (tested in H5mdDataSetBuilder test suite)
+};
+
+INSTANTIATE_TEST_SUITE_P(Works,
+                         H5mdFrameDataSetBuilderWithFrameChunkDimsTest,
+                         ::testing::ValuesIn(sc_withFrameChunkDimsParams));
 
 using H5mdStringFrameDataSetBuilderTest = H5mdTestBase;
 

@@ -45,6 +45,8 @@
 
 #include <gtest/gtest.h>
 
+#include "gtest/gtest.h"
+
 #include "gromacs/fileio/h5md/exceptions.h"
 #include "gromacs/fileio/h5md/h5md_framedatasetbuilder.h"
 #include "gromacs/fileio/h5md/h5md_timedatablock.h"
@@ -308,6 +310,53 @@ TEST_F(H5mdParticleBlockTest, AddBlockMethodsThrowIfCalledMoreThanOnce)
     block.addBox(H5mdFrameDataSet<real>(fileid(), "matrixDataSetBlock"));
     EXPECT_THROW_GMX(block.addBox(H5mdFrameDataSet<real>(fileid(), "matrixDataSetBlock")), H5mdError);
 }
+
+struct GetFrameChunkDimsParams
+{
+    int64_t numParticles;
+    hsize_t expectedNumChunksPerFrame;
+};
+
+//! Test fixture used to test getFrameChunkDims() for various numParticles.
+class H5mdGetFrameChunkDimsTest :
+    public H5mdParticleBlockTest,
+    public ::testing::WithParamInterface<GetFrameChunkDimsParams>
+{
+public:
+    //! Maximum number of particles per chunk for test
+    static constexpr int64_t sc_maxNumParticlesPerChunk = 1000;
+};
+
+TEST_P(H5mdGetFrameChunkDimsTest, FrameChunkDimsMatchExpectedNumChunksPerFrame)
+{
+    H5mdParticleBlock particleBlock(GetParam().numParticles);
+    const hsize_t     expectedNumParticlesPerChunk =
+            std::ceil(static_cast<double>(GetParam().numParticles) / GetParam().expectedNumChunksPerFrame);
+
+    EXPECT_EQ(particleBlock.getFrameChunkDims(sc_maxNumParticlesPerChunk),
+              DataSetDims{ expectedNumParticlesPerChunk });
+}
+
+// Parametrized for maxNumParticlesPerChunk = 1000
+static constexpr GetFrameChunkDimsParams sc_params[] = {
+    // numParticles <= 1000 => 1 chunk per frame
+    { 0, 1 },
+    { 1, 1 },
+    { 998, 1 },
+    { 999, 1 },
+    { 1000, 1 },
+    // for numParticles > 1000 we factorize into smallest primes when possible
+    { 1001, 7 },  // evenly divisible by primes (7)
+    { 1002, 2 },  //                            (2)
+    { 1003, 17 }, //                            (17)
+    { 2002, 14 }, //                            (2 * 7)
+    { 2004, 4 },  //                            (2 * 2)
+    { 4004, 28 }, //                            (2 * 2 * 7)
+    // for numParticles which cannot be factorized, some extra capacity is by necessity left
+    { 134177, 135 }, // 134177 is a prime, splits into 135 chunks of 994 particles (capacity: 134190 particles)
+};
+
+INSTANTIATE_TEST_SUITE_P(Works, H5mdGetFrameChunkDimsTest, ::testing::ValuesIn(sc_params));
 
 } // namespace
 } // namespace test

@@ -96,6 +96,34 @@ public:
         return withFrameDimension(ArrayRef<const hsize_t>(dims.begin(), dims.end()));
     }
 
+    /*! \brief Set chunk dimension for a single frame in the data set.
+     *
+     * By default the chunk dimension is the frame dimension, set through
+     * withFrameDimension(). If both are set, they must have equal sizes.
+     * Furthermore, frame chunk dimensions cannot exceed the corresponding
+     * frame dimension for any value. The call to build() will throw if
+     * either of these conditions is not true.
+     */
+    H5mdFrameDataSetBuilder& withFrameChunkDimension(ArrayRef<const hsize_t> frameChunkDims)
+    {
+        frameChunkDims_.assign(frameChunkDims.begin(), frameChunkDims.end());
+        return *this;
+    }
+
+    //! \copydoc withFrameChunkDimension()
+    H5mdFrameDataSetBuilder& withFrameChunkDimension(std::initializer_list<hsize_t> frameChunkDims)
+    {
+        return withFrameChunkDimension(
+                ArrayRef<const hsize_t>(frameChunkDims.begin(), frameChunkDims.end()));
+    }
+
+    //! \brief Set the number of frames per chunk in the data set (default is 1).
+    H5mdFrameDataSetBuilder& withNumFramesPerChunk(const hsize_t numFramesPerChunk)
+    {
+        numFramesPerChunk_ = numFramesPerChunk;
+        return *this;
+    }
+
     //! \brief Set number of frames to create the data set with (default is 0).
     H5mdFrameDataSetBuilder& withNumFrames(const hsize_t numFrames)
     {
@@ -151,23 +179,36 @@ public:
         dimensions[0] = maxNumFrames_;
         Base::withMaxDimension(dimensions);
 
-        dimensions[0] = frameChunkSize_;
-        Base::withChunkDimension(dimensions);
+        std::vector<hsize_t> chunkDims = { numFramesPerChunk_ };
+        chunkDims.reserve(dimensions.size());
+        if (frameChunkDims_.empty())
+        {
+            chunkDims.insert(chunkDims.end(), frameDims_.begin(), frameDims_.end());
+        }
+        else
+        {
+            chunkDims.insert(chunkDims.end(), frameChunkDims_.begin(), frameChunkDims_.end());
+        }
+        // The call to build() below asserts that chunkDims.size() == dimensions.size()
+        Base::withChunkDimension(chunkDims);
 
         return Base::build();
     }
 
 private:
-    //!< Dimensions of a single frame in the data set.
+    //! Dimensions of a single frame in the data set.
     std::vector<hsize_t> frameDims_;
 
-    //!< Number of frames to use for each chunk in the data set.
-    hsize_t frameChunkSize_ = 1;
+    //! Dimensions for each per-frame chunk in the data set.
+    std::vector<hsize_t> frameChunkDims_;
 
-    //!< Number of frames to create the data set with.
+    //! Number of frames to use for each chunk in the data set.
+    hsize_t numFramesPerChunk_ = 1;
+
+    //! Number of frames to create the data set with.
     hsize_t numFrames_ = 0;
 
-    //!< Maximum number of frames for the data set.
+    //! Maximum number of frames for the data set.
     hsize_t maxNumFrames_ = H5S_UNLIMITED;
 };
 
