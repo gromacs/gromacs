@@ -197,17 +197,20 @@ static void reduce_atom(int gnx, const int index[], t_atom atom[], char*** atomn
     {
         atom[i]     = ptr[i];
         atomname[i] = aname[i];
-        if ((i == 0) || (atom[i].resind != atom[i - 1].resind))
+        // Increment the new residue index if the old index (in ptr) changes.
+        // Do not use atom[i-1] in this check since it is updated below!
+        if ((i == 0) || (ptr[i].resind != ptr[i - 1].resind))
         {
             nr++;
-            rinfo[nr] = resinfo[atom[i].resind];
+            rinfo[nr] = resinfo[ptr[i].resind];
         }
         atom[i].resind = nr;
     }
     nr++;
     for (i = 0; (i < nr); i++)
     {
-        resinfo[i] = rinfo[i];
+        resinfo[i]    = rinfo[i];
+        resinfo[i].nr = i + 1;
     }
     *nres = nr;
 
