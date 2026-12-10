@@ -1,0 +1,71 @@
+; Test input for the pdb2gmx unit test Pdb2gmxAlreadyPresentHydrogenTest
+; (issue #5766): an RNA chain in which the 5'- and 3'-terminal hydroxyl
+; hydrogens are already present in the input. They are named HO5' and HO3'
+; as some modeling tools write them; the force field renames them to H5T and
+; H3T (rna.arn). The residue template lists H5T before the atom its patch is
+; anchored to (O5'), which used to make pdb2gmx copy the wrong atom and crash.
+; The companion file rna-no-terminal-hydrogens.pdb is identical except that
+; these two atoms are removed, so that they are generated instead.
+ATOM      1  C5' RU5 A2647      21.326  16.498  27.426  0.50 21.79           C
+ATOM      2  O5' RU5 A2647      20.283  15.639  26.904  0.50 22.26           O
+ATOM      3  C4' RU5 A2647      20.788  17.269  28.593  0.50 21.61           C
+ATOM      4  O4' RU5 A2647      21.803  17.848  29.454  0.50 21.49           O
+ATOM      5  C3' RU5 A2647      19.861  18.441  28.274  0.50 21.47           C
+ATOM      6  O3' RU5 A2647      18.621  17.982  27.797  0.50 21.48           O
+ATOM      7  C2' RU5 A2647      19.762  19.045  29.679  0.50 21.43           C
+ATOM      8  O2' RU5 A2647      19.028  18.222  30.570  0.50 21.37           O
+ATOM      9  C1' RU5 A2647      21.253  19.020  30.059  0.50 21.37           C
+ATOM     10  N1  RU5 A2647      21.982  20.165  29.489  0.50 21.16           N
+ATOM     11  C2  RU5 A2647      21.652  21.438  29.913  0.50 21.05           C
+ATOM     12  O2  RU5 A2647      20.778  21.685  30.730  0.50 20.84           O
+ATOM     13  N3  RU5 A2647      22.377  22.445  29.325  0.50 20.92           N
+ATOM     14  C4  RU5 A2647      23.381  22.315  28.389  0.50 20.92           C
+ATOM     15  O4  RU5 A2647      23.944  23.328  27.973  0.50 20.79           O
+ATOM     16  C5  RU5 A2647      23.639  20.970  27.986  0.50 20.97           C
+ATOM     17  C6  RU5 A2647      22.979  19.958  28.562  0.50 21.10           C
+ATOM     18 HO5' RU5 A2647      19.585  15.064  26.554  0.50 22.26           H
+ATOM     19  P   RG  A2648      17.881  18.473  26.479  0.50 21.26           P
+ATOM     20  C5' RG  A2648      16.907  20.180  28.154  1.00 20.59           C
+ATOM     21  O5' RG  A2648      17.332  19.929  26.810  0.50 20.66           O
+ATOM     22  C4' RG  A2648      16.850  21.657  28.391  1.00 19.94           C
+ATOM     23  O4' RG  A2648      18.178  22.096  28.787  1.00 19.57           O
+ATOM     24  C3' RG  A2648      16.481  22.512  27.179  1.00 19.77           C
+ATOM     25  O3' RG  A2648      15.060  22.702  27.167  1.00 20.00           O
+ATOM     26  C2' RG  A2648      17.140  23.842  27.568  1.00 19.43           C
+ATOM     27  O2' RG  A2648      16.386  24.501  28.584  1.00 20.91           O
+ATOM     28  C1' RG  A2648      18.442  23.342  28.193  1.00 19.24           C
+ATOM     29  N1  RG  A2648      21.849  25.783  25.386  1.00 17.26           N
+ATOM     30  C2  RG  A2648      20.842  26.274  26.196  1.00 17.35           C
+ATOM     31  N2  RG  A2648      20.714  27.602  26.278  1.00 17.27           N
+ATOM     32  N3  RG  A2648      20.004  25.508  26.872  1.00 17.51           N
+ATOM     33  C4  RG  A2648      20.259  24.200  26.701  1.00 17.73           C
+ATOM     34  C5  RG  A2648      21.221  23.594  25.939  1.00 17.54           C
+ATOM     35  C6  RG  A2648      22.097  24.431  25.214  1.00 17.29           C
+ATOM     36  O6  RG  A2648      23.043  24.056  24.451  1.00 17.00           O
+ATOM     37  N7  RG  A2648      21.135  22.207  26.024  1.00 17.73           N
+ATOM     38  C8  RG  A2648      20.131  22.002  26.831  1.00 18.03           C
+ATOM     39  N9  RG  A2648      19.560  23.163  27.282  1.00 18.28           N
+ATOM     40  OP1 RG  A2648      16.662  17.610  26.354  0.50 21.63           O
+ATOM     41  OP2 RG  A2648      18.830  18.620  25.363  0.50 21.41           O
+ATOM     42  P   RC  A2649      14.372  22.749  25.717  1.00 20.03           P
+ATOM     43  C5' RC  A2649      14.449  25.368  25.815  1.00 19.27           C
+ATOM     44  O5' RC  A2649      14.792  24.160  25.109  1.00 19.71           O
+ATOM     45  C4' RC  A2649      15.211  26.527  25.228  1.00 18.76           C
+ATOM     46  O4' RC  A2649      16.639  26.382  25.533  1.00 18.50           O
+ATOM     47  C3' RC  A2649      15.172  26.611  23.694  1.00 18.33           C
+ATOM     48  O3' RC  A2649      14.030  27.258  23.193  1.00 17.77           O
+ATOM     49 HO3' RC  A2649      13.629  28.043  23.760  1.00 17.77           H
+ATOM     50  C2' RC  A2649      16.423  27.452  23.426  1.00 18.31           C
+ATOM     51  O2' RC  A2649      16.208  28.828  23.676  1.00 18.92           O
+ATOM     52  C1' RC  A2649      17.405  26.871  24.447  1.00 18.22           C
+ATOM     53  N1  RC  A2649      18.233  25.801  23.901  1.00 17.67           N
+ATOM     54  C2  RC  A2649      19.347  26.163  23.118  1.00 17.52           C
+ATOM     55  O2  RC  A2649      19.530  27.372  22.930  1.00 17.56           O
+ATOM     56  N3  RC  A2649      20.159  25.223  22.588  1.00 17.23           N
+ATOM     57  C4  RC  A2649      19.897  23.934  22.811  1.00 17.23           C
+ATOM     58  N4  RC  A2649      20.759  23.036  22.304  1.00 16.83           N
+ATOM     59  C5  RC  A2649      18.755  23.526  23.578  1.00 17.33           C
+ATOM     60  C6  RC  A2649      17.950  24.476  24.065  1.00 17.55           C
+ATOM     61  OP1 RC  A2649      12.913  22.816  26.025  1.00 21.05           O
+ATOM     62  OP2 RC  A2649      14.918  21.657  24.903  1.00 20.59           O
+END

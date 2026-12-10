@@ -51,16 +51,24 @@
 #include <sstream>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
+#include "gromacs/fileio/confio.h"
 #include "gromacs/fileio/filetypes.h"
+#include "gromacs/topology/atoms.h"
+#include "gromacs/topology/symtab.h"
 #include "gromacs/utility/arrayref.h"
+#include "gromacs/utility/exceptions.h"
 #include "gromacs/utility/futil.h"
 #include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/textreader.h"
+#include "gromacs/utility/unique_cptr.h"
+#include "gromacs/utility/vec.h"
 
 #include "testutils/cmdlinetest.h"
 #include "testutils/conftest.h"
@@ -68,6 +76,7 @@
 #include "testutils/refdata.h"
 #include "testutils/testasserts.h"
 #include "testutils/testfilemanager.h"
+#include "testutils/testmatchers.h"
 #include "testutils/textblockmatchers.h"
 
 namespace gmx
@@ -350,6 +359,142 @@ TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber14sbHydrogenNamesMatchResidueTopolog
 TEST_F(Pdb2gmxAmberHydrogenNamingTest, Amber19sbHydrogenNamesMatchResidueTopology)
 {
     runTest("amber19sb");
+}
+
+//! An atom read from a coordinate file: its name and position (nm).
+struct ConfAtom
+{
+    std::string name;
+    RVec        position;
+};
+
+//! Read the atom names and positions (nm) from a coordinate file (.gro or .pdb).
+std::vector<ConfAtom> readConfAtoms(const std::filesystem::path& fileName)
+{
+    t_symtab symtab;
+    open_symtab(&symtab);
+    const unique_cptr<t_symtab, done_symtab> symtabGuard(&symtab);
+    char*                                    title = nullptr;
+    t_atoms                                  atoms;
+    rvec*                                    x = nullptr;
+    PbcType                                  pbcType;
+    matrix                                   box;
+    readConfAndAtoms(fileName, &symtab, &title, &atoms, &pbcType, &x, nullptr, box);
+    const sfree_guard                     titleGuard(title);
+    const sfree_guard                     xGuard(x);
+    const unique_cptr<t_atoms, done_atom> atomsGuard(&atoms);
+
+    std::vector<ConfAtom> result;
+    result.reserve(atoms.nr);
+    for (int i = 0; i < atoms.nr; i++)
+    {
+        result.push_back({ *atoms.atomname[i], x[i] });
+    }
+    return result;
+}
+
+//! Find the atom with the given name; throws if it is not present.
+ConfAtom findConfAtom(ArrayRef<const ConfAtom> atoms, const std::string& name)
+{
+    const auto found =
+            std::find_if(atoms.begin(),
+                         atoms.end(),
+                         [&name](const ConfAtom& candidate) { return candidate.name == name; });
+    if (found == atoms.end())
+    {
+        GMX_THROW(InvalidInputError(
+                formatString("Atom '%s' not found in the coordinate file", name.c_str())));
+    }
+    return *found;
+}
+
+/*! \brief
+ * pdb2gmx must keep hydrogens that are already present in the input,
+ * wherever they are in the atom list relative to the atom that the
+ * corresponding patch is anchored to (issue #5766: the 5'-terminal hydrogen
+ * of RNA precedes its anchor atom in the residue template, which used to
+ * corrupt the topology and crash in the next pass of add_h()).
+ */
+class Pdb2gmxAlreadyPresentHydrogenTest : public test::CommandLineTestBase
+{
+public:
+    void runPdb2gmxKeepingInputHydrogens(const std::filesystem::path& inputFile,
+                                         const std::filesystem::path& outputFile)
+    {
+        // A new command line is used, so that consecutive runs in one test
+        // do not accumulate options in the fixture's command line.
+        CommandLine commandLine;
+        commandLine.addOption("pdb2gmx");
+        commandLine.addOption("-f", inputFile);
+        commandLine.addOption("-ff", "amber99sb-ildn");
+        commandLine.addOption("-water", "tip3p");
+        commandLine.addOption("-chainsep", "id_or_ter");
+        commandLine.addOption("-merge", "no");
+        commandLine.addOption("-o", outputFile);
+        commandLine.addOption("-p", fileManager().getTemporaryFilePath("topol.top"));
+
+        ASSERT_EQ(0, CommandLineTestHelper::runModuleFactory(&pdb2gmxInfo::create, &commandLine));
+    }
+};
+
+TEST_F(Pdb2gmxAlreadyPresentHydrogenTest, TerminalHydrogensInInputMatchGenerated)
+{
+    const std::filesystem::path confFileNameWithHydrogens =
+            fileManager().getTemporaryFilePath("with-h.gro");
+    const std::filesystem::path confFileNameWithoutHydrogens =
+            fileManager().getTemporaryFilePath("no-h.gro");
+
+    // Without terminal hydrogens in the input they are generated from the
+    // topology database.
+    runPdb2gmxKeepingInputHydrogens(
+            TestFileManager::getInputFilePath("rna-no-terminal-hydrogens.pdb"), confFileNameWithoutHydrogens);
+    // With both terminal hydrogens present, including H5T which sits far
+    // from the atom its patch is anchored to, the result must contain the
+    // same atoms as with generated hydrogens. Before the fix, this run
+    // crashed after corrupting the topology.
+    runPdb2gmxKeepingInputHydrogens(TestFileManager::getInputFilePath("rna-terminal-hydrogens.pdb"),
+                                    confFileNameWithHydrogens);
+
+    const auto atomsWithout = readConfAtoms(confFileNameWithoutHydrogens);
+    const auto atomsWith    = readConfAtoms(confFileNameWithHydrogens);
+
+    std::vector<std::string> atomNamesWithout;
+    std::vector<std::string> atomNamesWith;
+    atomNamesWithout.reserve(atomsWithout.size());
+    atomNamesWith.reserve(atomsWith.size());
+    for (const auto& atom : atomsWithout)
+    {
+        atomNamesWithout.push_back(atom.name);
+    }
+    for (const auto& atom : atomsWith)
+    {
+        atomNamesWith.push_back(atom.name);
+    }
+
+    EXPECT_TRUE(contains(atomNamesWith, "H5T"));
+    EXPECT_TRUE(contains(atomNamesWith, "H3T"));
+    // An already present atom keeps its place in the input, while a generated
+    // one is inserted next to the atom its patch is anchored to, so compare
+    // the atom names as sets.
+    EXPECT_THAT(atomNamesWith, testing::UnorderedElementsAreArray(atomNamesWithout));
+
+    // The terminal hydrogens that were present in the input keep their
+    // coordinates (rna.arn renames HO5' and HO3' to H5T and H3T), while in
+    // the run without them they are generated at template positions. The
+    // .gro format stores three decimals, so the tolerance is absolute and
+    // corresponds to the storage precision.
+    const auto inputAtoms =
+            readConfAtoms(TestFileManager::getInputFilePath("rna-terminal-hydrogens.pdb"));
+    const std::pair<const char*, const char*> terminalHydrogens[] = { { "HO5'", "H5T" },
+                                                                      { "HO3'", "H3T" } };
+    for (const auto& terminalHydrogen : terminalHydrogens)
+    {
+        const ConfAtom inputAtom  = findConfAtom(inputAtoms, terminalHydrogen.first);
+        const ConfAtom outputAtom = findConfAtom(atomsWith, terminalHydrogen.second);
+        EXPECT_THAT(std::vector<RVec>{ outputAtom.position },
+                    testing::Pointwise(RVecEq(absoluteTolerance(0.002)),
+                                       std::vector<RVec>{ inputAtom.position }));
+    }
 }
 #endif
 

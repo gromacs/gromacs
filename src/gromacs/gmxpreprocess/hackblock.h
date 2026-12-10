@@ -41,6 +41,7 @@
 #include <cstdio>
 
 #include <array>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -180,8 +181,8 @@ struct MoleculePatch
     int nctl = 0;
     //! Name of control atoms.
     std::array<std::string, 4> a;
-    //! Is an atom to be hacked already present?
-    bool bAlreadyPresent = false;
+    //! Index in the input of the atom that is already present; nullopt if it is not present.
+    std::optional<int> presentIndex;
     //! Are coordinates for a new atom already set?
     bool bXSet = false;
     //! New position for hacked atom.

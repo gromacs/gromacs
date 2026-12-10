@@ -44,6 +44,7 @@
 #include <array>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "gromacs/fileio/confio.h"
 #include "gromacs/gmxlib/network.h"
@@ -503,11 +504,10 @@ static int check_atoms_present(const t_atoms*                       pdba,
                 case MoleculePatchType::Add:
                 {
                     /* we're adding */
-                    /* check if the atom is already present */
-                    patch->bAlreadyPresent =
-                            pdbasearch_atom(patch->nname.c_str(), rnr, pdba, "check", TRUE, cyclicBondsIndex)
-                                    .has_value();
-                    if (!patch->bAlreadyPresent)
+                    /* check if the atom is already present, and where */
+                    patch->presentIndex = pdbasearch_atom(
+                            patch->nname.c_str(), rnr, pdba, "check", TRUE, cyclicBondsIndex);
+                    if (!patch->presentIndex.has_value())
                     {
                         /* count how many atoms we'll add */
                         nadd++;
@@ -668,19 +668,21 @@ static int add_h_low(t_atoms**                              initialAtoms,
        so we will remove them from the patches (MoleculePatch) */
     nadd = check_atoms_present(pdba, patches, cyclicBondsIndex);
 
-    /* Copy old atoms, making space for new ones */
-    if (nadd > 0)
-    {
-        srenew(*modifiedAtoms, 1);
-        init_t_atoms(*modifiedAtoms, natoms + nadd, FALSE);
-        (*modifiedAtoms)->nres = pdba->nres;
-        srenew((*modifiedAtoms)->resinfo, pdba->nres);
-        std::copy(pdba->resinfo, pdba->resinfo + pdba->nres, (*modifiedAtoms)->resinfo);
-    }
     if (nadd == 0)
     {
         return natoms;
     }
+
+    /* Copy old atoms, making space for new ones.
+       The output is built in a separate structure, because add_h() may call
+       this function repeatedly to add atoms to the atoms just added, in which
+       case *modifiedAtoms aliases the input pdba and must not be re-inited
+       before everything has been copied out of it. */
+    t_atoms out;
+    init_t_atoms(&out, natoms + nadd, FALSE);
+    out.nres = pdba->nres;
+    srenew(out.resinfo, pdba->nres);
+    std::copy(pdba->resinfo, pdba->resinfo + pdba->nres, out.resinfo);
 
     xn.resize(natoms + nadd);
     newi = 0;
@@ -694,10 +696,10 @@ static int add_h_low(t_atoms**                              initialAtoms,
                 /*gmx_fatal(FARGS,"Not enough space for adding atoms");*/
                 nadd += 10;
                 xn.resize(natoms + nadd);
-                srenew((*modifiedAtoms)->atom, natoms + nadd);
-                srenew((*modifiedAtoms)->atomname, natoms + nadd);
+                srenew(out.atom, natoms + nadd);
+                srenew(out.atomname, natoms + nadd);
             }
-            copy_atom(pdba, i, (*modifiedAtoms), newi, symtab);
+            copy_atom(pdba, i, &out, newi, symtab);
             copy_rvec((*xptr)[i], xn[newi]);
             /* process the hacks for this atom */
             nalreadypresent = 0;
@@ -705,54 +707,70 @@ static int add_h_low(t_atoms**                              initialAtoms,
             {
                 if (patch->type() == MoleculePatchType::Add) /* add */
                 {
+                    if (patch->presentIndex.has_value())
+                    {
+                        /* The atom is already present in the input. If it is the next
+                           input atom after this one, copy it into the slot reserved for
+                           the patch here, and skip copying it again from its own
+                           position below, preserving the order of the input. Otherwise
+                           do not make a slot for it at all: the atom will be copied
+                           from its own position. The old code always copied the atom
+                           that happened to follow the anchor, which corrupted the
+                           topology when the already present atom was located elsewhere
+                           (issue #5766: the 5'-terminal hydrogen of RNA precedes the
+                           atom its patch is anchored to). */
+                        const int presentIndex = *patch->presentIndex;
+                        if (presentIndex == i + 1 + nalreadypresent)
+                        {
+                            newi++;
+                            if (newi >= natoms + nadd)
+                            {
+                                nadd += 10;
+                                xn.resize(natoms + nadd);
+                                srenew(out.atom, natoms + nadd);
+                                srenew(out.atomname, natoms + nadd);
+                            }
+                            copy_atom(pdba, presentIndex, &out, newi, symtab);
+                            copy_rvec((*xptr)[presentIndex], xn[newi]);
+                            nalreadypresent++;
+                        }
+                        continue;
+                    }
                     newi++;
                     if (newi >= natoms + nadd)
                     {
                         /* gmx_fatal(FARGS,"Not enough space for adding atoms");*/
                         nadd += 10;
                         xn.resize(natoms + nadd);
-                        srenew((*modifiedAtoms)->atom, natoms + nadd);
-                        srenew((*modifiedAtoms)->atomname, natoms + nadd);
+                        srenew(out.atom, natoms + nadd);
+                        srenew(out.atomname, natoms + nadd);
                     }
-                    (*modifiedAtoms)->atom[newi].resind = pdba->atom[i].resind;
+                    out.atom[newi].resind = pdba->atom[i].resind;
                 }
-                if (!patch->nname.empty()
-                    && (patch->oname.empty() || patch->oname == *(*modifiedAtoms)->atomname[newi]))
+                if (!patch->nname.empty() && (patch->oname.empty() || patch->oname == *out.atomname[newi]))
                 {
                     /* add or replace */
-                    if (patch->type() == MoleculePatchType::Add && patch->bAlreadyPresent)
+                    if (gmx_debug_at)
                     {
-                        /* This atom is already present, copy it from the input. */
-                        nalreadypresent++;
-                        copy_atom(pdba, i + nalreadypresent, (*modifiedAtoms), newi, symtab);
-                        copy_rvec((*xptr)[i + nalreadypresent], xn[newi]);
+                        fprintf(debug,
+                                "Replacing %d '%s' with (old name '%s') %s\n",
+                                newi,
+                                (out.atomname[newi] && *out.atomname[newi]) ? *out.atomname[newi] : "",
+                                patch->oname.empty() ? "" : patch->oname.c_str(),
+                                patch->nname.c_str());
                     }
-                    else
+                    out.atomname[newi] = put_symtab(symtab, patch->nname.c_str());
+                    if (patch->bXSet)
                     {
-                        if (gmx_debug_at)
-                        {
-                            fprintf(debug,
-                                    "Replacing %d '%s' with (old name '%s') %s\n",
-                                    newi,
-                                    ((*modifiedAtoms)->atomname[newi] && *(*modifiedAtoms)->atomname[newi])
-                                            ? *(*modifiedAtoms)->atomname[newi]
-                                            : "",
-                                    patch->oname.empty() ? "" : patch->oname.c_str(),
-                                    patch->nname.c_str());
-                        }
-                        (*modifiedAtoms)->atomname[newi] = put_symtab(symtab, patch->nname.c_str());
-                        if (patch->bXSet)
-                        {
-                            copy_rvec(patch->newx, xn[newi]);
-                        }
+                        copy_rvec(patch->newx, xn[newi]);
                     }
                     if (debug)
                     {
                         fprintf(debug,
                                 " %s %g %g",
-                                *(*modifiedAtoms)->atomname[newi],
-                                (*modifiedAtoms)->atom[newi].m,
-                                (*modifiedAtoms)->atom[newi].q);
+                                *out.atomname[newi],
+                                out.atom[newi].m,
+                                out.atom[newi].q);
                     }
                 }
             }
@@ -760,10 +778,15 @@ static int add_h_low(t_atoms**                              initialAtoms,
             i += nalreadypresent;
         }
     }
-    (*modifiedAtoms)->nr = newi;
+    out.nr = newi;
 
     done_atom(pdba);
-    *initialAtoms = *modifiedAtoms;
+    if (*modifiedAtoms == nullptr)
+    {
+        snew(*modifiedAtoms, 1);
+    }
+    **modifiedAtoms = out;
+    *initialAtoms   = *modifiedAtoms;
 
     *xptr = xn;
 
