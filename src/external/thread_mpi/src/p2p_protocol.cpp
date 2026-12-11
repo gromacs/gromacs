@@ -875,10 +875,11 @@ static void tMPI_Xfer(struct tmpi_thread tmpi_unused *cur, struct envelope *sev,
         if (sev->bufsize > rev->bufsize)
         {
             tMPI_Error((rev->comm), TMPI_ERR_XFER_BUFSIZE);
-            tMPI_Atomic_set(&(rev->state), env_finished);
-            tMPI_Atomic_set(&(sev->state), env_finished);
             rev->error = TMPI_ERR_XFER_BUFSIZE;
             sev->error = TMPI_ERR_XFER_BUFSIZE;
+            tMPI_Atomic_memory_barrier_rel();
+            tMPI_Atomic_set(&(rev->state), env_finished);
+            tMPI_Atomic_set(&(sev->state), env_finished);
             return;
         }
 
@@ -902,10 +903,11 @@ static void tMPI_Xfer(struct tmpi_thread tmpi_unused *cur, struct envelope *sev,
         if (!rev->buf || !sev->buf)
         {
             tMPI_Error((rev->comm), TMPI_ERR_BUF);
-            tMPI_Atomic_set(&(rev->state), env_finished);
-            tMPI_Atomic_set(&(sev->state), env_finished);
             rev->error = TMPI_ERR_BUF;
             sev->error = TMPI_ERR_BUF;
+            tMPI_Atomic_memory_barrier_rel();
+            tMPI_Atomic_set(&(rev->state), env_finished);
+            tMPI_Atomic_set(&(sev->state), env_finished);
             return;
         }
         memcpy(rev->buf, sbuf, sev->bufsize);
@@ -920,6 +922,10 @@ static void tMPI_Xfer(struct tmpi_thread tmpi_unused *cur, struct envelope *sev,
     {
         tMPI_Profile_wait_start(cur);
 #endif
+    /* As soon as the sending thread sees env_finished, it can reuse both
+     * the send buffer and the envelope. All our accesses to them
+     * must therefore be complete before the state change becomes visible. */
+    tMPI_Atomic_memory_barrier_rel();
     tMPI_Atomic_set( &(rev->state), env_finished);
     tMPI_Atomic_set( &(sev->state), env_finished);
 
@@ -1168,6 +1174,8 @@ tmpi_bool tMPI_Test_single(struct tmpi_thread *cur, struct tmpi_req_ *rq)
         {
             if (tMPI_Atomic_get( &(ev->state) ) >= env_finished)
             {
+                /* pairs with the release barrier in tMPI_Xfer() */
+                tMPI_Atomic_memory_barrier_acq();
                 rq->finished = TRUE;
                 /* get the results */
                 rq->error = rq->ev->error;
