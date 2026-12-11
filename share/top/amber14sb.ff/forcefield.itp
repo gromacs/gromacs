@@ -14,8 +14,15 @@
 #define _FF_AMBER_LEAP_ATOM_REORDERING
 
 [ defaults ]
-; nbfunc        comb-rule       gen-pairs       fudgeLJ fudgeQQ
-1 2 yes 0.5 0.83333333333333333
+; nbfunc   comb-rule   gen-pairs   fudgeLJ fudgeQQ               repulsion-power   charge-scaling-factor
+1          2           yes         0.5     0.83333333333333333   12.0              0.99998268990523353
+; The charge-scaling-factor is the ratio of values used for square-root of the electric conversion
+; factor (Coulomb constant), expressed in Amber units:
+; - by Amber LEaP and other tools (18.2223), and
+; - by grompp (std::sqrt(gmx::c_nm2A * gmx::c_one4PiEps0 / gmx::c_cal2Joule), approx. 18.2226154352).
+; Since those values are different enough to cause the energy mismatch between the engines
+; in non-bonded Coulomb interactions that goes beyond the single precision accuracy, we
+; have to correct the charges to obtain the matching energies.
 
 ; Include ff parameters
 #include "ffnonbonded.itp"

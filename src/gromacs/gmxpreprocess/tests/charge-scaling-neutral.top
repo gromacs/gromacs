@@ -1,0 +1,244 @@
+; Neutral system to test that the net charge check of grompp takes the
+; charge-scaling-factor into account.
+;
+; Seven molecules with charge +1, and with 201 charged atoms each, and seven ions
+; with charge -1. In single precision, grompp rounds the charge of a molecule to an
+; integer only within a tolerance that grows with the sum of the absolute charges.
+; With the charge-scaling-factor below, the scaled charge of the large molecules is
+; within that tolerance, the one of the ions is not. Without taking the factor into
+; account, the total charge would be 7 * (1 - 0.99998268990523353) = 1.2e-4, which
+; gives a warning with PME.
+
+[ defaults ]
+; nbfunc        comb-rule       gen-pairs       fudgeLJ fudgeQQ  repulsion-power  charge-scaling-factor
+1               2               yes             0.5     0.8333   12.0             0.99998268990523353
+
+[ atomtypes ]
+; name   mass  charge ptype  sigma      epsilon
+  Q     12.01  0.0000 A      0.339967   0.45773
+  CL    35.45  0.0000 A      0.440104   0.41840
+
+[ moleculetype ]
+; Name            nrexcl
+POS                  0
+
+[ atoms ]
+;   nr       type  resnr residue  atom   cgnr     charge       mass
+     1          Q      1     POS      Q      1         1.0      12.01
+     2          Q      1     POS      Q      2         2.0      12.01
+     3          Q      1     POS      Q      3        -2.0      12.01
+     4          Q      1     POS      Q      4         2.0      12.01
+     5          Q      1     POS      Q      5        -2.0      12.01
+     6          Q      1     POS      Q      6         2.0      12.01
+     7          Q      1     POS      Q      7        -2.0      12.01
+     8          Q      1     POS      Q      8         2.0      12.01
+     9          Q      1     POS      Q      9        -2.0      12.01
+    10          Q      1     POS      Q     10         2.0      12.01
+    11          Q      1     POS      Q     11        -2.0      12.01
+    12          Q      1     POS      Q     12         2.0      12.01
+    13          Q      1     POS      Q     13        -2.0      12.01
+    14          Q      1     POS      Q     14         2.0      12.01
+    15          Q      1     POS      Q     15        -2.0      12.01
+    16          Q      1     POS      Q     16         2.0      12.01
+    17          Q      1     POS      Q     17        -2.0      12.01
+    18          Q      1     POS      Q     18         2.0      12.01
+    19          Q      1     POS      Q     19        -2.0      12.01
+    20          Q      1     POS      Q     20         2.0      12.01
+    21          Q      1     POS      Q     21        -2.0      12.01
+    22          Q      1     POS      Q     22         2.0      12.01
+    23          Q      1     POS      Q     23        -2.0      12.01
+    24          Q      1     POS      Q     24         2.0      12.01
+    25          Q      1     POS      Q     25        -2.0      12.01
+    26          Q      1     POS      Q     26         2.0      12.01
+    27          Q      1     POS      Q     27        -2.0      12.01
+    28          Q      1     POS      Q     28         2.0      12.01
+    29          Q      1     POS      Q     29        -2.0      12.01
+    30          Q      1     POS      Q     30         2.0      12.01
+    31          Q      1     POS      Q     31        -2.0      12.01
+    32          Q      1     POS      Q     32         2.0      12.01
+    33          Q      1     POS      Q     33        -2.0      12.01
+    34          Q      1     POS      Q     34         2.0      12.01
+    35          Q      1     POS      Q     35        -2.0      12.01
+    36          Q      1     POS      Q     36         2.0      12.01
+    37          Q      1     POS      Q     37        -2.0      12.01
+    38          Q      1     POS      Q     38         2.0      12.01
+    39          Q      1     POS      Q     39        -2.0      12.01
+    40          Q      1     POS      Q     40         2.0      12.01
+    41          Q      1     POS      Q     41        -2.0      12.01
+    42          Q      1     POS      Q     42         2.0      12.01
+    43          Q      1     POS      Q     43        -2.0      12.01
+    44          Q      1     POS      Q     44         2.0      12.01
+    45          Q      1     POS      Q     45        -2.0      12.01
+    46          Q      1     POS      Q     46         2.0      12.01
+    47          Q      1     POS      Q     47        -2.0      12.01
+    48          Q      1     POS      Q     48         2.0      12.01
+    49          Q      1     POS      Q     49        -2.0      12.01
+    50          Q      1     POS      Q     50         2.0      12.01
+    51          Q      1     POS      Q     51        -2.0      12.01
+    52          Q      1     POS      Q     52         2.0      12.01
+    53          Q      1     POS      Q     53        -2.0      12.01
+    54          Q      1     POS      Q     54         2.0      12.01
+    55          Q      1     POS      Q     55        -2.0      12.01
+    56          Q      1     POS      Q     56         2.0      12.01
+    57          Q      1     POS      Q     57        -2.0      12.01
+    58          Q      1     POS      Q     58         2.0      12.01
+    59          Q      1     POS      Q     59        -2.0      12.01
+    60          Q      1     POS      Q     60         2.0      12.01
+    61          Q      1     POS      Q     61        -2.0      12.01
+    62          Q      1     POS      Q     62         2.0      12.01
+    63          Q      1     POS      Q     63        -2.0      12.01
+    64          Q      1     POS      Q     64         2.0      12.01
+    65          Q      1     POS      Q     65        -2.0      12.01
+    66          Q      1     POS      Q     66         2.0      12.01
+    67          Q      1     POS      Q     67        -2.0      12.01
+    68          Q      1     POS      Q     68         2.0      12.01
+    69          Q      1     POS      Q     69        -2.0      12.01
+    70          Q      1     POS      Q     70         2.0      12.01
+    71          Q      1     POS      Q     71        -2.0      12.01
+    72          Q      1     POS      Q     72         2.0      12.01
+    73          Q      1     POS      Q     73        -2.0      12.01
+    74          Q      1     POS      Q     74         2.0      12.01
+    75          Q      1     POS      Q     75        -2.0      12.01
+    76          Q      1     POS      Q     76         2.0      12.01
+    77          Q      1     POS      Q     77        -2.0      12.01
+    78          Q      1     POS      Q     78         2.0      12.01
+    79          Q      1     POS      Q     79        -2.0      12.01
+    80          Q      1     POS      Q     80         2.0      12.01
+    81          Q      1     POS      Q     81        -2.0      12.01
+    82          Q      1     POS      Q     82         2.0      12.01
+    83          Q      1     POS      Q     83        -2.0      12.01
+    84          Q      1     POS      Q     84         2.0      12.01
+    85          Q      1     POS      Q     85        -2.0      12.01
+    86          Q      1     POS      Q     86         2.0      12.01
+    87          Q      1     POS      Q     87        -2.0      12.01
+    88          Q      1     POS      Q     88         2.0      12.01
+    89          Q      1     POS      Q     89        -2.0      12.01
+    90          Q      1     POS      Q     90         2.0      12.01
+    91          Q      1     POS      Q     91        -2.0      12.01
+    92          Q      1     POS      Q     92         2.0      12.01
+    93          Q      1     POS      Q     93        -2.0      12.01
+    94          Q      1     POS      Q     94         2.0      12.01
+    95          Q      1     POS      Q     95        -2.0      12.01
+    96          Q      1     POS      Q     96         2.0      12.01
+    97          Q      1     POS      Q     97        -2.0      12.01
+    98          Q      1     POS      Q     98         2.0      12.01
+    99          Q      1     POS      Q     99        -2.0      12.01
+   100          Q      1     POS      Q    100         2.0      12.01
+   101          Q      1     POS      Q    101        -2.0      12.01
+   102          Q      1     POS      Q    102         2.0      12.01
+   103          Q      1     POS      Q    103        -2.0      12.01
+   104          Q      1     POS      Q    104         2.0      12.01
+   105          Q      1     POS      Q    105        -2.0      12.01
+   106          Q      1     POS      Q    106         2.0      12.01
+   107          Q      1     POS      Q    107        -2.0      12.01
+   108          Q      1     POS      Q    108         2.0      12.01
+   109          Q      1     POS      Q    109        -2.0      12.01
+   110          Q      1     POS      Q    110         2.0      12.01
+   111          Q      1     POS      Q    111        -2.0      12.01
+   112          Q      1     POS      Q    112         2.0      12.01
+   113          Q      1     POS      Q    113        -2.0      12.01
+   114          Q      1     POS      Q    114         2.0      12.01
+   115          Q      1     POS      Q    115        -2.0      12.01
+   116          Q      1     POS      Q    116         2.0      12.01
+   117          Q      1     POS      Q    117        -2.0      12.01
+   118          Q      1     POS      Q    118         2.0      12.01
+   119          Q      1     POS      Q    119        -2.0      12.01
+   120          Q      1     POS      Q    120         2.0      12.01
+   121          Q      1     POS      Q    121        -2.0      12.01
+   122          Q      1     POS      Q    122         2.0      12.01
+   123          Q      1     POS      Q    123        -2.0      12.01
+   124          Q      1     POS      Q    124         2.0      12.01
+   125          Q      1     POS      Q    125        -2.0      12.01
+   126          Q      1     POS      Q    126         2.0      12.01
+   127          Q      1     POS      Q    127        -2.0      12.01
+   128          Q      1     POS      Q    128         2.0      12.01
+   129          Q      1     POS      Q    129        -2.0      12.01
+   130          Q      1     POS      Q    130         2.0      12.01
+   131          Q      1     POS      Q    131        -2.0      12.01
+   132          Q      1     POS      Q    132         2.0      12.01
+   133          Q      1     POS      Q    133        -2.0      12.01
+   134          Q      1     POS      Q    134         2.0      12.01
+   135          Q      1     POS      Q    135        -2.0      12.01
+   136          Q      1     POS      Q    136         2.0      12.01
+   137          Q      1     POS      Q    137        -2.0      12.01
+   138          Q      1     POS      Q    138         2.0      12.01
+   139          Q      1     POS      Q    139        -2.0      12.01
+   140          Q      1     POS      Q    140         2.0      12.01
+   141          Q      1     POS      Q    141        -2.0      12.01
+   142          Q      1     POS      Q    142         2.0      12.01
+   143          Q      1     POS      Q    143        -2.0      12.01
+   144          Q      1     POS      Q    144         2.0      12.01
+   145          Q      1     POS      Q    145        -2.0      12.01
+   146          Q      1     POS      Q    146         2.0      12.01
+   147          Q      1     POS      Q    147        -2.0      12.01
+   148          Q      1     POS      Q    148         2.0      12.01
+   149          Q      1     POS      Q    149        -2.0      12.01
+   150          Q      1     POS      Q    150         2.0      12.01
+   151          Q      1     POS      Q    151        -2.0      12.01
+   152          Q      1     POS      Q    152         2.0      12.01
+   153          Q      1     POS      Q    153        -2.0      12.01
+   154          Q      1     POS      Q    154         2.0      12.01
+   155          Q      1     POS      Q    155        -2.0      12.01
+   156          Q      1     POS      Q    156         2.0      12.01
+   157          Q      1     POS      Q    157        -2.0      12.01
+   158          Q      1     POS      Q    158         2.0      12.01
+   159          Q      1     POS      Q    159        -2.0      12.01
+   160          Q      1     POS      Q    160         2.0      12.01
+   161          Q      1     POS      Q    161        -2.0      12.01
+   162          Q      1     POS      Q    162         2.0      12.01
+   163          Q      1     POS      Q    163        -2.0      12.01
+   164          Q      1     POS      Q    164         2.0      12.01
+   165          Q      1     POS      Q    165        -2.0      12.01
+   166          Q      1     POS      Q    166         2.0      12.01
+   167          Q      1     POS      Q    167        -2.0      12.01
+   168          Q      1     POS      Q    168         2.0      12.01
+   169          Q      1     POS      Q    169        -2.0      12.01
+   170          Q      1     POS      Q    170         2.0      12.01
+   171          Q      1     POS      Q    171        -2.0      12.01
+   172          Q      1     POS      Q    172         2.0      12.01
+   173          Q      1     POS      Q    173        -2.0      12.01
+   174          Q      1     POS      Q    174         2.0      12.01
+   175          Q      1     POS      Q    175        -2.0      12.01
+   176          Q      1     POS      Q    176         2.0      12.01
+   177          Q      1     POS      Q    177        -2.0      12.01
+   178          Q      1     POS      Q    178         2.0      12.01
+   179          Q      1     POS      Q    179        -2.0      12.01
+   180          Q      1     POS      Q    180         2.0      12.01
+   181          Q      1     POS      Q    181        -2.0      12.01
+   182          Q      1     POS      Q    182         2.0      12.01
+   183          Q      1     POS      Q    183        -2.0      12.01
+   184          Q      1     POS      Q    184         2.0      12.01
+   185          Q      1     POS      Q    185        -2.0      12.01
+   186          Q      1     POS      Q    186         2.0      12.01
+   187          Q      1     POS      Q    187        -2.0      12.01
+   188          Q      1     POS      Q    188         2.0      12.01
+   189          Q      1     POS      Q    189        -2.0      12.01
+   190          Q      1     POS      Q    190         2.0      12.01
+   191          Q      1     POS      Q    191        -2.0      12.01
+   192          Q      1     POS      Q    192         2.0      12.01
+   193          Q      1     POS      Q    193        -2.0      12.01
+   194          Q      1     POS      Q    194         2.0      12.01
+   195          Q      1     POS      Q    195        -2.0      12.01
+   196          Q      1     POS      Q    196         2.0      12.01
+   197          Q      1     POS      Q    197        -2.0      12.01
+   198          Q      1     POS      Q    198         2.0      12.01
+   199          Q      1     POS      Q    199        -2.0      12.01
+   200          Q      1     POS      Q    200         2.0      12.01
+   201          Q      1     POS      Q    201        -2.0      12.01
+
+[ moleculetype ]
+; Name            nrexcl
+CL                   0
+
+[ atoms ]
+;   nr       type  resnr residue  atom   cgnr     charge       mass
+     1         CL      1      CL     CL      1        -1.0      35.45
+
+[ system ]
+; Name
+Neutral system with a charge-scaling-factor
+
+[ molecules ]
+; Compound  #mols
+POS         7
+CL          7

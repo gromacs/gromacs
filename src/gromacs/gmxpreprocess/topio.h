@@ -85,6 +85,7 @@ char** do_top(bool                                                       bVerbos
               CombinationRule*                                           combination_rule,
               double*                                                    repulsion_power,
               real*                                                      fudgeQQ,
+              double*                                                    chargeScalingFactor,
               PreprocessingAtomTypes*                                    atype,
               std::vector<MoleculeInformation>*                          molinfo,
               std::unique_ptr<MoleculeInformation>* intermolecular_interactions,

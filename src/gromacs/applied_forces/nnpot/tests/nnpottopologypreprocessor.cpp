@@ -43,6 +43,7 @@
 #include "gmxpre.h"
 
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,7 @@
 #include "gromacs/fileio/confio.h"
 #include "gromacs/fileio/warninp.h"
 #include "gromacs/gmxpreprocess/grompp.h"
+#include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/imdpoptionprovider_test_helper.h"
 #include "gromacs/pbcutil/pbc.h"
 #include "gromacs/selection/indexutil.h"
@@ -68,6 +70,7 @@
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/loggerbuilder.h"
 #include "gromacs/utility/path.h"
+#include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/textwriter.h"
 #include "gromacs/utility/vec.h"
 #include "gromacs/utility/vectypes.h"
@@ -176,6 +179,35 @@ public:
         options.setWarninp(wi);
         options.setInputGroupIndices(indexGroupsAndNames(nnpAtomIndices));
         return options;
+    }
+
+    /*! \brief Embeds the first of the four waters and returns the warning count
+     *
+     * Uses the embedding scheme of the test parameter.
+     *
+     * \param[in] firstWaterCharge    charge added to the first water
+     * \param[in] nnpCharge           charge of the NNP region given in the mdp options
+     * \param[in] chargeScalingFactor factor by which grompp scaled the charges in the topology
+     */
+    int warningCountWithFirstWaterCharge(const real   firstWaterCharge,
+                                         const int    nnpCharge,
+                                         const double chargeScalingFactor)
+    {
+        // All four waters share the molecule type, which doesn't matter here, because
+        // only the first one is embedded
+        std::unique_ptr<gmx_mtop_t> mtop = makeMtopFromFile("4water", "");
+        mtop->moltype[0].atoms.atom[0].q += firstWaterCharge;
+
+        std::map<std::string, std::string> values = { { "nnp-charge", std::to_string(nnpCharge) } };
+        if (GetParam() == NNPotEmbedding::ElectrostaticModel)
+        {
+            values["embedding"] = "electrostatic-model";
+        }
+        WarningHandler wi(true, 0);
+        NNPotOptions   options = buildOptionsWithValues({ 0, 1, 2 }, &wi, values);
+        options.setChargeScalingFactor(MDModulesChargeScalingFactor{ chargeScalingFactor });
+        EXPECT_NO_THROW(options.modifyTopology(mtop.get()));
+        return wi.warningCount();
     }
 
     //! \brief Helper function to expect a log message
@@ -378,6 +410,31 @@ TEST_P(NNPotTopologyPreprocessorTest, RemovingChargeOnVSites)
                 "Classical charges on them have been removed as well.\n");
     }
     EXPECT_NO_THROW(options.modifyTopology(mtop.get()));
+}
+
+TEST_P(NNPotTopologyPreprocessorTest, NNPChargeMatchesScaledClassicalCharges)
+{
+    // The charge-scaling-factor of AMBER14SB and AMBER19SB, and one far from 1
+    for (const double factor : { 0.99998268990523353, 0.5 })
+    {
+        SCOPED_TRACE(formatString("With charge-scaling-factor %.17g", factor));
+        EXPECT_EQ(warningCountWithFirstWaterCharge(factor, 1, factor), 0);
+        EXPECT_EQ(warningCountWithFirstWaterCharge(-2 * factor, -2, factor), 0);
+    }
+}
+
+TEST_P(NNPotTopologyPreprocessorTest, NNPChargeDifferentFromClassicalChargesGivesWarning)
+{
+    // Only electrostatic embedding removes the classical charges and compares them
+    const int        expectedWarnings = GetParam() == NNPotEmbedding::ElectrostaticModel ? 1 : 0;
+    constexpr double c_amberChargeScalingFactor = 0.99998268990523353;
+    // Scaled charges, but grompp didn't scale them
+    EXPECT_EQ(warningCountWithFirstWaterCharge(c_amberChargeScalingFactor, 1, 1.0), expectedWarnings);
+    // Unscaled charges, but grompp scaled them
+    EXPECT_EQ(warningCountWithFirstWaterCharge(1, 1, c_amberChargeScalingFactor), expectedWarnings);
+    // A wrong charge of the NNP region
+    EXPECT_EQ(warningCountWithFirstWaterCharge(c_amberChargeScalingFactor, 0, c_amberChargeScalingFactor),
+              expectedWarnings);
 }
 
 INSTANTIATE_TEST_SUITE_P(NNPotTopologyPreprocessorTests,

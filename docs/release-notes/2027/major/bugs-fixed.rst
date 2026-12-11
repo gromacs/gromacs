@@ -7,6 +7,28 @@ Bugs fixed
    Also, please use the syntax :issue:`number` to reference issues on GitLab, without
    a space between the colon and number!
 
+Charge correction to match LEaP Coulomb energies
+""""""""""""""""""""""""""""""""""""""""""""""""
+
+AMBER LEaP multiplies each charge by the value ``18.2223``, which is a
+low precision approximation of
+:math:`\sqrt{\frac{10}{4 \pi \epsilon_0 \cdot 4.184}} \approx 18.2226154352`.
+
+The ``[ defaults ]`` directive now accepts an optional seventh field,
+``charge-scaling-factor``, by which :ref:`gmx grompp` multiplies all charges
+in the topology. AMBER14SB and AMBER19SB set it to 0.99998268990523353, so
+that the resulting Coulomb energies in |Gromacs| match AMBER's more closely.
+This applies to every molecule in a topology that includes these force
+fields, also water, ions and ligands. Coulomb energies change by
+3.5·10\ :sup:`-5` relative to earlier versions, so running :ref:`gmx grompp`
+again on an existing AMBER14SB or AMBER19SB system changes the simulation;
+existing :ref:`tpr` files are not affected. The charges in the :ref:`tpr` file
+are scaled, so molecules with an integer net charge in the topology no longer
+have one there; the checks of the net charge in :ref:`gmx grompp` and of
+the charge of a QM/MM or NNP region take this into account.
+
+:issue:`5689`
+
 Require at least 100 integration steps for Nose-Hoover thermostat
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 

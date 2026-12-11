@@ -97,7 +97,12 @@ void push_cmaptype(Directive                                                  d,
 
 void push_nbt(Directive d, t_nbparam** nbt, PreprocessingAtomTypes* atype, char* plines, int nb_funct, WarningHandler* wi);
 
-void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atype, char* line, WarningHandler* wi);
+void push_atom(t_symtab*               symtab,
+               t_atoms*                at,
+               PreprocessingAtomTypes* atype,
+               double                  chargeScalingFactor,
+               char*                   line,
+               WarningHandler*         wi);
 
 void push_bond(Directive                                                  d,
                EnumerationArray<InteractionFunction, InteractionsOfType>& bondtype,
@@ -108,6 +113,7 @@ void push_bond(Directive                                                  d,
                bool                                                       bBonded,
                bool                                                       bGenPairs,
                real                                                       fudgeQQ,
+               double                                                     chargeScalingFactor,
                bool                                                       bZero,
                bool                                                       atomReorderingLEaP,
                bool*                                                      bWarn_copy_A_B,

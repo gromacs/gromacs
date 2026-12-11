@@ -5,8 +5,25 @@
 #endif
 
 [ defaults ]
-; nbfunc        comb-rule       gen-pairs       fudgeLJ fudgeQQ
+; nbfunc        comb-rule       gen-pairs       fudgeLJ fudgeQQ  repulsion-power  charge-scaling-factor
+#ifdef CHARGE_SCALING_FACTOR
+; The factor is given with the define, e.g. -DCHARGE_SCALING_FACTOR=0.5
+1               2               yes             0.5     0.8333   12.0             CHARGE_SCALING_FACTOR
+#else
+#ifdef DEFAULTS_WITH_REPULSION_POWER
+1               2               yes             0.5     0.8333   12.0
+#else
+#ifdef DEFAULTS_WITH_AMBER_CHARGE_SCALING_FACTOR
+1               2               yes             0.5     0.8333   12.0             0.99998268990523353
+#else
+#ifdef DEFAULTS_WITH_HALF_CHARGE_SCALING_FACTOR
+1               2               yes             0.5     0.8333   12.0             0.5
+#else
 1               2               yes             0.5     0.8333
+#endif
+#endif
+#endif
+#endif
 
 
 [ atomtypes ] 
@@ -16,6 +33,11 @@
 _       _bonded     6     12.01 0.0000 A     0.349967 0.45773 
 4_                  7     12.01 0.0000 A     0.359967 0.45773 
 5_                        12.01 0.0000 A     0.369967 0.45773 
+#ifdef CHARGES_FROM_ATOM_TYPES
+; Charged types for atoms 5 and 6, which take some of their charges from the types
+Qpos                      12.01 0.4000 A     0.339967 0.45773
+Qneg                      12.01 -0.4000 A    0.339967 0.45773
+#endif
 
 [ bondtypes ]
 ;   i         j          func       b0          kb
@@ -60,8 +82,22 @@ A                    0
      2           _      1    RES    C      2         0.0      14.01
      3          4_      1    RES    O      2         0.0      14.01
      4          5_      1    RES    S      2         0.0      14.01
+#ifdef CHARGES_WITH_B_STATE
+; Charges in both states, to check that the charge scaling factor is applied to both.
+; Atoms 5 and 6 are only used by improper dihedrals, so without IMPROPER_DIHEDRALS
+; there are no bonded interactions involving these perturbed atoms.
+     5         2C_      1    RES    N      1         0.5      14.01    2C_       0.25      14.01
+     6           _      1    RES    C      2        -0.5      14.01      _      -0.25      14.01
+#else
+#ifdef CHARGES_FROM_ATOM_TYPES
+; Atom 5 takes its B-state charge from type Qneg, atom 6 both charges from its type
+     5        Qpos      1    RES    N      1         0.2      14.01   Qneg
+     6        Qneg      1    RES    C      2
+#else
      5         2C_      1    RES    N      1         0.0      14.01
      6           _      1    RES    C      2         0.0      14.01
+#endif
+#endif
      7          4_      1    RES    O      2         0.0      14.01
      8          5_      1    RES    S      2         0.0      14.01
 
@@ -90,6 +126,18 @@ A                    0
 #undef _FF_AMBER_LEAP_ATOM_REORDERING
 #endif
     5     7     6     8     4
+#endif
+
+#ifdef EXPLICIT_PAIR_CHARGES
+[ pairs ]
+;  ai    aj funct   fudgeQQ       qi       qj      sigma    epsilon
+    1     4     2    0.8333      0.4     -0.4   0.339967    0.45773
+#endif
+
+#ifdef EXPLICIT_NONBONDED_PAIR_CHARGES
+[ pairs_nb ]
+;  ai    aj funct       qi       qj      sigma    epsilon
+    1     4     1      0.4     -0.4   0.339967    0.45773
 #endif
 
 [ system ]

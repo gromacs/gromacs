@@ -266,6 +266,7 @@ std::vector<real> removeEmbeddedClassicalCharges(gmx_mtop_t*              mtop,
                                                  const std::set<int>&     embeddedIndices,
                                                  const std::vector<bool>& isEmbeddedBlock,
                                                  real                     refQ,
+                                                 const double             chargeScalingFactor,
                                                  const MDLogger&          logger,
                                                  WarningHandler*          wi)
 {
@@ -369,15 +370,18 @@ std::vector<real> removeEmbeddedClassicalCharges(gmx_mtop_t*              mtop,
                         numVirtualSitesModified);
     }
 
-    // we should warn the user if there is inconsistence between removed classical charges
+    // we should warn the user if there is inconsistence between removed classical charges.
+    // grompp has scaled the classical charges by chargeScalingFactor, so they are compared
+    // with the reference charge scaled by the same factor
     GMX_ASSERT(wi, "WarningHandler not set.");
-    if (std::abs(totalClassicalChargeRemoved - refQ) > 1E-5)
+    const double chargeDifference = totalClassicalChargeRemoved - chargeScalingFactor * refQ;
+    if (std::abs(chargeDifference) > 1E-5)
     {
         std::string msg = formatString(
                 "Total charge of your embedded system differs from classical system! "
                 "Consider manually spreading %.5lf charge over MM atoms near to the embedded "
                 "region\n",
-                totalClassicalChargeRemoved - refQ);
+                chargeDifference);
         wi->addWarning(msg);
     }
 

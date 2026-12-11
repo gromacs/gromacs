@@ -139,6 +139,8 @@ std::vector<bool> splitEmbeddedBlocks(gmx_mtop_t* mtop, const std::set<int>& emb
  * \param[in] embeddedIndices set with global indices of embedded atoms
  * \param[in] isEmbeddedBlock vector with flags for embedded atom-containing blocks
  * \param[in] refQ reference total charge of the system, used for warning messages
+ * \param[in] chargeScalingFactor factor by which grompp scaled all charges in the topology;
+ *            the removed charges are compared with \p refQ scaled by this factor
  * \param[in] logger MDLogger for logging info about modifications
  * \param[in] wi WarningHandler for handling warnings
  * \returns vector of point charges for all atoms in the modified topology
@@ -147,6 +149,7 @@ std::vector<real> removeEmbeddedClassicalCharges(gmx_mtop_t*              mtop,
                                                  const std::set<int>&     embeddedIndices,
                                                  const std::vector<bool>& isEmbeddedBlock,
                                                  real                     refQ,
+                                                 double                   chargeScalingFactor,
                                                  const MDLogger&          logger,
                                                  WarningHandler*          wi);
 

@@ -670,6 +670,7 @@ void new_status(const char*                                 topfile,
                 CombinationRule*                                           comb,
                 double*                                                    reppow,
                 real*                                                      fudgeQQ,
+                double*                                                    chargeScalingFactor,
                 gmx_bool                                                   bMorse,
                 WarningHandler*                                            wi,
                 const MDLogger&                                            logger)
@@ -689,6 +690,7 @@ void new_status(const char*                                 topfile,
                        comb,
                        reppow,
                        fudgeQQ,
+                       chargeScalingFactor,
                        atypes,
                        mi,
                        intermolecular_interactions,
@@ -2211,6 +2213,7 @@ int gmx_grompp(int argc, char* argv[])
     int                                  nvsite;
     CombinationRule                      comb;
     real                                 fudgeQQ;
+    double                               chargeScalingFactor = 1.0;
     double                               reppow;
     const char*                          mdparin;
     bool                                 bNeedVel, bGenVel;
@@ -2423,6 +2426,7 @@ int gmx_grompp(int argc, char* argv[])
                &comb,
                &reppow,
                &fudgeQQ,
+               &chargeScalingFactor,
                opts->bMorse,
                &wi,
                logger);
@@ -2650,6 +2654,9 @@ int gmx_grompp(int argc, char* argv[])
         const bool clearNonFrozenSpecialParticles = bGenVel;
         clearSpecialParticleVelocities(clearNonFrozenSpecialParticles, *ir, sys, state.v);
     }
+
+    // Notify MdModules of the factor by which grompp scaled the charges in the topology
+    mdModules.notifiers().preProcessingNotifier_.notify(MDModulesChargeScalingFactor{ chargeScalingFactor });
 
     // Notify topology to MdModules for pre-processing after all indexes were built
     mdModules.notifiers().preProcessingNotifier_.notify(&sys);

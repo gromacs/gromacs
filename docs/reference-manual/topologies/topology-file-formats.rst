@@ -42,7 +42,8 @@ interactions can be converted to constraints by :ref:`grompp <gmx grompp>`.
         | *mandatory*       | ``defaults``              |            non-bonded function type;                       |
         |                   |                           |            combination rule\ |CRO|;                        |
         |                   |                           |            generate pairs (no/yes);                        |
-        |                   |                           |            fudge LJ (); fudge QQ ()                        |
+        |                   |                           |            fudge LJ (); fudge QQ (); N ();                 |
+        |                   |                           |            charge scaling factor ()                        |
         +-------------------+---------------------------+----------+-------------------------------------------------+
         | *mandatory*       | ``atomtypes``             |            atom type; bonded type; atomic number;          |
         |                   |                           |            m (u); q (e); particle type;                    |
@@ -518,12 +519,20 @@ in use.
    are used (in older version you would have to use user tabulated
    interactions).
 
+-  ``charge-scaling-factor`` is the factor by which all charges in the
+   topology are multiplied, default 1: the charges in ``[ atoms ]``, also
+   those taken from ``[ atomtypes ]``, and the charges given explicitly in
+   ``[ pairs ]`` function 2 and ``[ pairs_nb ]``. It must be positive. It is
+   used by the AMBER14SB and AMBER19SB force fields to compensate for the
+   difference between the electric conversion factor used by AMBER LEaP and
+   the one used by |Gromacs|.
+
 **Note** that ``gen-pairs``, ``fudgeLJ``,
-``fudgeQQ``, and :math:`N` are optional.
+``fudgeQQ``, :math:`N`, and ``charge-scaling-factor`` are optional.
 ``fudgeLJ`` is only used when generate pairs is set to
 ‘yes’, and ``fudgeQQ`` is always used. However, if you want
-to specify :math:`N` you need to give a value for the other parameters
-as well.
+to specify :math:`N` or ``charge-scaling-factor`` you need to give a value
+for the preceding parameters as well.
 
 Then some other ``#include`` statements add in the large
 amount of data needed to describe the rest of the force field. We will

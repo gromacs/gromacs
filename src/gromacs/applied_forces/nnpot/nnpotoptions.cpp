@@ -47,6 +47,7 @@
 #include "gromacs/domdec/localatomset.h"
 #include "gromacs/domdec/localatomsetmanager.h"
 #include "gromacs/fileio/warninp.h"
+#include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/enerdata.h"
 #include "gromacs/mdtypes/forceoutput.h"
 #include "gromacs/mdtypes/imdpoptionprovider_helpers.h"
@@ -123,6 +124,7 @@ std::vector<LinkFrontierAtom> preprocessNNPotTopology(gmx_mtop_t*           mtop
                                                       ArrayRef<const Index> nnpIndices,
                                                       const NNPotEmbedding& embedding,
                                                       const real&           nnpCharge,
+                                                      const double          chargeScalingFactor,
                                                       const MDLogger&       logger,
                                                       WarningHandler*       wi)
 {
@@ -148,7 +150,8 @@ std::vector<LinkFrontierAtom> preprocessNNPotTopology(gmx_mtop_t*           mtop
     if (embedding == NNPotEmbedding::ElectrostaticModel)
     {
         GMX_LOG(logger.info).appendText("Electrostatic embedding scheme is used.\n");
-        removeEmbeddedClassicalCharges(mtop, nnpIndicesSet, isNNPBlock, nnpCharge, logger, wi);
+        removeEmbeddedClassicalCharges(
+                mtop, nnpIndicesSet, isNNPBlock, nnpCharge, chargeScalingFactor, logger, wi);
     }
 
     // 4) Make F_CONNBOND between atoms within QM region
@@ -314,8 +317,13 @@ void NNPotOptions::modifyTopology(gmx_mtop_t* top)
         return;
     }
 
-    params_.linkFrontier_ = preprocessNNPotTopology(
-            top, params_.nnpIndices_, params_.embeddingScheme_, params_.nnpCharge_, *logger_, wi_);
+    params_.linkFrontier_ = preprocessNNPotTopology(top,
+                                                    params_.nnpIndices_,
+                                                    params_.embeddingScheme_,
+                                                    params_.nnpCharge_,
+                                                    chargeScalingFactor_,
+                                                    *logger_,
+                                                    wi_);
 }
 
 void NNPotOptions::writeParamsToKvt(KeyValueTreeObjectBuilder treeBuilder)
@@ -495,6 +503,11 @@ const MpiComm& NNPotOptions::mpiComm() const
 void NNPotOptions::setWarninp(WarningHandler* wi)
 {
     wi_ = wi;
+}
+
+void NNPotOptions::setChargeScalingFactor(const MDModulesChargeScalingFactor& chargeScalingFactor)
+{
+    chargeScalingFactor_ = chargeScalingFactor.value;
 }
 
 void NNPotOptions::checkNNPotModel()

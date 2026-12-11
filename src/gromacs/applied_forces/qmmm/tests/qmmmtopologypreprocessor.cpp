@@ -51,6 +51,7 @@
 #include "gromacs/fileio/confio.h"
 #include "gromacs/fileio/warninp.h"
 #include "gromacs/gmxpreprocess/grompp.h"
+#include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/imdpoptionprovider_test_helper.h"
 #include "gromacs/pbcutil/pbc.h"
 #include "gromacs/selection/indexutil.h"
@@ -65,6 +66,7 @@
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/loggerbuilder.h"
 #include "gromacs/utility/path.h"
+#include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/textwriter.h"
 #include "gromacs/utility/vec.h"
 #include "gromacs/utility/vectypes.h"
@@ -151,6 +153,35 @@ public:
         return options;
     }
 
+    /*! \brief Embeds the first of the four waters and returns the warning count
+     *
+     * \param[in] firstWaterCharge    charge added to the first water
+     * \param[in] qmCharge            charge of the QM region given in the mdp options
+     * \param[in] chargeScalingFactor factor by which grompp scaled the charges in the topology
+     */
+    int warningCountWithFirstWaterCharge(const real firstWaterCharge, const int qmCharge, const double chargeScalingFactor)
+    {
+        // All four waters share the molecule type, which doesn't matter here, because
+        // only the first one is embedded
+        std::unique_ptr<gmx_mtop_t> mtop = makeMtopFromFile("4water", "");
+        mtop->moltype[0].atoms.atom[0].q += firstWaterCharge;
+
+        KeyValueTreeBuilder mdpValueBuilder;
+        mdpValueBuilder.rootObject().addValue(std::string(QMMMModuleInfo::sc_name) + "-active",
+                                              std::string("true"));
+        mdpValueBuilder.rootObject().addValue(std::string(QMMMModuleInfo::sc_name) + "-qmcharge",
+                                              std::to_string(qmCharge));
+        WarningHandler wi(true, 0);
+        QMMMOptions    options;
+        test::fillOptionsFromMdpValues(mdpValueBuilder.build(), &options);
+        options.setLogger(logHelper_.logger());
+        options.setWarninp(&wi);
+        options.setChargeScalingFactor(MDModulesChargeScalingFactor{ chargeScalingFactor });
+        options.setQMMMGroupIndices(indexGroupsAndNames({ 0, 1, 2 }));
+        EXPECT_NO_THROW(options.modifyQMMMTopology(mtop.get()));
+        return wi.warningCount();
+    }
+
 protected:
     LoggerTestHelper logHelper_;
 };
@@ -180,6 +211,28 @@ TEST_F(QMMMTopologyPreprocessorTest, FourWatersFirstQMNoLink)
                                         "Number of settles removed: 1 \\(replaced by 2 "
                                         "InteractionFunction::ConnectBonds\\) \n");
     EXPECT_NO_THROW(options.modifyQMMMTopology(mtop.get()));
+}
+
+TEST_F(QMMMTopologyPreprocessorTest, QMChargeMatchesScaledClassicalCharges)
+{
+    // The charge-scaling-factor of AMBER14SB and AMBER19SB, and one far from 1
+    for (const double factor : { 0.99998268990523353, 0.5 })
+    {
+        SCOPED_TRACE(formatString("With charge-scaling-factor %.17g", factor));
+        EXPECT_EQ(warningCountWithFirstWaterCharge(factor, 1, factor), 0);
+        EXPECT_EQ(warningCountWithFirstWaterCharge(-2 * factor, -2, factor), 0);
+    }
+}
+
+TEST_F(QMMMTopologyPreprocessorTest, QMChargeDifferentFromClassicalChargesGivesWarning)
+{
+    constexpr double c_amberChargeScalingFactor = 0.99998268990523353;
+    // Scaled charges, but grompp didn't scale them
+    EXPECT_EQ(warningCountWithFirstWaterCharge(c_amberChargeScalingFactor, 1, 1.0), 1);
+    // Unscaled charges, but grompp scaled them
+    EXPECT_EQ(warningCountWithFirstWaterCharge(1, 1, c_amberChargeScalingFactor), 1);
+    // A wrong charge of the QM region
+    EXPECT_EQ(warningCountWithFirstWaterCharge(c_amberChargeScalingFactor, 0, c_amberChargeScalingFactor), 1);
 }
 
 TEST_F(QMMMTopologyPreprocessorTest, FourWatersSeondAndForthQMNoLink)

@@ -351,6 +351,16 @@ struct MdModulesCoulombTypeInfo
     CoulombInteractionType coulombInteractionType;
 };
 
+/*! \libinternal \brief Provides the charge-scaling-factor from [ defaults ] to MD modules
+ *
+ * grompp has multiplied all charges in the topology by this factor.
+ */
+struct MDModulesChargeScalingFactor
+{
+    //! The factor, 1 when the topology doesn't set one
+    double value = 1.0;
+};
+
 /*! \libinternal
  * \brief Group of notifers to organize that MDModules
  * can receive callbacks they subscribe to.
@@ -465,6 +475,9 @@ struct MDModulesNotifiers
      *                              Allows modules to access the Coulomb interaction type configured
      *                              for the simulation (e.g., PME, RF, FMM, etc.).
      * \tparam EnsembleTemperature  Provides modules with the constant ensemble temperature.
+     * \tparam MDModulesChargeScalingFactor
+     *                              Provides modules with the factor by which grompp scaled
+     *                              the charges in the topology.
      */
     BuildMDModulesNotifier<const CoordinatesAndBoxPreprocessed&,
                            const MDLogger&,
@@ -475,7 +488,8 @@ struct MDModulesNotifiers
                            KeyValueTreeObjectBuilder,
                            const QMInputFileName&,
                            const MdModulesCoulombTypeInfo&,
-                           const EnsembleTemperature&>::type preProcessingNotifier_;
+                           const EnsembleTemperature&,
+                           const MDModulesChargeScalingFactor&>::type preProcessingNotifier_;
 
     /*! \brief Handles subscribing and calling checkpointing callback functions.
      *

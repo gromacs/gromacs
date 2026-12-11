@@ -106,7 +106,12 @@ const std::string c_qmTransTag_     = "qmtrans";
 
 //! \brief Helper function to preprocess topology for QMMM
 std::tuple<std::vector<int>, std::vector<real>, std::vector<LinkFrontierAtom>>
-preprocessTopology(gmx_mtop_t* mtop, ArrayRef<const Index> qmIndices, real qmC, const MDLogger& logger, WarningHandler* wi)
+preprocessTopology(gmx_mtop_t*           mtop,
+                   ArrayRef<const Index> qmIndices,
+                   real                  qmC,
+                   double                chargeScalingFactor,
+                   const MDLogger&       logger,
+                   WarningHandler*       wi)
 {
     // convert qmIndices to set for faster lookup
     std::set<int> qmIndicesSet(qmIndices.begin(), qmIndices.end());
@@ -123,8 +128,8 @@ preprocessTopology(gmx_mtop_t* mtop, ArrayRef<const Index> qmIndices, real qmC, 
     std::vector<bool> isQMBlock = splitEmbeddedBlocks(mtop, qmIndicesSet);
 
     // 2) Nullify charges on all QM atoms and virtual sites
-    std::vector<real> atomCharges =
-            removeEmbeddedClassicalCharges(mtop, qmIndicesSet, isQMBlock, qmC, logger, wi);
+    std::vector<real> atomCharges = removeEmbeddedClassicalCharges(
+            mtop, qmIndicesSet, isQMBlock, qmC, chargeScalingFactor, logger, wi);
 
     // 3) Exclude non-bonded interactions between QM atoms
     addEmbeddedNBExclusions(mtop, qmIndicesSet, logger);
@@ -261,6 +266,11 @@ const MDLogger& QMMMOptions::logger() const
 {
     GMX_RELEASE_ASSERT(logger_, "Logger not set for QMMMOptions.");
     return *logger_;
+}
+
+void QMMMOptions::setChargeScalingFactor(const MDModulesChargeScalingFactor& chargeScalingFactor)
+{
+    chargeScalingFactor_ = chargeScalingFactor.value;
 }
 
 void QMMMOptions::setWarninp(WarningHandler* wi)
@@ -582,8 +592,8 @@ void QMMMOptions::modifyQMMMTopology(gmx_mtop_t* mtop)
     }
 
     // Process topology
-    std::tie(parameters_.atomNumbers_, atomCharges_, parameters_.link_) =
-            preprocessTopology(mtop, parameters_.qmIndices_, parameters_.qmCharge_, logger(), wi_);
+    std::tie(parameters_.atomNumbers_, atomCharges_, parameters_.link_) = preprocessTopology(
+            mtop, parameters_.qmIndices_, parameters_.qmCharge_, chargeScalingFactor_, logger(), wi_);
 }
 
 void QMMMOptions::writeInternalParametersToKvt(KeyValueTreeObjectBuilder treeBuilder)

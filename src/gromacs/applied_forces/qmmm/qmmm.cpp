@@ -271,6 +271,7 @@ public:
      *   - Access warninp for for grompp warnings output
      *   - Coordinates, PBC and box for CP2K input generation
      *   - QM Input file provided with -qmi option of grompp
+     *   - The factor by which grompp scaled the charges in the topology
      */
     void subscribeToPreProcessingNotifications(MDModulesNotifiers* notifiers) override
     {
@@ -312,6 +313,12 @@ public:
         const auto setQMExternalInputFileNameFunction = [this](const QMInputFileName& qmInputFileName)
         { qmmmOptions_.setQMExternalInputFile(qmInputFileName); };
         notifiers->preProcessingNotifier_.subscribe(setQMExternalInputFileNameFunction);
+
+        // Notification of the charge-scaling-factor, before the topology is modified
+        const auto setChargeScalingFactorFunction =
+                [this](const MDModulesChargeScalingFactor& chargeScalingFactor)
+        { qmmmOptions_.setChargeScalingFactor(chargeScalingFactor); };
+        notifiers->preProcessingNotifier_.subscribe(setChargeScalingFactorFunction);
     }
 
     /*! \brief Requests to be notified during simulation setup.

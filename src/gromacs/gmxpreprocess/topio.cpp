@@ -375,7 +375,13 @@ static double roundedMoleculeCharge(double qMol, double sumAbsQ)
     }
 }
 
-static void sum_q(const t_atoms* atoms, int numMols, double* qTotA, double* qTotB)
+/*! \brief Adds the charge of \p numMols copies of a molecule to the totals
+ *
+ * The charges in \p atoms have been multiplied by \p chargeScalingFactor. The
+ * molecule charge is rounded, and added to the totals, as it was given in the
+ * topology, where it should be an integer.
+ */
+static void sum_q(const t_atoms* atoms, int numMols, double chargeScalingFactor, double* qTotA, double* qTotB)
 {
     /* sum charge */
     double qmolA    = 0;
@@ -390,8 +396,8 @@ static void sum_q(const t_atoms* atoms, int numMols, double* qTotA, double* qTot
         sumAbsQB += std::abs(atoms->atom[i].qB);
     }
 
-    *qTotA += numMols * roundedMoleculeCharge(qmolA, sumAbsQA);
-    *qTotB += numMols * roundedMoleculeCharge(qmolB, sumAbsQB);
+    *qTotA += numMols * roundedMoleculeCharge(qmolA / chargeScalingFactor, sumAbsQA / chargeScalingFactor);
+    *qTotB += numMols * roundedMoleculeCharge(qmolB / chargeScalingFactor, sumAbsQB / chargeScalingFactor);
 }
 
 static void get_nbparm(char* nb_str, char* comb_str, VanDerWaalsPotential* nb, CombinationRule* comb, WarningHandler* wi)
@@ -545,6 +551,7 @@ static char** read_topol(const char*                                 infile,
                          double*                      reppow,
                          t_gromppopts*                opts,
                          real*                        fudgeQQ,
+                         double*                      chargeScalingFactorOut,
                          std::vector<gmx_molblock_t>* molblock,
                          bool*                        ffParametrizedWithHBondConstraints,
                          bool                         bFEP,
@@ -561,7 +568,9 @@ static char** read_topol(const char*                                 infile,
     char *               dirstr, *dummy2;
     int                  nrcopies, nscan, ncombs, ncopy;
     double               fLJ, fQQ, fPOW;
-    MoleculeInformation* mi0 = nullptr;
+    double               fchargeScalingFactor;
+    double               chargeScalingFactor = 1.0;
+    MoleculeInformation* mi0                 = nullptr;
     DirStack*            DS;
     Directive            d, newd;
     t_nbparam **         nbparam, **pair;
@@ -756,8 +765,15 @@ static char** read_topol(const char*                                 infile,
                                           cpp_error(&handle, eCPP_SYNTAX));
                             }
                             bReadDefaults = TRUE;
-                            nscan         = sscanf(
-                                    pline, "%s%s%s%lf%lf%lf", nb_str, comb_str, genpairs, &fLJ, &fQQ, &fPOW);
+                            nscan         = sscanf(pline,
+                                           "%s%s%s%lf%lf%lf%lf",
+                                           nb_str,
+                                           comb_str,
+                                           genpairs,
+                                           &fLJ,
+                                           &fQQ,
+                                           &fPOW,
+                                           &fchargeScalingFactor);
                             if (nscan < 2)
                             {
                                 too_few(wi);
@@ -790,6 +806,20 @@ static char** read_topol(const char*                                 infile,
                                 if (nscan >= 6)
                                 {
                                     *reppow = fPOW;
+                                }
+                                if (nscan >= 7)
+                                {
+                                    if (std::isfinite(fchargeScalingFactor) && fchargeScalingFactor > 0)
+                                    {
+                                        chargeScalingFactor = fchargeScalingFactor;
+                                    }
+                                    else
+                                    {
+                                        wi->addError(formatString(
+                                                "The charge-scaling-factor in [ defaults ] should "
+                                                "be a positive number, not %g",
+                                                fchargeScalingFactor));
+                                    }
                                 }
                             }
                             nb_funct = static_cast<VanDerWaalsPotential>(ifunc_index(
@@ -926,7 +956,7 @@ static char** read_topol(const char*                                 infile,
                             break;
                         }
                         case Directive::d_atoms:
-                            push_atom(symtab, &(mi0->atoms), atypes, pline, wi);
+                            push_atom(symtab, &(mi0->atoms), atypes, chargeScalingFactor, pline, wi);
                             break;
 
                         case Directive::d_pairs:
@@ -942,6 +972,7 @@ static char** read_topol(const char*                                 infile,
                                       FALSE,
                                       bGenPairs,
                                       *fudgeQQ,
+                                      chargeScalingFactor,
                                       bZero,
                                       false,
                                       &bWarn_copy_A_B,
@@ -960,6 +991,7 @@ static char** read_topol(const char*                                 infile,
                                       FALSE,
                                       FALSE,
                                       1.0,
+                                      chargeScalingFactor,
                                       bZero,
                                       false,
                                       &bWarn_copy_A_B,
@@ -996,6 +1028,7 @@ static char** read_topol(const char*                                 infile,
                                       TRUE,
                                       bGenPairs,
                                       *fudgeQQ,
+                                      chargeScalingFactor,
                                       bZero,
                                       cpp_find_define(&handle, "_FF_AMBER_LEAP_ATOM_REORDERING") != nullptr,
                                       &bWarn_copy_A_B,
@@ -1084,7 +1117,7 @@ static char** read_topol(const char*                                 infile,
                             }
 
                             // After, potentially, applying decoupling we can accumulate the charge sum
-                            sum_q(&mi0->atoms, nrcopies, &qt, &qBt);
+                            sum_q(&mi0->atoms, nrcopies, chargeScalingFactor, &qt, &qBt);
 
                             break;
                         }
@@ -1255,6 +1288,8 @@ static char** read_topol(const char*                                 infile,
         sfree(intermolecular_interactions->get()->atoms.atom);
     }
 
+    *chargeScalingFactorOut = chargeScalingFactor;
+
     return title;
 }
 
@@ -1268,6 +1303,7 @@ char** do_top(bool                                                       bVerbos
               CombinationRule*                                           combination_rule,
               double*                                                    repulsion_power,
               real*                                                      fudgeQQ,
+              double*                                                    chargeScalingFactor,
               PreprocessingAtomTypes*                                    atypes,
               std::vector<MoleculeInformation>*                          molinfo,
               std::unique_ptr<MoleculeInformation>* intermolecular_interactions,
@@ -1296,6 +1332,7 @@ char** do_top(bool                                                       bVerbos
                        repulsion_power,
                        opts,
                        fudgeQQ,
+                       chargeScalingFactor,
                        molblock,
                        ffParametrizedWithHBondConstraints,
                        ir->efep != FreeEnergyPerturbationType::No,

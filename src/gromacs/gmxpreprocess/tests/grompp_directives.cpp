@@ -42,6 +42,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -437,6 +438,201 @@ std::vector<std::tuple<std::string, ExpectedResult, std::string>> cmapValidInput
 };
 
 INSTANTIATE_TEST_SUITE_P(CMAPDefinesAndErrors, GromppCmapDirectiveTest, testing::ValuesIn(cmapValidInputOutput));
+
+/*! \brief Test parameters for the charge scaling factor in the [ defaults ] directive
+ *
+ * 1st: preprocessor define selecting the [ defaults ] line in directives.top
+ * 2nd: expected A-state charge of atom 5 (0.5 in the topology)
+ * 3rd: expected B-state charge of atom 5 (0.25 in the topology)
+ *
+ * Atom 6 has the same charges with the opposite sign.
+ */
+using ChargeScalingFactorParams = std::tuple<std::string, double, double>;
+
+class GromppDefaultsDirectiveTest : public ::testing::TestWithParam<ChargeScalingFactorParams>
+{
+public:
+    GromppDefaultsDirectiveTest() = default;
+
+protected:
+    gmx::test::TestFileManager fileManager_;
+    std::string                mdpContentString_ =
+            "title                   = Defaults directive test \n"
+            "integrator              = md \n"
+            "nsteps                  = 1 \n"
+            "dt                      = 0.002 \n"
+            "vdwtype                 = cutoff \n"
+            "coulombtype             = cutoff \n"
+            "tcoupl                  = no \n"
+            "pcoupl                  = no \n"
+            "pbc                     = xyz \n"
+            "gen_vel                 = yes \n"
+            "free-energy             = yes \n"
+            "init-lambda             = 0 \n";
+};
+
+TEST_P(GromppDefaultsDirectiveTest, ChargeScalingFactorIsAppliedToAllCharges)
+{
+    const auto [define, expectedChargeA, expectedChargeB] = GetParam();
+
+    CommandLine cmdline;
+    cmdline.addOption("grompp");
+
+    const std::string mdpInputFileName = fileManager_.getTemporaryFilePath("directives.mdp").string();
+    gmx::TextWriter::writeFileFromString(
+            mdpInputFileName, mdpContentString_ + "define = -DCHARGES_WITH_B_STATE " + define);
+    cmdline.addOption("-f", mdpInputFileName);
+
+    cmdline.addOption("-c", TestFileManager::getInputFilePath("directives.gro").string());
+    cmdline.addOption("-p", TestFileManager::getInputFilePath("directives.top").string());
+
+    const std::string outTprFilename = fileManager_.getTemporaryFilePath("directives.tpr").string();
+    cmdline.addOption("-o", outTprFilename);
+
+    ASSERT_EQ(gmx_grompp(cmdline.argc(), cmdline.argv()), 0);
+    {
+        gmx_mtop_t top_after;
+        t_inputrec ir_after;
+        t_state    state;
+        read_tpx_state(outTprFilename, &ir_after, &state, &top_after);
+
+        const int      indexInMoltype = top_after.molblock[0].type;
+        const t_atoms& atoms          = top_after.moltype[indexInMoltype].atoms;
+        ASSERT_EQ(atoms.nr, 8);
+        EXPECT_REAL_EQ(expectedChargeA, atoms.atom[4].q);
+        EXPECT_REAL_EQ(-expectedChargeA, atoms.atom[5].q);
+        EXPECT_REAL_EQ(expectedChargeB, atoms.atom[4].qB);
+        EXPECT_REAL_EQ(-expectedChargeB, atoms.atom[5].qB);
+    }
+}
+
+const std::vector<ChargeScalingFactorParams> chargeScalingFactorCases = {
+    // No repulsion power and no charge scaling factor
+    { "", 0.5, 0.25 },
+    // Repulsion power only
+    { "-DDEFAULTS_WITH_REPULSION_POWER", 0.5, 0.25 },
+    // Factor used by AMBER14SB and AMBER19SB
+    { "-DDEFAULTS_WITH_AMBER_CHARGE_SCALING_FACTOR", 0.499991344952616765, 0.2499956724763083825 },
+    // A factor far from 1, so that a failure to apply it is obvious
+    { "-DDEFAULTS_WITH_HALF_CHARGE_SCALING_FACTOR", 0.25, 0.125 },
+};
+
+INSTANTIATE_TEST_SUITE_P(ChargeScalingFactor,
+                         GromppDefaultsDirectiveTest,
+                         testing::ValuesIn(chargeScalingFactorCases));
+
+/*! \brief Runs grompp on topologies that use a charge-scaling-factor
+ *
+ * The topologies and coordinates are test input files.
+ */
+class GromppChargeScalingTest : public ::testing::Test
+{
+protected:
+    /*! \brief Runs grompp on \p name.top and \p name.gro and returns the name of the tpr file
+     *
+     * \p mdpExtra is added to a basic mdp file.
+     */
+    std::string runGrompp(const std::string& name, const std::string& mdpExtra)
+    {
+        const std::string mdpInputFileName = fileManager_.getTemporaryFilePath(name + ".mdp").string();
+        gmx::TextWriter::writeFileFromString(mdpInputFileName,
+                                             "integrator = md\n"
+                                             "nsteps = 0\n"
+                                                     + mdpExtra);
+        const std::string outTprFilename = fileManager_.getTemporaryFilePath(name + ".tpr").string();
+
+        CommandLine cmdline;
+        cmdline.addOption("grompp");
+        cmdline.addOption("-f", mdpInputFileName);
+        cmdline.addOption("-c", TestFileManager::getInputFilePath(name + ".gro").string());
+        cmdline.addOption("-p", TestFileManager::getInputFilePath(name + ".top").string());
+        cmdline.addOption("-o", outTprFilename);
+        EXPECT_EQ(gmx_grompp(cmdline.argc(), cmdline.argv()), 0);
+        return outTprFilename;
+    }
+
+    //! Reads the topology from \p tprFileName
+    static std::unique_ptr<gmx_mtop_t> readTopology(const std::string& tprFileName)
+    {
+        auto       mtop = std::make_unique<gmx_mtop_t>();
+        t_inputrec ir;
+        t_state    state;
+        read_tpx_state(tprFileName, &ir, &state, mtop.get());
+        return mtop;
+    }
+
+    gmx::test::TestFileManager fileManager_;
+};
+
+TEST_F(GromppChargeScalingTest, ChargesFromAtomTypesAreScaled)
+{
+    const auto     mtop  = readTopology(runGrompp(
+            "directives",
+            "define = -DDEFAULTS_WITH_HALF_CHARGE_SCALING_FACTOR -DCHARGES_FROM_ATOM_TYPES\n"
+                 "free-energy = yes\n"
+                 "init-lambda = 0\n"));
+    const t_atoms& atoms = mtop->moltype[mtop->molblock[0].type].atoms;
+    ASSERT_EQ(atoms.nr, 8);
+    // Atom 5 has its A-state charge, 0.2, in [ atoms ] and takes its B-state charge from
+    // type Qneg, -0.4; atom 6 takes both charges from type Qneg
+    EXPECT_REAL_EQ(0.1, atoms.atom[4].q);
+    EXPECT_REAL_EQ(-0.2, atoms.atom[4].qB);
+    EXPECT_REAL_EQ(-0.2, atoms.atom[5].q);
+    EXPECT_REAL_EQ(-0.2, atoms.atom[5].qB);
+}
+
+TEST_F(GromppChargeScalingTest, ExplicitPairChargesAreScaled)
+{
+    const auto  mtop = readTopology(runGrompp(
+            "directives",
+            "define = -DDEFAULTS_WITH_HALF_CHARGE_SCALING_FACTOR -DEXPLICIT_PAIR_CHARGES\n"));
+    const auto& pairs =
+            mtop->moltype[mtop->molblock[0].type].ilist[InteractionFunction::LennardJonesCoulomb14Q];
+    ASSERT_EQ(pairs.size(), 3);
+    const t_iparams& params = mtop->ffparams.iparams[pairs.iatoms[0]];
+    EXPECT_REAL_EQ(0.2, params.ljc14.qi);
+    EXPECT_REAL_EQ(-0.2, params.ljc14.qj);
+}
+
+TEST_F(GromppChargeScalingTest, ExplicitNonbondedPairChargesAreScaled)
+{
+    const auto  mtop = readTopology(runGrompp("directives",
+                                             "define = -DDEFAULTS_WITH_HALF_CHARGE_SCALING_FACTOR "
+                                              "-DEXPLICIT_NONBONDED_PAIR_CHARGES\n"));
+    const auto& pairsNB =
+            mtop->moltype[mtop->molblock[0].type].ilist[InteractionFunction::LennardJonesCoulombNonBondedPairs];
+    ASSERT_EQ(pairsNB.size(), 3);
+    const t_iparams& params = mtop->ffparams.iparams[pairsNB.iatoms[0]];
+    EXPECT_REAL_EQ(0.2, params.ljcnb.qi);
+    EXPECT_REAL_EQ(-0.2, params.ljcnb.qj);
+}
+
+TEST_F(GromppChargeScalingTest, NeutralSystemHasNoNetCharge)
+{
+    // grompp would stop on the warning about a net charge with PME, see the comment in
+    // charge-scaling-neutral.top, so it is enough that it succeeds
+    runGrompp("charge-scaling-neutral", "coulombtype = PME\n");
+}
+
+//! Values of the charge-scaling-factor that grompp should reject
+const std::vector<std::string> invalidChargeScalingFactors = { "0", "-1", "nan" };
+
+class GromppInvalidChargeScalingFactorTest :
+    public GromppChargeScalingTest,
+    public ::testing::WithParamInterface<std::string>
+{
+};
+
+TEST_P(GromppInvalidChargeScalingFactorTest, IsAnError)
+{
+    GMX_EXPECT_DEATH_IF_SUPPORTED(
+            runGrompp("directives", "define = -DCHARGE_SCALING_FACTOR=" + GetParam() + "\n"),
+            "charge-scaling-factor in \\[ defaults \\] should be a positive");
+}
+
+INSTANTIATE_TEST_SUITE_P(ChargeScalingFactor,
+                         GromppInvalidChargeScalingFactorTest,
+                         testing::ValuesIn(invalidChargeScalingFactors));
 
 TEST(GmxcppTest, LongIfdefBlockDoesNotOverflowStack)
 {

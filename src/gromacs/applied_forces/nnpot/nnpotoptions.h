@@ -69,6 +69,7 @@ class KeyValueTreeObjectBuilder;
 class KeyValueTreeObject;
 class IndexGroupsAndNames;
 class LocalAtomSet;
+struct MDModulesChargeScalingFactor;
 
 //! \brief Enum to specify embedding scheme used for NNP/MM interaction
 enum class NNPotEmbedding
@@ -181,6 +182,9 @@ public:
     const MDLogger& logger() const;
     const MpiComm&  mpiComm() const;
 
+    //! Set the factor by which grompp scaled the charges in the topology
+    void setChargeScalingFactor(const MDModulesChargeScalingFactor& chargeScalingFactor);
+
 private:
     //! Make sure that model and model inputs are compatible
     void checkNNPotModel();
@@ -206,6 +210,9 @@ private:
 
     //! Instance of warning bookkeeper
     WarningHandler* wi_ = nullptr;
+
+    //! Factor by which grompp scaled the charges in the topology
+    double chargeScalingFactor_ = 1.0;
 };
 
 } // namespace gmx

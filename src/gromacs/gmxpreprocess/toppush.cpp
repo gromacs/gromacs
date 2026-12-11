@@ -1615,13 +1615,18 @@ static void push_atom_now(t_symtab*       symtab,
     at->nr++;
 }
 
-void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atypes, char* line, WarningHandler* wi)
+void push_atom(t_symtab*               symtab,
+               t_atoms*                at,
+               PreprocessingAtomTypes* atypes,
+               const double            chargeScalingFactor,
+               char*                   line,
+               WarningHandler*         wi)
 {
     int  cgnumber, atomnr, nscan;
     char id[STRLEN], ctype[STRLEN], ctypeB[STRLEN], resnumberic[STRLEN], resname[STRLEN],
             name[STRLEN], check[STRLEN];
     double m, q, mb, qb;
-    real   m0, q0, mB, qB;
+    real   m0, mB;
 
     /* Fixed parameters */
     if (sscanf(line, "%s%s%s%s%s%d", id, ctype, resnumberic, resname, name, &cgnumber) != 6)
@@ -1639,11 +1644,11 @@ void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atypes, ch
     ParticleType ptype = *atypes->atomParticleTypeFromAtomType(*type);
 
     /* Set default from type */
-    q0         = *atypes->atomChargeFromAtomType(*type);
-    m0         = *atypes->atomMassFromAtomType(*type);
-    auto typeB = type;
-    qB         = q0;
-    mB         = m0;
+    double qA    = *atypes->atomChargeFromAtomType(*type);
+    m0           = *atypes->atomMassFromAtomType(*type);
+    auto   typeB = type;
+    double qB    = qA;
+    mB           = m0;
 
     /* Optional parameters */
     nscan = sscanf(line, "%*s%*s%*s%*s%*s%*s%lf%lf%s%lf%lf%s", &q, &m, ctypeB, &qb, &mb, check);
@@ -1651,7 +1656,7 @@ void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atypes, ch
     /* Nasty switch that falls thru all the way down! */
     if (nscan > 0)
     {
-        q0 = qB = q;
+        qA = qB = q;
         if (nscan > 1)
         {
             m0 = mB = m;
@@ -1681,6 +1686,8 @@ void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atypes, ch
         }
     }
 
+    // Scale all charges, also those taken from the atom types, so that the
+    // molecule charges stay proportional to the ones in the topology
     push_atom_now(symtab,
                   at,
                   atomnr,
@@ -1692,11 +1699,11 @@ void push_atom(t_symtab* symtab, t_atoms* at, PreprocessingAtomTypes* atypes, ch
                   resname,
                   name,
                   m0,
-                  q0,
+                  qA * chargeScalingFactor,
                   *typeB,
                   typeB == type ? ctype : ctypeB,
                   mB,
-                  qB,
+                  qB * chargeScalingFactor,
                   wi);
 }
 
@@ -2326,6 +2333,7 @@ void push_bond(Directive                                                  d,
                bool                                                       bBonded,
                bool                                                       bGenPairs,
                real                                                       fudgeQQ,
+               const double                                               chargeScalingFactor,
                bool                                                       bZero,
                const bool                                                 atomReorderingLEaP,
                bool*                                                      bWarn_copy_A_B,
@@ -2625,6 +2633,21 @@ void push_bond(Directive                                                  d,
                     interaction_function[ftype].longname,
                     line);
             warning_error_and_exit(wi, message, FARGS);
+        }
+
+        // Charges given explicitly for a pair are scaled like the atom charges
+        if (nread == NRFP(ftype))
+        {
+            if (ftype == InteractionFunction::LennardJonesCoulomb14Q)
+            {
+                cc[1] *= chargeScalingFactor;
+                cc[2] *= chargeScalingFactor;
+            }
+            else if (ftype == InteractionFunction::LennardJonesCoulombNonBondedPairs)
+            {
+                cc[0] *= chargeScalingFactor;
+                cc[1] *= chargeScalingFactor;
+            }
         }
 
         for (int j = 0; (j < nread); j++)

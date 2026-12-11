@@ -61,6 +61,7 @@ class MDLogger;
 struct MdRunInputFilename;
 struct CoordinatesAndBoxPreprocessed;
 struct QMInputFileName;
+struct MDModulesChargeScalingFactor;
 
 /*! \internal
  * \brief Input data storage for QM/MM
@@ -135,6 +136,9 @@ public:
     //! Set the warninp instance
     void setWarninp(WarningHandler* wi);
 
+    //! Set the factor by which grompp scaled the charges in the topology
+    void setChargeScalingFactor(const MDModulesChargeScalingFactor& chargeScalingFactor);
+
 private:
     //! Write message to the log
     void appendLog(const std::string& msg);
@@ -160,6 +164,9 @@ private:
 
     //! Instance of warning bookkeeper
     WarningHandler* wi_ = nullptr;
+
+    //! Factor by which grompp scaled the charges in the topology
+    double chargeScalingFactor_ = 1.0;
 
     //! QM index group name, Default whole System
     std::string groupString_ = "System";

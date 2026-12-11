@@ -84,6 +84,8 @@ public:
      *     by taking a const MDLogger& as parameter
      *   - access the WarningHandler to output warnings
      *     by taking a WarningHandler* as parameter
+     *   - the factor by which grompp scaled the charges in the topology
+     *     by taking a const MDModulesChargeScalingFactor& as parameter
      */
     void subscribeToPreProcessingNotifications(MDModulesNotifiers* notifiers) override
     {
@@ -112,6 +114,12 @@ public:
         // Set warning output during pre-processing
         const auto setWarninpFunction = [this](WarningHandler* wi) { nnpotOptions_.setWarninp(wi); };
         notifiers->preProcessingNotifier_.subscribe(setWarninpFunction);
+
+        // Set the charge-scaling-factor, before the topology is modified
+        const auto setChargeScalingFactorFunction =
+                [this](const MDModulesChargeScalingFactor& chargeScalingFactor)
+        { nnpotOptions_.setChargeScalingFactor(chargeScalingFactor); };
+        notifiers->preProcessingNotifier_.subscribe(setChargeScalingFactorFunction);
     }
 
     /*! \brief Requests to be notified during simulation setup.
