@@ -84,6 +84,22 @@ energies. This has been present since version 2021.
 
 :issue:`5737`
 
+Fixed perturbed non-bonded interactions with multiple energy groups
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+In free-energy calculations with more than one energy group set by
+``energygrps``, the pair list for perturbed non-bonded interactions
+could pair j-atoms with the wrong i-atom. This happened as soon as,
+for some i-atom, the first perturbed pair found within the pair-list
+cut-off was not between two atoms of the first energy group. That is
+common, e.g. when perturbed atoms interact with atoms in another energy
+group. The interactions of all later i-atoms in the list were then
+computed for the wrong atom pairs. This led to incorrect forces,
+energies and dH/dlambda, or to a crash with a floating-point exception
+when an atom was paired with itself. Simulations without perturbed
+atoms, or with a single energy group, were not affected. This has been
+present in versions 2025.0 to 2026.4.
+
 Fixed NNPot pair-list input for models requesting only ``pair-shifts``
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
