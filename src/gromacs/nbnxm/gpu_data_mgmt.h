@@ -66,6 +66,7 @@ struct nbnxm_atomdata_t;
 struct NbnxmPairlistGpu;
 struct PairlistParams;
 class DeviceStreamManager;
+enum class EwaldExclusionType;
 
 class GpuPairlist;
 class GridSet;
@@ -91,6 +92,7 @@ NbnxmGpu* gpu_init(const DeviceStreamManager gmx_unused& deviceStreamManager,
                    const interaction_const_t gmx_unused* ic,
                    const PairlistParams gmx_unused&      listParams,
                    const nbnxm_atomdata_t gmx_unused*    nbat,
+                   EwaldExclusionType gmx_unused         ewaldExclusionType,
                    /* true if both local and non-local are done on GPU */
                    bool gmx_unused bLocalAndNonlocal,
                    const std::optional<size_t> gmx_unused nLambda) GPU_FUNC_TERM_WITH_RETURN(nullptr);
@@ -117,7 +119,8 @@ void gpu_init_atomdata(NbnxmGpu gmx_unused* nb, const nbnxm_atomdata_t gmx_unuse
  */
 GPU_FUNC_QUALIFIER
 void gpu_pme_loadbal_update_param(struct nonbonded_verlet_t gmx_unused* nbv,
-                                  const interaction_const_t gmx_unused& ic) GPU_FUNC_TERM;
+                                  const interaction_const_t gmx_unused& ic,
+                                  EwaldExclusionType gmx_unused ewaldExclusionType) GPU_FUNC_TERM;
 
 /** Uploads shift vector to the GPU if the box is dynamic (otherwise just returns). */
 GPU_FUNC_QUALIFIER
@@ -175,6 +178,15 @@ void performExclusiveScan(size_t       CUDA_HIP_FUNC_ARGUMENT(temporaryBufferSiz
                           char*        CUDA_HIP_FUNC_ARGUMENT(temporaryBuffer),
                           GpuPairlist* CUDA_HIP_FUNC_ARGUMENT(plist),
                           const DeviceStream& CUDA_HIP_FUNC_ARGUMENT(deviceStream)) CUDA_HIP_FUNC_TERM;
+
+/** Marks the pairlist as pruned, so later kernel launches do not prune or sort it again.
+ *
+ * In mdrun this is done when launching the force copy back. Used by the non-bonded
+ * benchmark, which does not copy forces back. Also disables GPU timing, as the
+ * benchmark does not use the GPU timers.
+ */
+GPU_FUNC_QUALIFIER
+void gpu_mark_pairlist_as_pruned(NbnxmGpu gmx_unused* nb, InteractionLocality gmx_unused iloc) GPU_FUNC_TERM;
 
 } // namespace gmx
 

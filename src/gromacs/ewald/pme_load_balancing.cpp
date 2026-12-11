@@ -692,7 +692,7 @@ static void applySetup(pme_setup_t*         setup,
     /* We always re-initialize the tables whether they are used or not */
     init_interaction_const_tables(nullptr, ic, setup->rlistOuter, ir.tabext);
 
-    gpu_pme_loadbal_update_param(nbv, *ic);
+    gpu_pme_loadbal_update_param(nbv, *ic, nbv->kernelSetup().ewaldExclusionType);
 
     if (!pmePpComm)
     {

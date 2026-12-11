@@ -49,16 +49,37 @@
 
 #include "gromacs/utility/real.h"
 
+struct gmx_hw_info_t;
+
 namespace gmx
 {
 
+//! Enum class for selecting backend type
+enum class NbnxmBenchMarkBackend : int
+{
+    CPU,
+    GPU,
+    Count
+};
+
 //! Enum for selecting the SIMD kernel type for benchmarks
-enum class NbnxmBenchMarkKernels : int
+enum class NbnxmBenchMarkCpuKernels : int
 {
     SimdAuto,
     SimdNo,
     Simd4XM,
     Simd2XMM,
+    Count
+};
+
+/*! \brief Enum for selecting the GPU kernel type for benchmarks
+ *
+ * Prepares for more kernel types in the future.
+ */
+enum class NbnxmBenchMarkGpuKernels : int
+{
+    GpuAuto,
+    Gpu,
     Count
 };
 
@@ -92,15 +113,17 @@ enum class NbnxmBenchMarkInteractionModifiers : int
  */
 struct NbnxmKernelBenchOptions
 {
-    //! Whether to use a GPU, currently GPUs are not supported
-    bool useGpu = false;
-    //! The number of OpenMP threads to use
+    //! The number of OpenMP threads to use, with the GPU backend only used for the pair search
     int numThreads = 1;
-    //! The SIMD type for the kernel
-    NbnxmBenchMarkKernels nbnxmSimd = NbnxmBenchMarkKernels::SimdAuto;
+    //! The backend to use for calculating
+    NbnxmBenchMarkBackend nbnxmBackend = NbnxmBenchMarkBackend::CPU;
+    //! The CPU SIMD type for the kernel
+    NbnxmBenchMarkCpuKernels nbnxmCpuSimd = NbnxmBenchMarkCpuKernels::SimdAuto;
+    //! The GPU kernel type
+    NbnxmBenchMarkGpuKernels nbnxmGpu = NbnxmBenchMarkGpuKernels::GpuAuto;
     //! The LJ combination rule
     NbnxmBenchMarkCombRule ljCombinationRule = NbnxmBenchMarkCombRule::RuleGeom;
-    //! The Coulomb / VdW interaction modifier
+    //! The LJ interaction modifier, Coulomb always uses PotShift
     NbnxmBenchMarkInteractionModifiers interactionModifier = NbnxmBenchMarkInteractionModifiers::PotShift;
     //! Use i-cluster half-LJ optimization for clusters with <= half LJ
     bool useHalfLJOptimization = false;
@@ -112,7 +135,7 @@ struct NbnxmKernelBenchOptions
     bool computeVirialAndEnergy = false;
     //! The Coulomb interaction function
     NbnxmBenchMarkCoulomb coulombType = NbnxmBenchMarkCoulomb::Pme;
-    //! Whether to use tabulated PME grid correction instead of analytical, not applicable with simd=no
+    //! Whether to use tabulated PME grid correction instead of analytical, not applicable with simd=no, a request on GPUs
     bool useTabulatedEwaldCorr = false;
     //! Whether to run all combinations of Coulomb type, combination rule and SIMD
     bool doAll = false;
@@ -120,14 +143,18 @@ struct NbnxmKernelBenchOptions
     int numPreIterations = 1;
     //! The number of iterations for each kernel
     int numIterations = 100;
-    //! The number of (untimed) iterations to run at startup to warm up the CPU
+    //! The number of (untimed) iterations to run before the timed iterations of each benchmark instance
     int numWarmupIterations = 0;
     //! Print cycles/pair instead of pairs/cycle
     bool cyclesPerPair = false;
     //! Report in micro seconds instead of cycles
-    bool reportTime = false;
+    bool reportTime = true;
     //! Also report into a csv file
     std::string outputFile;
+    //! Run on all available GPUs
+    bool useAllAvailableGpus = false;
+    //! Device ID to use when running on a GPU
+    int deviceId = 0;
 };
 
 /*! \brief
@@ -138,10 +165,14 @@ struct NbnxmKernelBenchOptions
  * One or more benchmarks are run, as specified by \p options.
  * Benchmark settings and timings are printed to stdout.
  *
+ * Depending on user input, benchmarks are run on the CPU or
+ * (if available) GPUs.
+ *
  * \param[in] sizeFactor How much should the system size be increased.
- * \param[in] options How the benchmark will be run.
+ * \param[in] options How the benchmark will be run
+ * \param[in] hwInfo Hardware information..
  */
-void bench(int sizeFactor, const NbnxmKernelBenchOptions& options);
+void bench(int sizeFactor, const NbnxmKernelBenchOptions& options, const gmx_hw_info_t& hwInfo);
 
 } // namespace gmx
 

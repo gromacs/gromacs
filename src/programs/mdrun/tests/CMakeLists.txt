@@ -169,7 +169,7 @@ gmx_add_gtest_executable(${exename}
         $<TARGET_OBJECTS:mdrun_objlib>
         )
 target_link_libraries(${exename} PRIVATE mdrun_test_infrastructure)
-gmx_register_gtest_test(${testname} ${exename} OPENMP_THREADS 2 INTEGRATION_TEST SLOW_GPU_TEST)
+gmx_register_gtest_test(${testname} ${exename} OPENMP_THREADS 2 HARDWARE_DETECTION INTEGRATION_TEST SLOW_GPU_TEST)
 
 # TPI does not support OpenMP, so we need a separate test binary
 set(testname "MdrunTpiTests")

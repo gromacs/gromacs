@@ -94,7 +94,10 @@ struct NBKernelOptions final
     real pairlistCutoff = 1.0;
     //! The Coulomb interaction function
     CoulombType coulombType = CoulombType::Pme;
-    //! Whether to use tabulated PME grid correction instead of analytical, not applicable with simd=no
+    /*! \brief Whether to use tabulated PME grid correction instead of analytical
+     *
+     * Not applicable with simd=no. Ignored on GPUs, where the GPU module chooses.
+     */
     bool useTabulatedEwaldCorr = false;
     //! The number of iterations for each kernel
     int numIterations = 100;

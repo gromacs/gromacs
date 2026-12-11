@@ -42,21 +42,18 @@
 
 #include "programs/mdrun/nonbonded_bench.h"
 
+#include "config.h"
+
 #include <functional>
-#include <memory>
-#include <string>
 
 #include <gtest/gtest.h>
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
-#include "gromacs/utility/stringutil.h"
-#include "gromacs/utility/textreader.h"
+#include "gromacs/utility/exceptions.h"
 
 #include "testutils/cmdlinetest.h"
-#include "testutils/refdata.h"
+#include "testutils/test_hardware_environment.h"
 #include "testutils/testasserts.h"
-
-#include "moduletest.h"
 
 namespace gmx
 {
@@ -70,10 +67,128 @@ TEST(NonbondedBenchTest, BasicEndToEndTest)
     const char* const command[] = { "nonbonded-benchmark" };
     CommandLine       cmdline(command);
     cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 0);
     EXPECT_EQ(0,
               gmx::test::CommandLineTestHelper::runModuleFactory(
                       &gmx::NonbondedBenchmarkInfo::create, &cmdline));
 }
+
+TEST(NonbondedBenchTest, BasicEndToEndTestWithEnergy)
+{
+    const char* const command[] = { "nonbonded-benchmark" };
+    CommandLine       cmdline(command);
+    cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 0);
+    cmdline.addOption("-energy");
+    EXPECT_EQ(0,
+              gmx::test::CommandLineTestHelper::runModuleFactory(
+                      &gmx::NonbondedBenchmarkInfo::create, &cmdline));
+}
+
+TEST(NonbondedBenchTest, EndToEndTestWithWarmup)
+{
+    const char* const command[] = { "nonbonded-benchmark" };
+    CommandLine       cmdline(command);
+    cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 2);
+    EXPECT_EQ(0,
+              gmx::test::CommandLineTestHelper::runModuleFactory(
+                      &gmx::NonbondedBenchmarkInfo::create, &cmdline));
+}
+
+TEST(NonbondedBenchTest, EndToEndTestWithInteractionModifiers)
+{
+    for (const char* const modifier : { "PotSwitch", "ForceSwitch" })
+    {
+        const char* const command[] = { "nonbonded-benchmark" };
+        CommandLine       cmdline(command);
+        cmdline.addOption("-iter", 1);
+        cmdline.addOption("-size", 1);
+        cmdline.addOption("-warmup", 0);
+        cmdline.addOption("-interactmodifier", modifier);
+        EXPECT_EQ(0, gmx::test::CommandLineTestHelper::runModuleFactory(&gmx::NonbondedBenchmarkInfo::create, &cmdline))
+                << "with modifier " << modifier;
+    }
+}
+
+#if GMX_GPU
+TEST(NonbondedBenchTest, BasicEndToEndGpuTest)
+{
+    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    {
+        GTEST_SKIP() << "No compatible GPUs to test on.";
+    }
+    const char* const command[] = { "nonbonded-benchmark" };
+    CommandLine       cmdline(command);
+    cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 0);
+    cmdline.addOption("-backend", "gpu");
+    EXPECT_EQ(0,
+              gmx::test::CommandLineTestHelper::runModuleFactory(
+                      &gmx::NonbondedBenchmarkInfo::create, &cmdline));
+}
+
+TEST(NonbondedBenchTest, BasicEndToEndGpuTestWithEnergy)
+{
+    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    {
+        GTEST_SKIP() << "No compatible GPUs to test on.";
+    }
+    const char* const command[] = { "nonbonded-benchmark" };
+    CommandLine       cmdline(command);
+    cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 0);
+    cmdline.addOption("-backend", "gpu");
+    cmdline.addOption("-energy");
+    EXPECT_EQ(0,
+              gmx::test::CommandLineTestHelper::runModuleFactory(
+                      &gmx::NonbondedBenchmarkInfo::create, &cmdline));
+}
+
+TEST(NonbondedBenchTest, InvalidGpuIdGivesError)
+{
+    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    {
+        GTEST_SKIP() << "No compatible GPUs to test on.";
+    }
+    const char* const command[] = { "nonbonded-benchmark" };
+    CommandLine       cmdline(command);
+    cmdline.addOption("-iter", 1);
+    cmdline.addOption("-size", 1);
+    cmdline.addOption("-warmup", 0);
+    cmdline.addOption("-backend", "gpu");
+    cmdline.addOption("-device-id", 1000);
+    EXPECT_THROW_GMX(gmx::test::CommandLineTestHelper::runModuleFactory(
+                             &gmx::NonbondedBenchmarkInfo::create, &cmdline),
+                     InconsistentInputError);
+}
+
+TEST(NonbondedBenchTest, EndToEndTestWithGpuAndInteractionModifiers)
+{
+    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    {
+        GTEST_SKIP() << "No compatible GPUs to test on.";
+    }
+    for (const char* const modifier : { "PotSwitch", "ForceSwitch" })
+    {
+        const char* const command[] = { "nonbonded-benchmark" };
+        CommandLine       cmdline(command);
+        cmdline.addOption("-iter", 1);
+        cmdline.addOption("-size", 1);
+        cmdline.addOption("-warmup", 0);
+        cmdline.addOption("-interactmodifier", modifier);
+        cmdline.addOption("-backend", "gpu");
+        EXPECT_EQ(0, gmx::test::CommandLineTestHelper::runModuleFactory(&gmx::NonbondedBenchmarkInfo::create, &cmdline))
+                << "with modifier " << modifier;
+    }
+}
+
+#endif
 
 } // namespace
 } // namespace test

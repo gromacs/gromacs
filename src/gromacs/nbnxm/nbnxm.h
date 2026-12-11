@@ -504,6 +504,15 @@ private:
     bool useGpuNonbondedFE_;
 };
 
+/*! \brief Returns the minimum i-list count for balancing the GPU pairlist
+ *
+ * This is set by the GMX_NB_MIN_CI environment variable when set,
+ * otherwise it is determined from the GPU used.
+ *
+ * \param[in] nbnxmGpu  The Nbnxm GPU object, can be nullptr
+ */
+int getMinimumIlistCountForGpuBalancing(NbnxmGpu* nbnxmGpu);
+
 /*! \brief Creates an Nbnxm object */
 std::unique_ptr<nonbonded_verlet_t> init_nb_verlet(const MDLogger&            mdlog,
                                                    const t_inputrec&          inputrec,

@@ -168,7 +168,8 @@ static bool useTabulatedEwaldByDefault(InteractionModifiers vdwModifier, const D
 }
 
 static inline ElecType nbnxm_gpu_pick_ewald_kernel_type(const interaction_const_t& ic,
-                                                        const DeviceInformation&   deviceInfo)
+                                                        const EwaldExclusionType ewaldExclusionType,
+                                                        const DeviceInformation& deviceInfo)
 {
     bool bTwinCut = (ic.coulomb.cutoff != ic.vdw.cutoff);
 
@@ -186,7 +187,18 @@ static inline ElecType nbnxm_gpu_pick_ewald_kernel_type(const interaction_const_
     }
 
     const bool c_useTabulatedEwaldDefault = useTabulatedEwaldByDefault(ic.vdw.modifier, deviceInfo);
-    bool       bUseAnalyticalEwald        = !c_useTabulatedEwaldDefault;
+    const bool userSelectedEwaldExclusion = ewaldExclusionType != EwaldExclusionType::DecidedByGpuModule;
+    bool bUseAnalyticalEwald = [&]
+    {
+        if (userSelectedEwaldExclusion)
+        {
+            return ewaldExclusionType == EwaldExclusionType::Analytical;
+        }
+        else
+        {
+            return !c_useTabulatedEwaldDefault;
+        }
+    }();
     if (forceAnalyticalEwald)
     {
         bUseAnalyticalEwald = true;
@@ -422,7 +434,8 @@ static inline VdwType nbnxmGpuPickVdwKernelType(const interaction_const_t& ic,
 }
 
 static inline ElecType nbnxmGpuPickElectrostaticsKernelType(const interaction_const_t& ic,
-                                                            const DeviceInformation&   deviceInfo)
+                                                            const EwaldExclusionType ewaldExclusionType,
+                                                            const DeviceInformation& deviceInfo)
 {
     if (ic.coulomb.type == CoulombInteractionType::Fmm)
     {
@@ -448,7 +461,7 @@ static inline ElecType nbnxmGpuPickElectrostaticsKernelType(const interaction_co
     }
     else if ((usingPme(ic.coulomb.type) || ic.coulomb.type == CoulombInteractionType::Ewald))
     {
-        return nbnxm_gpu_pick_ewald_kernel_type(ic, deviceInfo);
+        return nbnxm_gpu_pick_ewald_kernel_type(ic, ewaldExclusionType, deviceInfo);
     }
     else
     {
@@ -465,6 +478,7 @@ static inline void initNbparam(NBParamGpu*                     nbp,
                                const interaction_const_t&      ic,
                                const PairlistParams&           listParams,
                                const nbnxm_atomdata_t::Params& nbatParams,
+                               const EwaldExclusionType        ewaldExclusionType,
                                const DeviceContext&            deviceContext,
                                const DeviceStream&             localStream,
                                const std::optional<size_t>     nLambda)
@@ -473,8 +487,9 @@ static inline void initNbparam(NBParamGpu*                     nbp,
 
     set_cutoff_parameters(nbp, ic, listParams);
 
-    nbp->vdwType  = nbnxmGpuPickVdwKernelType(ic, nbatParams.ljCombinationRule);
-    nbp->elecType = nbnxmGpuPickElectrostaticsKernelType(ic, deviceContext.deviceInfo());
+    nbp->vdwType = nbnxmGpuPickVdwKernelType(ic, nbatParams.ljCombinationRule);
+    nbp->elecType =
+            nbnxmGpuPickElectrostaticsKernelType(ic, ewaldExclusionType, deviceContext.deviceInfo());
 
     if (ic.vdw.type == VanDerWaalsType::Pme)
     {
@@ -640,6 +655,7 @@ NbnxmGpu* gpu_init(const DeviceStreamManager&  deviceStreamManager,
                    const interaction_const_t*  ic,
                    const PairlistParams&       listParams,
                    const nbnxm_atomdata_t*     nbat,
+                   const EwaldExclusionType    ewaldExclusionType,
                    const bool                  bLocalAndNonlocal,
                    const std::optional<size_t> nLambda)
 {
@@ -687,7 +703,7 @@ NbnxmGpu* gpu_init(const DeviceStreamManager&  deviceStreamManager,
 
     const nbnxm_atomdata_t::Params& nbatParams = nbat->params();
 
-    initNbparam(nb->nbparam, *ic, listParams, nbatParams, nb->deviceContext, localStream, nLambda);
+    initNbparam(nb->nbparam, *ic, listParams, nbatParams, ewaldExclusionType, nb->deviceContext, localStream, nLambda);
     initAtomdataFirst(nb->atdat, nbatParams.numTypes, nb->deviceContext, localStream, nLambda);
 
     gpu_init_platform_specific(nb);
@@ -700,7 +716,9 @@ NbnxmGpu* gpu_init(const DeviceStreamManager&  deviceStreamManager,
     return nb;
 }
 
-void gpu_pme_loadbal_update_param(nonbonded_verlet_t* nbv, const interaction_const_t& ic)
+void gpu_pme_loadbal_update_param(nonbonded_verlet_t*        nbv,
+                                  const interaction_const_t& ic,
+                                  const EwaldExclusionType   ewaldExclusionType)
 {
     if (!nbv || !nbv->useGpu())
     {
@@ -711,7 +729,8 @@ void gpu_pme_loadbal_update_param(nonbonded_verlet_t* nbv, const interaction_con
 
     set_cutoff_parameters(nbp, ic, nbv->pairlistSets().params());
 
-    nbp->elecType = nbnxm_gpu_pick_ewald_kernel_type(ic, nb->deviceContext.deviceInfo());
+    nbp->elecType =
+            nbnxm_gpu_pick_ewald_kernel_type(ic, ewaldExclusionType, nb->deviceContext.deviceInfo());
 
     GMX_RELEASE_ASSERT(ic.coulombEwaldTables, "Need valid Coulomb Ewald correction tables");
     init_ewald_coulomb_force_table(
@@ -1835,6 +1854,13 @@ DeviceBuffer<RVec> gpu_get_f(NbnxmGpu* nb)
     GMX_ASSERT(nb != nullptr, "nb pointer must be valid");
 
     return nb->atdat->f;
+}
+
+void gpu_mark_pairlist_as_pruned(NbnxmGpu* nb, const InteractionLocality iloc)
+{
+    GMX_ASSERT(nb != nullptr, "nb pointer must be valid");
+    nb->plist[iloc]->haveFreshList = false;
+    nb->bDoTime                    = false;
 }
 
 } // namespace gmx

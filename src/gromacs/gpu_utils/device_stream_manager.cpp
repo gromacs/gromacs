@@ -198,4 +198,10 @@ bool DeviceStreamManager::streamIsValid(DeviceStreamType streamToCheck) const
     return impl_->streams_[streamToCheck] != nullptr && impl_->streams_[streamToCheck]->isValid();
 }
 
+void DeviceStreamManager::synchronizeStream(DeviceStreamType streamToSync) const
+{
+    GMX_RELEASE_ASSERT(streamIsValid(streamToSync), "We should only try to sync a valid GPU stream");
+    impl_->streams_[streamToSync]->synchronize();
+}
+
 } // namespace gmx

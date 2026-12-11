@@ -205,6 +205,37 @@ static void potential_switch_constants(real rsw, real rc, switch_consts_t* sc)
 }
 
 
+interaction_const_t::VanDerWaalsSettings setVdwModifierConstants(const interaction_const_t::VanDerWaalsSettings& vdw)
+{
+    auto newVdwSettings = vdw;
+    clear_force_switch_constants(&newVdwSettings.dispersionShift);
+    clear_force_switch_constants(&newVdwSettings.repulsionShift);
+
+    switch (vdw.modifier)
+    {
+        case InteractionModifiers::PotShift:
+            /* Only shift the potential, don't touch the force */
+            newVdwSettings.dispersionShift.cpot = -1.0 / gmx::power6(vdw.cutoff);
+            newVdwSettings.repulsionShift.cpot  = -1.0 / gmx::power12(vdw.cutoff);
+            break;
+        case InteractionModifiers::ForceSwitch:
+            /* Switch the force, switch and shift the potential */
+            force_switch_constants(6.0, vdw.switchDistance, vdw.cutoff, &newVdwSettings.dispersionShift);
+            force_switch_constants(12.0, vdw.switchDistance, vdw.cutoff, &newVdwSettings.repulsionShift);
+            break;
+        case InteractionModifiers::PotSwitch:
+            /* Switch the potential and force */
+            potential_switch_constants(vdw.switchDistance, vdw.cutoff, &newVdwSettings.switchConstants);
+            break;
+        case InteractionModifiers::None:
+        case InteractionModifiers::ExactCutoff:
+            /* Nothing to do here */
+            break;
+        default: gmx_incons("unimplemented potential modifier");
+    }
+    return newVdwSettings;
+}
+
 interaction_const_t init_interaction_const(FILE*               fp,
                                            const t_inputrec&   ir,
                                            const gmx_mtop_t&   mtop,
@@ -228,31 +259,7 @@ interaction_const_t init_interaction_const(FILE*               fp,
 
     initVdwEwaldParameters(fp, ir, &interactionConst.vdw);
 
-    clear_force_switch_constants(&vdw.dispersionShift);
-    clear_force_switch_constants(&vdw.repulsionShift);
-
-    switch (vdw.modifier)
-    {
-        case InteractionModifiers::PotShift:
-            /* Only shift the potential, don't touch the force */
-            vdw.dispersionShift.cpot = -1.0 / gmx::power6(vdw.cutoff);
-            vdw.repulsionShift.cpot  = -1.0 / gmx::power12(vdw.cutoff);
-            break;
-        case InteractionModifiers::ForceSwitch:
-            /* Switch the force, switch and shift the potential */
-            force_switch_constants(6.0, vdw.switchDistance, vdw.cutoff, &vdw.dispersionShift);
-            force_switch_constants(12.0, vdw.switchDistance, vdw.cutoff, &vdw.repulsionShift);
-            break;
-        case InteractionModifiers::PotSwitch:
-            /* Switch the potential and force */
-            potential_switch_constants(vdw.switchDistance, vdw.cutoff, &vdw.switchConstants);
-            break;
-        case InteractionModifiers::None:
-        case InteractionModifiers::ExactCutoff:
-            /* Nothing to do here */
-            break;
-        default: gmx_incons("unimplemented potential modifier");
-    }
+    vdw = setVdwModifierConstants(vdw);
 
     /* Electrostatics */
     interaction_const_t::CoulombSettings& coulomb = interactionConst.coulomb;

@@ -33,6 +33,7 @@ with Grace, and images and PostScript with the common desktop viewers. The
 
 H5MD is now supported as both an input and output format for trajectory
 conversion.
+
 ``gmx x2top`` can write MINFF topologies and has new options
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
@@ -65,3 +66,12 @@ also useful with other force fields, and none of them changes the output unless 
 Bonds, angles and dihedrals are now found using the periodic boundary condition type
 of the input structure, instead of always assuming full periodicity for angles and
 dihedrals. Output for fully periodic input is unchanged.
+
+``gmx nonbonded-benchmark`` supports benchmarking GPU kernels
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+It is now possible to run the integrated benchmarking tool also for GPU kernels
+using the same set of possible combinations as for the CPU kernels. Kernel timings have
+been confirmed to be close to those measured for the same kernels when run during
+a regular simulation.
+

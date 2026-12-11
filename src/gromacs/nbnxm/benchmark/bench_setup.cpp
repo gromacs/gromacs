@@ -52,11 +52,17 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
+#include "gromacs/fileio/readinp.h"
 #include "gromacs/gmxlib/nrnb.h"
+#include "gromacs/gpu_utils/binary_information.h"
+#include "gromacs/gpu_utils/device_stream_manager.h"
 #include "gromacs/gpu_utils/hostallocator.h"
+#include "gromacs/hardware/device_management.h"
+#include "gromacs/hardware/hw_info.h"
 #include "gromacs/math/units.h"
 #include "gromacs/mdlib/dispersioncorrection.h"
 #include "gromacs/mdlib/force_flags.h"
@@ -69,8 +75,11 @@
 #include "gromacs/mdtypes/md_enums.h"
 #include "gromacs/mdtypes/simulation_workload.h"
 #include "gromacs/nbnxm/atomdata.h"
+#include "gromacs/nbnxm/gpu_data_mgmt.h"
 #include "gromacs/nbnxm/nbnxm.h"
+#include "gromacs/nbnxm/nbnxm_enums.h"
 #include "gromacs/nbnxm/nbnxm_geometry.h"
+#include "gromacs/nbnxm/nbnxm_gpu.h"
 #include "gromacs/nbnxm/nbnxm_simd.h"
 #include "gromacs/nbnxm/pairlistparams.h"
 #include "gromacs/nbnxm/pairlistset.h"
@@ -83,10 +92,12 @@
 #include "gromacs/utility/arrayref.h"
 #include "gromacs/utility/basedefinitions.h"
 #include "gromacs/utility/enumerationhelpers.h"
+#include "gromacs/utility/exceptions.h"
 #include "gromacs/utility/fatalerror.h"
 #include "gromacs/utility/gmxassert.h"
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/range.h"
+#include "gromacs/utility/stringutil.h"
 #include "gromacs/utility/vec.h"
 #include "gromacs/utility/vectypes.h"
 
@@ -95,39 +106,90 @@
 namespace gmx
 {
 
+//! Sanity checking for availability of compatible devices, don't run GPU kernels if not possible.
+static std::optional<std::string> haveDeviceDetectionProblems(const gmx_hw_info_t& hwInfo)
+{
+    if (!isDeviceDetectionEnabled())
+    {
+        return "Device detection is not enabled";
+    }
+
+    std::string errorMessage;
+    const bool  gpusCanBeDetected = isDeviceDetectionFunctional(&errorMessage);
+    if (!gpusCanBeDetected)
+    {
+        return gmx::formatString("Detection of GPUs failed. The API reported:\n%s\n",
+                                 errorMessage.c_str());
+    }
+
+    if (hwInfo.deviceInfoList.empty())
+    {
+        return "Detection of GPUs succeeded but no GPUs were found";
+    }
+    return {};
+}
+
+/*! \brief Returns the seconds per cycle, negative when not supported
+ *
+ * The calibration takes a second on some systems, so we only do it once.
+ */
+static double secondsPerCycle()
+{
+    static const double s_secondsPerCycle = gmx_cycles_calibrate(1.0);
+    return s_secondsPerCycle;
+}
+
 /*! \brief Checks the kernel setup
  *
  * Returns an error string when the kernel is not available.
  */
-static std::optional<std::string> checkKernelSetup(const NbnxmKernelBenchOptions& options)
+static std::optional<std::string> checkKernelSetup(const NbnxmKernelBenchOptions& options,
+                                                   const gmx_hw_info_t&           hwInfo)
 {
-    GMX_RELEASE_ASSERT(options.nbnxmSimd < NbnxmBenchMarkKernels::Count
-                               && options.nbnxmSimd != NbnxmBenchMarkKernels::SimdAuto,
-                       "Need a valid kernel SIMD type");
+    GMX_RELEASE_ASSERT(options.nbnxmBackend < NbnxmBenchMarkBackend::Count,
+                       "Need a valid calculation backend");
 
-    // Check SIMD support
-    if ((options.nbnxmSimd != NbnxmBenchMarkKernels::SimdNo && !GMX_SIMD)
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::CPU)
+    {
+
+        GMX_RELEASE_ASSERT(options.nbnxmCpuSimd < NbnxmBenchMarkCpuKernels::Count
+                                   && options.nbnxmCpuSimd != NbnxmBenchMarkCpuKernels::SimdAuto,
+                           "We should have selected a valid SIMD kernel type at this point");
+        // Check SIMD support
+        if ((options.nbnxmCpuSimd != NbnxmBenchMarkCpuKernels::SimdNo && !GMX_SIMD)
 #if !GMX_HAVE_NBNXM_SIMD_4XM
-        || options.nbnxmSimd == NbnxmBenchMarkKernels::Simd4XM
+            || options.nbnxmCpuSimd == NbnxmBenchMarkCpuKernels::Simd4XM
 #endif
 #if !GMX_HAVE_NBNXM_SIMD_2XMM
-        || options.nbnxmSimd == NbnxmBenchMarkKernels::Simd2XMM
+            || options.nbnxmCpuSimd == NbnxmBenchMarkCpuKernels::Simd2XMM
 #endif
-    )
-    {
-        return "the requested SIMD kernel was not set up at configuration time";
+        )
+        {
+            return "the requested SIMD kernel was not set up at configuration time";
+        }
     }
+#if !GMX_GPU
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::GPU)
+    {
+        return "Can't run on the GPU if not a GPU build";
+    }
+#endif
 
-    if (options.reportTime && (0 > gmx_cycles_calibrate(1.0)))
+    if (options.reportTime && secondsPerCycle() < 0)
     {
         return "the -time option is not supported on this system";
+    }
+
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::GPU)
+    {
+        return haveDeviceDetectionProblems(hwInfo);
     }
 
     return {};
 }
 
 //! Helper to translate between the different enumeration values.
-static NbnxmKernelType translateBenchmarkEnum(const NbnxmBenchMarkKernels& kernel)
+static NbnxmKernelType translateBenchmarkEnum(const NbnxmBenchMarkCpuKernels& kernel)
 {
     int kernelInt = static_cast<int>(kernel);
     return static_cast<NbnxmKernelType>(kernelInt);
@@ -135,24 +197,35 @@ static NbnxmKernelType translateBenchmarkEnum(const NbnxmBenchMarkKernels& kerne
 
 /*! \brief Returns the kernel setup
  */
-static NbnxmKernelSetup getKernelSetup(const NbnxmKernelBenchOptions& options)
+static NbnxmKernelSetup getKernelSetup(const NbnxmKernelBenchOptions& options, const gmx_hw_info_t& hwInfo)
 {
-    auto messageWhenInvalid = checkKernelSetup(options);
+    auto messageWhenInvalid = checkKernelSetup(options, hwInfo);
     GMX_RELEASE_ASSERT(!messageWhenInvalid, "Need valid options");
 
     NbnxmKernelSetup kernelSetup;
 
-    // The int enum options.nbnxmSimd is set up to match KernelType + 1
-    kernelSetup.kernelType = translateBenchmarkEnum(options.nbnxmSimd);
-    // The plain-C kernel does not support analytical ewald correction
-    if (kernelTypeIsPlainC((kernelSetup.kernelType)))
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::GPU)
     {
-        kernelSetup.ewaldExclusionType = EwaldExclusionType::Table;
+        kernelSetup.kernelType         = NbnxmKernelType::Gpu8x8x8;
+        kernelSetup.ewaldExclusionType = options.useTabulatedEwaldCorr ? EwaldExclusionType::Table
+                                                                       : EwaldExclusionType::Analytical;
     }
     else
     {
-        kernelSetup.ewaldExclusionType = options.useTabulatedEwaldCorr ? EwaldExclusionType::Table
-                                                                       : EwaldExclusionType::Analytical;
+
+        // The int enum options.nbnxmSimd is set up to match KernelType + 1
+        kernelSetup.kernelType = translateBenchmarkEnum(options.nbnxmCpuSimd);
+        // The plain-C kernel does not support analytical ewald correction
+        if (kernelSetup.kernelType == NbnxmKernelType::Cpu4x4_PlainC)
+        {
+            kernelSetup.ewaldExclusionType = EwaldExclusionType::Table;
+        }
+        else
+        {
+            kernelSetup.ewaldExclusionType = options.useTabulatedEwaldCorr
+                                                     ? EwaldExclusionType::Table
+                                                     : EwaldExclusionType::Analytical;
+        }
     }
 
     return kernelSetup;
@@ -178,13 +251,19 @@ static interaction_const_t setupInteractionConst(const NbnxmKernelBenchOptions& 
 {
     interaction_const_t ic;
 
-    ic.vdw.type     = VanDerWaalsType::Cut;
-    ic.vdw.modifier = InteractionModifiers::PotShift;
-    ic.vdw.cutoff   = options.pairlistCutoff;
+    // The interaction modifier selected with -interactmodifier applies to the LJ interactions.
+    // The switch modifiers need a switch distance, we use a typical ratio to the cut-off.
+    const real c_switchDistanceFraction = static_cast<real>(0.8);
+
+    ic.vdw.type           = VanDerWaalsType::Cut;
+    ic.vdw.modifier       = convertInteractionModifiers(options.interactionModifier);
+    ic.vdw.cutoff         = options.pairlistCutoff;
+    ic.vdw.switchDistance = c_switchDistanceFraction * options.pairlistCutoff;
+    ic.vdw                = setVdwModifierConstants(ic.vdw);
 
     ic.coulomb.type = (options.coulombType == NbnxmBenchMarkCoulomb::Pme ? CoulombInteractionType::Pme
                                                                          : CoulombInteractionType::RF);
-    ic.coulomb.modifier = convertInteractionModifiers(options.interactionModifier);
+    ic.coulomb.modifier = InteractionModifiers::PotShift;
     ic.coulomb.cutoff   = options.pairlistCutoff;
 
     // Reaction-field with reactionFieldPermitivity=inf
@@ -221,39 +300,67 @@ static LJCombinationRule convertLJCombinationRule(const NbnxmBenchMarkCombRule c
 
 //! Sets up and returns a Nbnxm object for the given benchmark options and system
 static std::unique_ptr<nonbonded_verlet_t> setupNbnxmForBenchInstance(const NbnxmKernelBenchOptions& options,
-                                                                      const BenchmarkSystem& system)
+                                                                      const BenchmarkSystem& system,
+                                                                      const interaction_const_t& ic,
+                                                                      const gmx_hw_info_t& hwInfo,
+                                                                      gmx::DeviceStreamManager* deviceStreamManager)
 {
-    // Later, this will depend on options.useGpu
-    const gmx::HostAllocationPolicy hostAllocationPolicy{};
-    const int                       numThreads = options.numThreads;
+    const bool                      useGpu = options.nbnxmBackend == NbnxmBenchMarkBackend::GPU;
+    const gmx::HostAllocationPolicy hostAllocationPolicy =
+            useGpu ? gmx::HostAllocationPolicy{ deviceStreamManager->context(), PinningPolicy::PinnedIfSupported }
+                   : gmx::HostAllocationPolicy{};
+    const int        numThreads  = options.numThreads;
+    NbnxmKernelSetup kernelSetup = getKernelSetup(options, hwInfo);
 
-    auto messageWhenInvalid = checkKernelSetup(options);
-    if (messageWhenInvalid)
+    const bool haveMultipleDomains = false;
+
+    std::optional<PairlistType> gpuPairlist;
+    if (useGpu)
     {
-        gmx_fatal(FARGS, "Requested kernel is unavailable because %s.", messageWhenInvalid->c_str());
+        gpuPairlist = PairlistType::Hierarchical8x8x8;
     }
-    NbnxmKernelSetup kernelSetup = getKernelSetup(options);
 
-    PairlistParams pairlistParams(kernelSetup.kernelType, {}, false, options.pairlistCutoff, false);
 
-    auto pairlistSets = std::make_unique<PairlistSets>(pairlistParams, false, 0, hostAllocationPolicy);
+    PairlistParams pairlistParams(kernelSetup.kernelType, gpuPairlist, false, options.pairlistCutoff, false);
+    pairlistParams.haveNonbondedFEGpu_ = false;
+
 
     auto pairSearch = std::make_unique<PairSearch>(
             PbcType::Xyz, false, nullptr, nullptr, pairlistParams.pairlistType, false, false, numThreads, hostAllocationPolicy);
 
-    auto atomData = std::make_unique<nbnxm_atomdata_t>(hostAllocationPolicy,
+    const int numEnergyGroups  = 1;
+    const int numOutputBuffers = useGpu ? 1 : numThreads;
+    auto      atomData         = std::make_unique<nbnxm_atomdata_t>(hostAllocationPolicy,
                                                        MDLogger(),
                                                        kernelSetup.kernelType,
                                                        convertLJCombinationRule(options.ljCombinationRule),
                                                        LJCombinationRule::None,
                                                        system.nonbondedParameters,
                                                        true,
-                                                       1,
-                                                       numThreads);
+                                                       numEnergyGroups,
+                                                       numOutputBuffers);
+
+    NbnxmGpu* gpu_nbv = nullptr;
+    if (useGpu)
+    {
+        gpu_nbv = gpu_init(*deviceStreamManager,
+                           &ic,
+                           pairlistParams,
+                           atomData.get(),
+                           kernelSetup.ewaldExclusionType,
+                           haveMultipleDomains,
+                           std::nullopt);
+    }
+
+    // Balance the GPU list over the multiprocessors in the same way as mdrun
+    const int minimumIlistCountForGpuBalancing =
+            useGpu ? getMinimumIlistCountForGpuBalancing(gpu_nbv) : 0;
+    auto pairlistSets = std::make_unique<PairlistSets>(
+            pairlistParams, false, minimumIlistCountForGpuBalancing, hostAllocationPolicy);
 
     // Put everything together
     auto nbv = std::make_unique<nonbonded_verlet_t>(
-            std::move(pairlistSets), std::move(pairSearch), std::move(atomData), kernelSetup, nullptr);
+            std::move(pairlistSets), std::move(pairSearch), std::move(atomData), kernelSetup, gpu_nbv);
 
     t_nrnb nrnb;
 
@@ -285,49 +392,117 @@ static std::unique_ptr<nonbonded_verlet_t> setupNbnxmForBenchInstance(const Nbnx
                         system.coordinates,
                         nullptr);
 
-    nbv->constructPairlist(InteractionLocality::Local, system.excls, false, 0, &nrnb);
-
     nbv->setAtomProperties(system.atomTypes, system.charges, atomInfo);
+
+    if (useGpu)
+    {
+        gpu_init_atomdata(nbv->gpuNbv(), &nbv->nbat());
+        // The GPU kernels need the shift vectors for periodic images
+        nbnxm_atomdata_copy_shiftvec(false, system.forceRec.shift_vec, &nbv->nbat());
+        gpu_upload_shiftvec(nbv->gpuNbv(), &nbv->nbat());
+        gpu_copy_xq_to_gpu(nbv->gpuNbv(), &nbv->nbat(), AtomLocality::Local);
+    }
+
+    nbv->constructPairlist(InteractionLocality::Local, system.excls, false, 0, &nrnb);
+    nbv->setupGpuShortRangeWork(nullptr, InteractionLocality::Local);
 
     return nbv;
 }
 
 //! Add the options instance to the list for all requested kernel SIMD types
 static void expandSimdOptionAndPushBack(const NbnxmKernelBenchOptions&        options,
+                                        const gmx_hw_info_t&                  hwInfo,
                                         std::vector<NbnxmKernelBenchOptions>* optionsList)
 {
-    if (options.nbnxmSimd == NbnxmBenchMarkKernels::SimdAuto)
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::CPU)
     {
-        bool addedInstance = false;
+        if (options.nbnxmCpuSimd == NbnxmBenchMarkCpuKernels::SimdAuto)
+        {
+            bool addedInstance = false;
 #if GMX_HAVE_NBNXM_SIMD_4XM
-        optionsList->push_back(options);
-        optionsList->back().nbnxmSimd = NbnxmBenchMarkKernels::Simd4XM;
-        addedInstance                 = true;
+            optionsList->push_back(options);
+            optionsList->back().nbnxmCpuSimd = NbnxmBenchMarkCpuKernels::Simd4XM;
+            optionsList->back().nbnxmBackend = NbnxmBenchMarkBackend::CPU;
+            addedInstance                    = true;
 #endif
 #if GMX_HAVE_NBNXM_SIMD_2XMM
-        optionsList->push_back(options);
-        optionsList->back().nbnxmSimd = NbnxmBenchMarkKernels::Simd2XMM;
-        addedInstance                 = true;
+            optionsList->push_back(options);
+            optionsList->back().nbnxmCpuSimd = NbnxmBenchMarkCpuKernels::Simd2XMM;
+            optionsList->back().nbnxmBackend = NbnxmBenchMarkBackend::CPU;
+            addedInstance                    = true;
 #endif
-        if (!addedInstance)
+            if (!addedInstance)
+            {
+                optionsList->push_back(options);
+                optionsList->back().nbnxmCpuSimd = NbnxmBenchMarkCpuKernels::SimdNo;
+                optionsList->back().nbnxmBackend = NbnxmBenchMarkBackend::CPU;
+            }
+        }
+        else
         {
             optionsList->push_back(options);
-            optionsList->back().nbnxmSimd = NbnxmBenchMarkKernels::SimdNo;
         }
     }
-    else
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::GPU)
     {
-        optionsList->push_back(options);
+        if (options.useHalfLJOptimization)
+        {
+            // early return for this, as we don't use it on the GPU
+            return;
+        }
+        if constexpr (GMX_GPU)
+        {
+            if (const auto detectionProblem = haveDeviceDetectionProblems(hwInfo))
+            {
+                GMX_THROW(InconsistentInputError(
+                        "The GPU backend was requested, but no GPU can be used: " + *detectionProblem));
+            }
+            const std::vector<int> compatibleDeviceIds = getCompatibleDeviceIds(hwInfo.deviceInfoList);
+            if (compatibleDeviceIds.empty())
+            {
+                GMX_THROW(InconsistentInputError(
+                        "The GPU backend was requested, but no compatible GPU was found"));
+            }
+            if (options.useAllAvailableGpus)
+            {
+                for (auto id : compatibleDeviceIds)
+                {
+                    optionsList->push_back(options);
+                    optionsList->back().nbnxmGpu     = NbnxmBenchMarkGpuKernels::Gpu;
+                    optionsList->back().nbnxmBackend = NbnxmBenchMarkBackend::GPU;
+                    optionsList->back().deviceId     = id;
+                }
+            }
+            else
+            {
+                auto idInList = std::find(
+                        compatibleDeviceIds.begin(), compatibleDeviceIds.end(), options.deviceId);
+                if (idInList == compatibleDeviceIds.end())
+                {
+                    GMX_THROW(InconsistentInputError(formatString(
+                            "GPU with ID %d is not available or not compatible. Compatible "
+                            "GPU IDs: %s",
+                            options.deviceId,
+                            formatAndJoin(compatibleDeviceIds, ",", StringFormatter("%d")).c_str())));
+                }
+                optionsList->push_back(options);
+                optionsList->back().nbnxmGpu     = NbnxmBenchMarkGpuKernels::Gpu;
+                optionsList->back().nbnxmBackend = NbnxmBenchMarkBackend::GPU;
+                optionsList->back().deviceId     = *idInList;
+            }
+        }
+        else
+        {
+            GMX_UNUSED_VALUE(hwInfo);
+            GMX_THROW(InconsistentInputError("The GPU backend requires a build with GPU support"));
+        }
     }
 }
 
 //! Sets up and runs the requested benchmark instance and prints the results
-//
-// When \p doWarmup is true runs the warmup iterations instead
-// of the normal ones and does not print any results
 static void setupAndRunInstance(const BenchmarkSystem&         system,
                                 const NbnxmKernelBenchOptions& options,
-                                const bool                     doWarmup)
+                                const gmx_hw_info_t&           gmxHardwareInfo)
 {
     // Generate an, accurate, estimate of the number of non-zero pair interactions
     const real atomDensity = system.coordinates.size() / det(system.box);
@@ -335,10 +510,34 @@ static void setupAndRunInstance(const BenchmarkSystem&         system,
             atomDensity * 4.0 / 3.0 * M_PI * std::pow(options.pairlistCutoff, 3);
     const real numUsefulPairs = system.coordinates.size() * 0.5 * (numPairsWithinCutoff + 1);
 
-    std::unique_ptr<nonbonded_verlet_t> nbv = setupNbnxmForBenchInstance(options, system);
-
+    const bool useGpu = options.nbnxmBackend == NbnxmBenchMarkBackend::GPU;
     // We set the interaction cut-off to the pairlist cut-off
     interaction_const_t ic = setupInteractionConst(options);
+
+    auto messageWhenInvalid = checkKernelSetup(options, gmxHardwareInfo);
+    if (messageWhenInvalid)
+    {
+        gmx_fatal(FARGS, "Requested kernel is unavailable because %s.", messageWhenInvalid->c_str());
+    }
+
+    gmx::SimulationWorkload simulationWork;
+    simulationWork.computeNonbonded = true;
+    simulationWork.useGpuNonbonded  = useGpu;
+    simulationWork.useGpuUpdate     = false;
+
+    const bool useTiming = false;
+    // This creates and activates a DeviceContext, which must already
+    // be active so that possible pinned allocations can be made
+    // correctly.
+    std::unique_ptr<gmx::DeviceStreamManager> deviceStreamManager;
+    if (useGpu)
+    {
+        deviceStreamManager = std::make_unique<DeviceStreamManager>(
+                *gmxHardwareInfo.deviceInfoList[options.deviceId], simulationWork, useTiming);
+    }
+
+    std::unique_ptr<nonbonded_verlet_t> nbv = setupNbnxmForBenchInstance(
+            options, system, ic, gmxHardwareInfo, deviceStreamManager.get());
 
     t_nrnb nrnb = { 0 };
 
@@ -352,9 +551,12 @@ static void setupAndRunInstance(const BenchmarkSystem&         system,
         stepWork.computeEnergy = true;
     }
 
-    const EnumerationArray<NbnxmBenchMarkKernels, std::string> kernelNames = {
+    const EnumerationArray<NbnxmBenchMarkCpuKernels, std::string> cpuKernelNames = {
         "auto", "no", "4xM", "2xMM"
     };
+
+    const EnumerationArray<NbnxmBenchMarkGpuKernels, std::string> gpuKernelNames = { "auto",
+                                                                                     "Gpu8x8x8" };
 
     const EnumerationArray<NbnxmBenchMarkCombRule, std::string> combruleNames = { "geom.",
                                                                                   "LB",
@@ -365,124 +567,148 @@ static void setupAndRunInstance(const BenchmarkSystem&         system,
     };
 
 
-    if (!doWarmup)
+    const char* format = "%-7s %-4s %-5s %-12s %-12s %-12s";
+    // The GPU module can override the requested Ewald correction type
+    // (e.g. through environment variables), so ask the GPU module what is used.
+    const bool useTabulatedEwaldCorr =
+            useGpu ? !gpu_is_kernel_ewald_analytical(nbv->gpuNbv())
+                   : (nbv->kernelSetup().ewaldExclusionType == EwaldExclusionType::Table);
+    const char* ewaldCorr = (options.coulombType != NbnxmBenchMarkCoulomb::ReactionField)
+                                    ? (useTabulatedEwaldCorr ? "table" : "analytical")
+                                    : "N/A";
+    fprintf(stdout,
+            format,
+            options.coulombType == NbnxmBenchMarkCoulomb::Pme ? "Ewald" : "RF",
+            options.useHalfLJOptimization ? "half" : "all",
+            combruleNames[options.ljCombinationRule].c_str(),
+            useGpu ? gmx::formatString("%s %d", gpuKernelNames[options.nbnxmGpu].c_str(), options.deviceId)
+                             .c_str()
+                   : cpuKernelNames[options.nbnxmCpuSimd].c_str(),
+            interactionModifierNames[options.interactionModifier].c_str(),
+            ewaldCorr);
+
+    if (!options.outputFile.empty())
     {
-        fprintf(stdout,
-                "%-7s %-4s %-5s %-4s %-12s",
+        const char* csvFormat =
+                "\"%d\",\"%zu\",\"%g\",\"%d\",\"%d\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\","
+                "\"%s\",\"%s\",";
+
+        fprintf(system.csv,
+                csvFormat,
+#if GMX_SIMD
+                (!useGpu && options.nbnxmCpuSimd != NbnxmBenchMarkCpuKernels::SimdNo) ? GMX_SIMD_REAL_WIDTH
+                                                                                      : 0,
+#else
+                0,
+#endif
+                system.coordinates.size(),
+                options.pairlistCutoff,
+                options.numThreads,
+                options.numIterations,
+                options.computeVirialAndEnergy ? "yes" : "no",
+                (options.coulombType != NbnxmBenchMarkCoulomb::ReactionField)
+                        ? (useTabulatedEwaldCorr ? "table" : "analytical")
+                        : "",
                 options.coulombType == NbnxmBenchMarkCoulomb::Pme ? "Ewald" : "RF",
                 options.useHalfLJOptimization ? "half" : "all",
                 combruleNames[options.ljCombinationRule].c_str(),
-                kernelNames[options.nbnxmSimd].c_str(),
+                useGpu ? gmx::formatString("%s %d", gpuKernelNames[options.nbnxmGpu].c_str(), options.deviceId)
+                                 .c_str()
+                       : cpuKernelNames[options.nbnxmCpuSimd].c_str(),
                 interactionModifierNames[options.interactionModifier].c_str());
-        if (!options.outputFile.empty())
-        {
-            fprintf(system.csv,
-                    "\"%d\",\"%zu\",\"%g\",\"%d\",\"%d\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\","
-                    "\"%"
-                    "s\",",
-#if GMX_SIMD
-                    (options.nbnxmSimd != NbnxmBenchMarkKernels::SimdNo) ? GMX_SIMD_REAL_WIDTH : 0,
-#else
-                    0,
-#endif
-                    system.coordinates.size(),
-                    options.pairlistCutoff,
-                    options.numThreads,
-                    options.numIterations,
-                    options.computeVirialAndEnergy ? "yes" : "no",
-                    (options.coulombType != NbnxmBenchMarkCoulomb::ReactionField)
-                            ? ((options.nbnxmSimd == NbnxmBenchMarkKernels::SimdNo || options.useTabulatedEwaldCorr)
-                                       ? "table"
-                                       : "analytical")
-                            : "",
-                    options.coulombType == NbnxmBenchMarkCoulomb::Pme ? "Ewald" : "RF",
-                    options.useHalfLJOptimization ? "half" : "all",
-                    combruleNames[options.ljCombinationRule].c_str(),
-                    kernelNames[options.nbnxmSimd].c_str(),
-                    interactionModifierNames[options.interactionModifier].c_str());
-        }
     }
 
-    // Run pre-iteration to avoid cache misses
-    for (int iter = 0; iter < options.numPreIterations; iter++)
+    auto runKernel = [&](const int clearForceBuffer)
     {
         nbv->dispatchNonbondedKernel(
                 InteractionLocality::Local,
                 ic,
                 stepWork,
-                enbvClearFYes,
+                clearForceBuffer,
                 system.forceRec.shift_vec,
                 enerd.grpp.energyGroupPairTerms[system.forceRec.haveBuckingham ? NonBondedEnergyTerms::BuckinghamSR
                                                                                : NonBondedEnergyTerms::LJSR],
                 enerd.grpp.energyGroupPairTerms[NonBondedEnergyTerms::CoulombSR],
                 &nrnb);
+    };
+
+    // Run pre-iteration to avoid cache misses. On the GPU the first iteration
+    // also prunes and sorts the fresh pairlist, as in mdrun.
+    GMX_RELEASE_ASSERT(!useGpu || options.numPreIterations > 0,
+                       "The GPU pairlist needs to be pruned in a pre-iteration");
+    for (int iter = 0; iter < options.numPreIterations; iter++)
+    {
+        runKernel(enbvClearFYes);
+    }
+    if (useGpu)
+    {
+        // Make the timed iterations use the pruned and sorted list without pruning again
+        gpu_mark_pairlist_as_pruned(nbv->gpuNbv(), InteractionLocality::Local);
     }
 
-    const int numIterations = (doWarmup ? options.numWarmupIterations : options.numIterations);
-    const PairlistSet& pairlistSet = nbv->pairlistSets().pairlistSet(InteractionLocality::Local);
+    // Run the untimed warmup iterations in this instance, so that the
+    // processor or GPU used here is warm, also when running on multiple devices.
+    for (int iter = 0; iter < options.numWarmupIterations; iter++)
+    {
+        runKernel(enbvClearFNo);
+    }
+
+    const int          numIterations = options.numIterations;
+    const PairlistSet& pairlistSet   = nbv->pairlistSets().pairlistSet(InteractionLocality::Local);
     const Index numPairs = pairlistSet.natpair_ljq_ + pairlistSet.natpair_lj_ + pairlistSet.natpair_q_;
+    if (useGpu)
+    {
+        // Ensure the pre-iteration and warmup have completed before starting timing
+        deviceStreamManager->synchronizeStream(gmx::DeviceStreamType::NonBondedLocal);
+    }
     gmx_cycles_t cycles = gmx_cycles_read();
     for (int iter = 0; iter < numIterations; iter++)
     {
         // Run the kernel without force clearing
-        nbv->dispatchNonbondedKernel(
-                InteractionLocality::Local,
-                ic,
-                stepWork,
-                enbvClearFNo,
-                system.forceRec.shift_vec,
-                enerd.grpp.energyGroupPairTerms[system.forceRec.haveBuckingham ? NonBondedEnergyTerms::BuckinghamSR
-                                                                               : NonBondedEnergyTerms::LJSR],
-                enerd.grpp.energyGroupPairTerms[NonBondedEnergyTerms::CoulombSR],
-                &nrnb);
+        runKernel(enbvClearFNo);
+    }
+    if (useGpu)
+    {
+        deviceStreamManager->synchronizeStream(gmx::DeviceStreamType::NonBondedLocal);
     }
     cycles = gmx_cycles_read() - cycles;
-    if (!doWarmup)
+    double totalUnits;
+    double unitsPerIter;
+    double totalPairsRate;
+    double usefulPairsRate;
+
+    if (options.reportTime)
     {
-        double totalUnits;
-        double unitsPerIter;
-        double totalPairsRate;
-        double usefulPairsRate;
+        totalUnits      = static_cast<double>(cycles) * secondsPerCycle() * 1.e6;
+        unitsPerIter    = totalUnits / options.numIterations;
+        totalPairsRate  = options.cyclesPerPair ? totalUnits / (options.numIterations * numPairs)
+                                                : (options.numIterations * numPairs) / totalUnits;
+        usefulPairsRate = options.cyclesPerPair
+                                  ? totalUnits / (options.numIterations * numUsefulPairs)
+                                  : (options.numIterations * numUsefulPairs) / totalUnits;
 
-        if (options.reportTime)
-        {
-            totalUnits     = static_cast<double>(cycles) * gmx_cycles_calibrate(1.0) * 1.e6;
-            unitsPerIter   = totalUnits / options.numIterations;
-            totalPairsRate = options.cyclesPerPair ? totalUnits / (options.numIterations * numPairs)
-                                                   : (options.numIterations * numPairs) / totalUnits;
-            usefulPairsRate = options.cyclesPerPair
-                                      ? totalUnits / (options.numIterations * numUsefulPairs)
-                                      : (options.numIterations * numUsefulPairs) / totalUnits;
+        fprintf(stdout, "%13.2f %13.3f %10.3f %10.3f\n", totalUnits, unitsPerIter, totalPairsRate, usefulPairsRate);
+    }
+    else
+    {
+        const double dCycles = static_cast<double>(cycles);
+        totalUnits           = dCycles * 1e-6;
+        unitsPerIter         = totalUnits / options.numIterations;
+        totalPairsRate       = options.cyclesPerPair ? dCycles / (options.numIterations * numPairs)
+                                                     : (options.numIterations * numPairs) / dCycles;
+        usefulPairsRate = options.cyclesPerPair ? dCycles / (options.numIterations * numUsefulPairs)
+                                                : (options.numIterations * numUsefulPairs) / dCycles;
 
-            fprintf(stdout, "%13.2f %13.3f %10.3f %10.3f\n", totalUnits, unitsPerIter, totalPairsRate, usefulPairsRate);
-        }
-        else
-        {
-            const double dCycles = static_cast<double>(cycles);
-            totalUnits           = dCycles * 1e-6;
-            unitsPerIter         = totalUnits / options.numIterations;
-            totalPairsRate  = options.cyclesPerPair ? dCycles / (options.numIterations * numPairs)
-                                                    : (options.numIterations * numPairs) / dCycles;
-            usefulPairsRate = options.cyclesPerPair
-                                      ? dCycles / (options.numIterations * numUsefulPairs)
-                                      : (options.numIterations * numUsefulPairs) / dCycles;
+        fprintf(stdout, "%10.3f %10.4f %8.4f %8.4f\n", totalUnits, unitsPerIter, totalPairsRate, usefulPairsRate);
+    }
 
-            fprintf(stdout, "%10.3f %10.4f %8.4f %8.4f\n", totalUnits, unitsPerIter, totalPairsRate, usefulPairsRate);
-        }
-
-        if (!options.outputFile.empty())
-        {
-            fprintf(system.csv,
-                    "\"%.3f\",\"%.4f\",\"%.4f\",\"%.4f\"\n",
-                    totalUnits,
-                    unitsPerIter,
-                    totalPairsRate,
-                    usefulPairsRate);
-        }
+    if (!options.outputFile.empty())
+    {
+        fprintf(system.csv, "\"%.3f\",\"%.4f\",\"%.4f\",\"%.4f\"\n", totalUnits, unitsPerIter, totalPairsRate, usefulPairsRate);
     }
 }
 
-void bench(const int sizeFactor, const NbnxmKernelBenchOptions& options)
+void bench(const int sizeFactor, const NbnxmKernelBenchOptions& options, const gmx_hw_info_t& gmxHardwareInfo)
 {
     // We don't want to call gmx_omp_nthreads_init(), so we init what we need
     gmx_omp_nthreads_set(ModuleMultiThread::Pairsearch, options.numThreads);
@@ -515,13 +741,23 @@ void bench(const int sizeFactor, const NbnxmKernelBenchOptions& options)
                 for (int halfLJ = 0; halfLJ <= 1; halfLJ++)
                 {
                     opt.useHalfLJOptimization = (halfLJ == 1);
-
                     EnumerationWrapper<NbnxmBenchMarkCombRule> combRuleIter;
                     for (auto combRule : combRuleIter)
                     {
                         opt.ljCombinationRule = combRule;
-
-                        expandSimdOptionAndPushBack(opt, &optionsList);
+                        if (opt.coulombType == NbnxmBenchMarkCoulomb::ReactionField)
+                        {
+                            expandSimdOptionAndPushBack(opt, gmxHardwareInfo, &optionsList);
+                        }
+                        else
+                        {
+                            EnumerationWrapper<YesNoType> tabulatedCorrIter;
+                            for (auto tabulatedCorr : tabulatedCorrIter)
+                            {
+                                opt.useTabulatedEwaldCorr = tabulatedCorr == YesNoType::Yes;
+                                expandSimdOptionAndPushBack(opt, gmxHardwareInfo, &optionsList);
+                            }
+                        }
                     }
                 }
             }
@@ -529,14 +765,26 @@ void bench(const int sizeFactor, const NbnxmKernelBenchOptions& options)
     }
     else
     {
-        expandSimdOptionAndPushBack(options, &optionsList);
+        expandSimdOptionAndPushBack(options, gmxHardwareInfo, &optionsList);
     }
     GMX_RELEASE_ASSERT(!optionsList.empty(), "Expect at least on benchmark setup");
 
 #if GMX_SIMD
-    if (options.nbnxmSimd != NbnxmBenchMarkKernels::SimdNo)
+    if (options.nbnxmBackend == NbnxmBenchMarkBackend::CPU
+        && options.nbnxmCpuSimd != NbnxmBenchMarkCpuKernels::SimdNo)
     {
         fprintf(stdout, "SIMD width:           %d\n", GMX_SIMD_REAL_WIDTH);
+    }
+#endif
+#if GMX_GPU
+    if (options.nbnxmBackend != NbnxmBenchMarkBackend::CPU)
+    {
+        auto gpuDescriptionMap = gpuDescriptions();
+        fprintf(stdout, "GPU support:          %s\n", gpuDescriptionMap.at("GPU support").c_str());
+        if (const std::optional<std::string> description = nbnxmGpuClusteringDescription())
+        {
+            fprintf(stdout, "NBNxM GPU setup:      %s\n", description.value().c_str());
+        }
     }
 #endif
     fprintf(stdout, "System size:          %zu atoms\n", system.coordinates.size());
@@ -544,63 +792,62 @@ void bench(const int sizeFactor, const NbnxmKernelBenchOptions& options)
     fprintf(stdout, "Number of threads:    %d\n", options.numThreads);
     fprintf(stdout, "Number of iterations: %d\n", options.numIterations);
     fprintf(stdout, "Compute energies:     %s\n", options.computeVirialAndEnergy ? "yes" : "no");
-    if (options.coulombType != NbnxmBenchMarkCoulomb::ReactionField)
-    {
-        fprintf(stdout,
-                "Ewald excl. corr.:    %s\n",
-                options.nbnxmSimd == NbnxmBenchMarkKernels::SimdNo || options.useTabulatedEwaldCorr
-                        ? "table"
-                        : "analytical");
-    }
     printf("\n");
 
-    if (options.numWarmupIterations > 0)
-    {
-        setupAndRunInstance(system, optionsList[0], true);
-    }
+    const bool useGpu = optionsList[0].nbnxmBackend == NbnxmBenchMarkBackend::GPU;
+
+    const std::string formatTime = formatString(
+            "Coulomb LJ   comb. %s        intmod.      Ew. ex. corr.     usec         "
+            "usec/it.   "
+            "     ",
+            useGpu ? "GPU  " : "SIMD ");
+    const std::string formatCycles = formatString(
+            "Coulomb LJ   comb. %s        intmod.      Ew. ex. corr.     Mcycles  "
+            "Mcycles/it.   ",
+            useGpu ? "GPU  " : "SIMD ");
+
+    const char* unit     = options.reportTime ? "usec" : "Mcycles";
+    const char* pairUnit = options.reportTime ? (options.cyclesPerPair ? "usec/pair" : "pairs/usec")
+                                              : (options.cyclesPerPair ? "cycles/pair" : "pairs/cycle");
+    const std::string csvFormat = formatString(
+            "\"width\",\"atoms\",\"cut-off radius\",\"threads\",\"iter\",\"compute "
+            "energy\",\"Ewald excl. "
+            "corr.\",\"Coulomb\",\"LJ\",\"comb\",%s,\"intmod\",\"%s\",\"%s/"
+            "it\",\"total %s\",\"useful %s\"\n",
+            useGpu ? "\"GPU\"" : "\"SIMD\"",
+            unit,
+            unit,
+            pairUnit,
+            pairUnit);
 
     if (options.reportTime)
     {
-        fprintf(stdout,
-                "Coulomb LJ   comb. SIMD intmod.           usec         usec/it.        %s\n",
-                options.cyclesPerPair ? "usec/pair" : "pairs/usec");
+        fprintf(stdout, "%s%s\n", formatTime.c_str(), options.cyclesPerPair ? "usec/pair" : "pairs/usec");
         if (!options.outputFile.empty())
         {
-            fprintf(system.csv,
-                    "\"width\",\"atoms\",\"cut-off radius\",\"threads\",\"iter\",\"compute "
-                    "energy\",\"Ewald excl. "
-                    "corr.\",\"Coulomb\",\"LJ\",\"comb\",\"SIMD\",\"intmod\",\"usec\",\"usec/"
-                    "it\",\"total %s\",\"useful %s\"\n",
-                    options.cyclesPerPair ? "usec/pair" : "pairs/usec",
-                    options.cyclesPerPair ? "usec/pair" : "pairs/usec");
+            fprintf(system.csv, "%s", csvFormat.c_str());
         }
         fprintf(stdout,
-                "                                                                    total      "
+                "                                                                             "
+                "           total      "
                 "useful\n");
     }
     else
     {
-        fprintf(stdout,
-                "Coulomb LJ   comb. SIMD intmod.        Mcycles  Mcycles/it.   %s\n",
-                options.cyclesPerPair ? "cycles/pair" : "pairs/cycle");
+        fprintf(stdout, "%s%s\n", formatCycles.c_str(), options.cyclesPerPair ? "cycles/pair" : "pairs/cycle");
         if (!options.outputFile.empty())
         {
-            fprintf(system.csv,
-                    "\"width\",\"atoms\",\"cut-off radius\",\"threads\",\"iter\",\"compute "
-                    "energy\",\"Ewald excl. "
-                    "corr.\",\"Coulomb\",\"LJ\",\"comb\",\"SIMD\",\"intmod\",\"Mcycles\",\"Mcycles/"
-                    "it\",\"total %s\",\"useful %s\"\n",
-                    options.cyclesPerPair ? "cycles/pair" : "pairs/cycle",
-                    options.cyclesPerPair ? "cycles/pair" : "pairs/cycle");
+            fprintf(system.csv, "%s", csvFormat.c_str());
         }
         fprintf(stdout,
-                "                                                            total    "
+                "                                                                             "
+                "           total    "
                 "useful\n");
     }
 
     for (const auto& optionsInstance : optionsList)
     {
-        setupAndRunInstance(system, optionsInstance, false);
+        setupAndRunInstance(system, optionsInstance, gmxHardwareInfo);
     }
 
     if (!options.outputFile.empty())

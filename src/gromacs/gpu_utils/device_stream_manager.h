@@ -130,6 +130,9 @@ public:
      */
     bool streamIsValid(DeviceStreamType streamToCheck) const;
 
+    //! Synchronize the specific stream.
+    void synchronizeStream(DeviceStreamType streamToSync) const;
+
 private:
     class Impl;
     std::unique_ptr<Impl> impl_;

@@ -390,8 +390,7 @@ PairlistSets::PairlistSets(const PairlistParams&       pairlistParams,
     }
 }
 
-/*! \brief Gets and returns the minimum i-list count for balancing based on the GPU used or env.var. when set */
-static int getMinimumIlistCountForGpuBalancing(NbnxmGpu* nbnxmGpu)
+int getMinimumIlistCountForGpuBalancing(NbnxmGpu* nbnxmGpu)
 {
     if (const char* env = std::getenv("GMX_NB_MIN_CI"))
     {
@@ -580,6 +579,7 @@ std::unique_ptr<nonbonded_verlet_t> init_nb_verlet(const gmx::MDLogger& mdlog,
                            forcerec.ic.get(),
                            pairlistParams,
                            nbat.get(),
+                           kernelSetup.ewaldExclusionType,
                            haveMultipleDomains,
                            bFepGpuNonBonded ? std::optional<int>(inputrec.fepvals->n_lambda) : std::nullopt);
 

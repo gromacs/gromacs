@@ -374,8 +374,15 @@ std::unique_ptr<gmx::nonbonded_verlet_t> createNbnxmGPU(const size_t           n
                                                             numEnergyGroups,
                                                             numThreadsInit);
 
-    gmx::NbnxmGpu* nbnxmGpu = gmx::gpu_init(
-            deviceStreamManager, &interactionConst, pairlistParams, atomData.get(), false, std::nullopt);
+    gmx::NbnxmGpu* nbnxmGpu = gmx::gpu_init(deviceStreamManager,
+                                            &interactionConst,
+                                            pairlistParams,
+                                            atomData.get(),
+                                            // Let the GPU module choose the Ewald correction type
+                                            // as it does in mdrun, which depends on the GPU used
+                                            gmx::EwaldExclusionType::DecidedByGpuModule,
+                                            false,
+                                            std::nullopt);
 
     // minimum iList count for GPU balancing
     int iListCount = gmx::gpu_min_ci_balanced(nbnxmGpu);

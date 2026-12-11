@@ -677,8 +677,13 @@ protected:
             PairlistParams pairlistParams(NbnxmKernelType::Gpu8x8x8, sc_layoutType, true, fr.rlist, false);
             pairlistParams.haveNonbondedFEGpu_ = true;
 
-            NbnxmGpu* nb = gpu_init(
-                    *deviceStreamManager, fr.ic.get(), pairlistParams, nbat.get(), false, std::optional<int>(1));
+            NbnxmGpu* nb = gpu_init(*deviceStreamManager,
+                                    fr.ic.get(),
+                                    pairlistParams,
+                                    nbat.get(),
+                                    EwaldExclusionType::DecidedByGpuModule,
+                                    false,
+                                    std::optional<int>(1));
 
             EnumerationArray<FreeEnergyPerturbationCouplingType, std::vector<double>> all_lambda;
             all_lambda[FreeEnergyPerturbationCouplingType::Coul] = {
