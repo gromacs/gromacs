@@ -2568,6 +2568,24 @@ int gmx_grompp(int argc, char* argv[])
 
     // Notify topology to MdModules for pre-processing after all indexes were built
     mdModules.notifiers().preProcessingNotifier_.notify(&sys);
+    // Only now, as the MdModules can have removed constraints,
+    // such as the SETTLE of a water in a QM region
+    const double numDegreesOfFreedom = countDegreesOfFreedomAfterMdModules(sys, ir);
+    if (bVerbose)
+    {
+        const auto& tcGroups = sys.groups.groups[SimulationAtomGroupType::TemperatureCoupling];
+        for (int i = 0; i < ir->opts.ngtc; i++)
+        {
+            GMX_LOG(logger.info)
+                    .appendTextFormatted(
+                            "Number of degrees of freedom in T-Coupling group %s is %.2f",
+                            *sys.groups.groupNames[tcGroups[i]],
+                            ir->opts.nrdf[i]);
+        }
+        GMX_LOG(logger.info)
+                .appendTextFormatted("Number of degrees of freedom of the system is %.2f",
+                                     numDegreesOfFreedom);
+    }
 
     if (usingFullElectrostatics(ir->coulombtype) || usingLJPme(ir->vdwtype))
     {

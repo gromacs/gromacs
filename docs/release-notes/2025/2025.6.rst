@@ -50,6 +50,19 @@ In theory, both could lead to lost or corrupted messages.
 
 :issue:`5191`
 
+Fixed the temperature of waters in QM/MM and NNPot regions
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+``gmx grompp`` counted the degrees of freedom of the temperature-coupling
+groups before QM/MM and neural-network potentials changed the topology, so a
+water in the QM or NNP region, whose SETTLE these modules replace by
+connection bonds, was counted with its three constraints. The temperature of
+its coupling group was computed too high, and temperature coupling kept it too
+low. The degrees of freedom are now counted after these changes, and printed
+only with ``gmx grompp -v``.
+
+:issue:`5789`
+
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -156,6 +156,15 @@ void do_index(const char*                                 mdparin,
 /* Read the index file and assign grp numbers to atoms.
  */
 
+/*! \brief Counts the degrees of freedom of the system and of its temperature-coupling groups
+ *
+ * The MDModules can change the constraints of the topology when they are
+ * notified of it, as QM/MM and neural-network potentials do, so this must
+ * be called after do_index() and after that notification.
+ *
+ * \returns The number of degrees of freedom of the system */
+double countDegreesOfFreedomAfterMdModules(const gmx_mtop_t& mtop, t_inputrec* ir);
+
 /* Routines In readpull.c */
 
 std::vector<std::string> read_pullparams(std::vector<t_inpfile>* inp, pull_params_t* pull, WarningHandler* wi);
