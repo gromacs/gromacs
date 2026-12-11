@@ -27,6 +27,7 @@ interacting across a periodic boundary. The effect is expected to be minor
 in well-equilibrated systems.
 
 :issue:`5724`
+:issue:`5833`
 
 Fix race condition with GPU graphs and x/v output
 """""""""""""""""""""""""""""""""""""""""""""""""
@@ -37,6 +38,17 @@ caused by the graph and non-graph streams not being in sync, and could potential
 cause wrong dynamics. However, it is unlikely that this has happened in practice.
 
 :issue:`5833`
+Fix memory-ordering races in thread-MPI communication
+"""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+On CPUs with weakly-ordered memory, such as ARM and RISC-V,
+thread-MPI lacked memory barriers when completing point-to-point
+messages and when receiving data in gather and all-to-all collectives.
+The former could corrupt thread-MPI's internal message lists,
+leading to a crash with "tMPI error: Out of receive envelopes".
+In theory, both could lead to lost or corrupted messages.
+
+:issue:`5191`
 
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
