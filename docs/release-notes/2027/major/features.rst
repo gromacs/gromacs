@@ -137,6 +137,7 @@ strain deformation. This contribution can now be taken into account by the NNPot
 enabling simulations in the NPT ensemble with ML regions that contribute significantly
 to the virial. To enable this, the user should add an additional value to the return dictionary
 of the model, under the key ``virial``.
+
 Triangle constraints are now supported with GPU-resident update
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
@@ -146,3 +147,18 @@ for example when constraining water molecules with LINCS, or in coarse-grained m
 Thus, |Gromacs| will no longer throw an error on such systems when specifying ``-update gpu``.
 
 :issue:`5665`
+
+Virtual sites are supported with GPU-resident update
+""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Simulations with virtual sites can now run with the update done on the GPU (``-update gpu``).
+In this case, the virtual sites are now constructed and their forces spread on
+the GPU, so the coordinates and forces no longer need to be copied to the CPU every
+step. Only the linear types ``1``, ``2``, and ``3`` are supported for now.
+With domain decomposition, all virtual sites must lie within update groups.
+This enables e.g. GPU-resident simulations with 4-point water models like TIP4P or OPC.
+
+This feature is experimental, is currently only available with the CUDA backend,
+and needs to be enabled by setting the ``GMX_GPU_VSITES`` environment variable.
+
+:issue:`5613`
