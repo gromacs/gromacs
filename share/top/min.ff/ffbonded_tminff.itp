@@ -12,7 +12,11 @@
 ;
 ; Bonds: O-H from MINFF; M-O from the MINFF bonded set.
 ; Angles: M-O-H from Pouvreau, Greathouse, Cygan and Kalinichev,
-;         J. Phys. Chem. C 2019, 123, 11628-11638 (k=125.52, theta0=110).
+;         J. Phys. Chem. C 2017, 121, 14757-14771 and 2019, 123, 11628-11638.
+;         theta0=110 throughout; k=125.52 kJ/mol/rad^2 for Al, Si, Fe and Ca
+;         (15 kcal/mol/rad^2) and k=50.208 for Mg (6 kcal/mol/rad^2). The Mg
+;         value was derived for brucite and is labelled mgo in Cygan et al.
+;         2021, SI Table S2; MINFF applies it to both Mgh and Mgo.
 ;
 ; If you use MINFF, please cite Holmboe, Lavauzelle and Swai, "MINFF: A Family of
 ; Classical Force Fields for Minerals with Tunable Angle Terms", arXiv:2610.18220,
@@ -49,7 +53,7 @@ H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
 Oh      H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
-H       Oh      Mgh     1     110.0   125.52  ; Mg(hyd)-O-H
+H       Oh      Mgh     1     110.0   50.208  ; Mg(hyd)-O-H
 #endif
 
 #ifdef CaF2
@@ -127,7 +131,7 @@ Oh      H       1      0.09572   441050
 Ob      H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
-H       Oh      Mgh     1     110.0   125.52  ; Mg(hyd)-O-H
+H       Oh      Mgh     1     110.0   50.208  ; Mg(hyd)-O-H
 #endif
 
 #ifdef Hematite
@@ -187,8 +191,8 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -201,8 +205,8 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -264,7 +268,7 @@ Oh      H       1      0.09572   441050
 Ob      H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
-H       Oh      Mgh     1     110.0   125.52  ; Mg(hyd)-O-H
+H       Oh      Mgh     1     110.0   50.208  ; Mg(hyd)-O-H
 #endif
 
 #ifdef Wustite
@@ -302,9 +306,9 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
 H       Oh      Feo3    1     110.0   125.52  ; Fe3+(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -317,9 +321,9 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
 H       Oh      Feo3    1     110.0   125.52  ; Fe3+(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -332,9 +336,9 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
 H       Oh      Feo3    1     110.0   125.52  ; Fe3+(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -347,9 +351,9 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
 H       Oh      Feo3    1     110.0   125.52  ; Fe3+(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
@@ -383,9 +387,9 @@ Ohmg    H       1      0.09572   441050
 [ angletypes ]
 ;  i      j       k     func    th0      cth
 H       Oh      Alo     1     110.0   125.52  ; Al(oct)-O-H
-H       Oh      Mgo     1     110.0   125.52  ; Mg(oct)-O-H
+H       Oh      Mgo     1     110.0   50.208  ; Mg(oct)-O-H
 H       Oh      Feo3    1     110.0   125.52  ; Fe3+(oct)-O-H
-H       Ohmg    Mgo     1     110.0   125.52  ; Mg-Ohmg-H
+H       Ohmg    Mgo     1     110.0   50.208  ; Mg-Ohmg-H
 H       Ohmg    Alo     1     110.0   125.52  ; Al-Ohmg-H
 #endif
 
