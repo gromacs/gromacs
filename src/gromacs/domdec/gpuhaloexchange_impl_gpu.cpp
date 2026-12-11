@@ -832,6 +832,7 @@ void GpuHaloExchangeNvshmemHelper::allocateAndInitSignalBufs(int totalNumPulses)
 #if GMX_NVSHMEM
         nvshmemx_sync_all_on_stream(stream_.stream());
 #endif
+        stream_.synchronize();
     }
 }
 

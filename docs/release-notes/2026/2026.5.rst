@@ -203,6 +203,10 @@ h-bonds constraints.
 
 :issue:`5838`
 
+Fix occesional deadlock in NVSHMEM buffer reallocation
+""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+:issue:`5854`
 
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
