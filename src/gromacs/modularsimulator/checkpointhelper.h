@@ -68,6 +68,7 @@ class t_state;
 namespace gmx
 {
 class KeyValueTreeObject;
+struct MDModulesNotifiers;
 class MDLogger;
 class TrajectoryElement;
 
@@ -115,7 +116,8 @@ public:
                      ObservablesHistory*                observablesHistory,
                      gmx_walltime_accounting*           walltime_accounting,
                      t_state*                           state_global,
-                     bool                               writeFinalCheckpoint);
+                     bool                               writeFinalCheckpoint,
+                     const MDModulesNotifiers&          mdModulesNotifiers);
 
     /*! \brief Run checkpointing
      *
@@ -130,7 +132,8 @@ public:
      *
      * Performs checkpointing at the last step. This is part of the element call
      * list, as the checkpoint helper need to be able to react to the last step
-     * being signalled.
+     * being signalled. MDModules are notified of that checkpoint when it is scheduled,
+     * that is before the force calculation of the last step.
      *
      * \param step                 The step number
      * \param time                 The time
@@ -177,6 +180,8 @@ private:
     gmx_walltime_accounting* walltime_accounting_;
     //! Full simulation state (only non-nullptr on main rank).
     t_state* state_global_;
+    //! Notifies MDModules on all ranks of the steps at which checkpoints are written.
+    const MDModulesNotifiers& mdModulesNotifiers_;
 };
 
 /*! \internal

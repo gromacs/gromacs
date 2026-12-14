@@ -1080,6 +1080,10 @@ void gmx::LegacySimulator::do_md()
         clear_mat(force_vir);
 
         checkpointHandler->decideIfCheckpointingThisStep(bNS, bFirstStep, bLastStep);
+        if (checkpointHandler->isCheckpointingStep())
+        {
+            mdModulesNotifiers_.simulationRunNotifier_.notify(MDModulesCheckpointingStepSignal{ step });
+        }
 
         /* Determine the energy and pressure:
          * at nstcalcenergy steps and at energy output steps (set below).

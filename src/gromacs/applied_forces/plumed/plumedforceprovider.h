@@ -41,8 +41,11 @@
 #ifndef GMX_APPLIED_FORCES_PLUMEDFORCEPROVIDER_H
 #define GMX_APPLIED_FORCES_PLUMEDFORCEPROVIDER_H
 
+#include <cstdint>
+
 #include <memory>
 #include <optional>
+#include <set>
 
 #include "gromacs/mdtypes/iforceprovider.h"
 
@@ -71,11 +74,13 @@ public:
      * param[in] globalAtomIndices  the, optional, list of global atom indices
      */
     void setGlobalAtomIndices(const std::optional<ArrayRef<const int>>& globalAtomIndices);
-    /*! \brief Tells PLUMED to output the checkpoint data
+    /*! \brief Records that GROMACS writes a checkpoint at \p step
      *
-     * If the PLUMED API version is not greater than 3 it will do nothing.
+     * This is called on every rank before the force calculation of \p step. PLUMED
+     * writes its own checkpoint data, collectively, during that force calculation.
+     * If the PLUMED API version is not greater than 3, PLUMED is not told.
      */
-    void writeCheckpointData();
+    void setCheckpointingStep(int64_t step);
     /*! \brief Calculate the forces with PLUMED
      * \param[in] forceProviderInput input for force provider
      * \param[out] forceProviderOutput output for force provider
@@ -88,6 +93,12 @@ private:
     int                           plumedAPIversion_;
 
     std::optional<ArrayRef<const int>> globalAtomIndices_;
+    /*! \brief Steps at which GROMACS will write a checkpoint
+     *
+     * The modular simulator announces all checkpoints of a neighbour-search interval
+     * before computing its forces, so a periodic and the final checkpoint can both be pending.
+     */
+    std::set<int64_t> checkpointingSteps_;
 };
 
 } // namespace gmx

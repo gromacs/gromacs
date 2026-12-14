@@ -166,19 +166,9 @@ void PlumedForceProvider::setGlobalAtomIndices(const std::optional<ArrayRef<cons
     globalAtomIndices_ = globalAtomIndices;
 }
 
-void PlumedForceProvider::writeCheckpointData()
-try
+void PlumedForceProvider::setCheckpointingStep(int64_t step)
 {
-    if (plumedAPIversion_ > 3)
-    {
-        int checkp = 1;
-        plumed_->cmd("doCheckPoint", &checkp);
-    }
-}
-catch (const std::exception& ex)
-{
-    GMX_THROW(InternalError(
-            std::string("An error occurred while PLUMED was writing the checkpoint data\n:") + ex.what()));
+    checkpointingSteps_.insert(step);
 }
 
 void PlumedForceProvider::calculateForces(const ForceProviderInput& forceProviderInput,
@@ -189,6 +179,15 @@ try
     // now this is called within do_force(), but this does not impact the results
     long int lstep = forceProviderInput.step_;
     plumed_->cmd("setStepLong", &lstep);
+
+    /* PLUMED writes its checkpoint data during the calculation, and part of that
+       output is collective, so every rank must pass the same value. */
+    const bool isCheckpointingStep = checkpointingSteps_.erase(forceProviderInput.step_) > 0;
+    if (plumedAPIversion_ > 3)
+    {
+        int checkp = isCheckpointingStep ? 1 : 0;
+        plumed_->cmd("doCheckPoint", &checkp);
+    }
     if (globalAtomIndices_.has_value())
     {
         int nat_home = forceProviderInput.homenr_;

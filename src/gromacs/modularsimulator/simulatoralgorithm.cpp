@@ -646,7 +646,8 @@ ModularSimulatorAlgorithm ModularSimulatorAlgorithmBuilder::build()
                                                legacySimulatorData_->observablesHistory_,
                                                legacySimulatorData_->wallTimeAccounting_,
                                                legacySimulatorData_->stateGlobal_,
-                                               legacySimulatorData_->mdrunOptions_.writeConfout);
+                                               legacySimulatorData_->mdrunOptions_.writeConfout,
+                                               legacySimulatorData_->mdModulesNotifiers_);
         registerWithInfrastructureAndSignallers(algorithm.checkpointHelper_.get());
     }
 

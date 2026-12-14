@@ -124,15 +124,6 @@ public:
         notifier->simulationSetupNotifier_.subscribe(
                 [this](const StartingBehavior& startingBehavior)
                 { this->options_.setStartingBehavior(startingBehavior); });
-        //  writing checkpoint data
-        notifier->checkpointingNotifier_.subscribe(
-                [this](MDModulesWriteCheckpointData /*checkpointData*/)
-                {
-                    if (options_.active())
-                    {
-                        plumedForceProvider_->writeCheckpointData();
-                    }
-                });
     }
 
     /*! \brief Subscribe to MDModules notifications for information needed during the simulation.
@@ -149,6 +140,11 @@ public:
                 [this](const MDModulesAtomsRedistributedSignal& atomsRedistributedSignal) {
                     plumedForceProvider_->setGlobalAtomIndices(atomsRedistributedSignal.globalAtomIndices_);
                 });
+        /* PLUMED writes its checkpoint data during the force calculation, collectively,
+           so all ranks must know before the calculation that a checkpoint is written. */
+        notifier->simulationRunNotifier_.subscribe(
+                [this](const MDModulesCheckpointingStepSignal& checkpointingStepSignal)
+                { plumedForceProvider_->setCheckpointingStep(checkpointingStepSignal.step_); });
     }
 
     //! From IMDModule
