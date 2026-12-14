@@ -190,6 +190,7 @@ void NNPotOptions::initMdpTransform(IKeyValueTreeTransformRules* rules)
     addMdpTransformFromString<real>(rules, &fromStdString<real>, NNPotModuleInfo::sc_name, c_pairCutoffTag_);
     addMdpTransformFromString<std::string>(
             rules, stringIdentityTransform, NNPotModuleInfo::sc_name, c_embeddingTag_);
+    addMdpTransformFromString<real>(rules, &fromStdString<real>, NNPotModuleInfo::sc_name, c_nnpChargeTag_);
 }
 
 void NNPotOptions::initMdpOptions(IOptionsContainerWithSections* options)
@@ -233,6 +234,7 @@ void NNPotOptions::buildMdpOutput(KeyValueTreeObjectBuilder* builder) const
                                        NNPotModuleInfo::sc_name,
                                        c_embeddingTag_,
                                        c_embeddingSchemeNames[params_.embeddingScheme_]);
+        addMdpOutputValue<real>(builder, NNPotModuleInfo::sc_name, c_nnpChargeTag_, params_.nnpCharge_);
     }
 }
 
@@ -574,7 +576,7 @@ void NNPotOptions::checkNNPotModel()
 
     // Notify the user which inputs are available to the model
     std::vector<std::string> availableInputs = {
-        "positions", "atomic-numbers", "box", "pbc", "total-charge"
+        "positions", "atomic-numbers", "box", "pbc", "charge"
     };
     if (parameters().pairCutoff_ > 0.0)
     {

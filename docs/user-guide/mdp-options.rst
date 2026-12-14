@@ -3770,10 +3770,10 @@ interface implementation follow :ref:`nnpot`.
       In this case, the NNP model is expected to return the total energy, as well as forces on
       NNP and MM atoms.
 
-.. mdp:: pair-cutoff
+.. mdp:: nnpot-pair-cutoff
 
-   (0.0) [nm] Cutoff distance for pairs of NNP atoms. Positive cutoff value must be specified
-   when requesting ``atom-pairs`` input. To this value, the interface automatically adds
+   (0.0) [nm] Cutoff distance for pairs of NNP atoms. If set, ``pairs`` and ``shifts`` inputs
+   are available to the NNP model. To this value, the interface automatically adds
    a buffer computed from twice the RMSD atomic displacements over the pairlist lifetime.
    The pairlist passed to the model is pruned at each step to include only pairs of NNP atoms
    within the specified cutoff distance.
@@ -3786,6 +3786,11 @@ interface implementation follow :ref:`nnpot`.
 .. mdp:: nnpot-link-distance
 
    (0.1) [nm] Distance between link atom and the bonded MM atom.
+
+.. mdp:: nnpot-nnp-charge
+
+   (0.0) Total charge of the NNP region. Used for consistency checking during topology
+   preprocessing and passed as input to the NNP model.
 
 
 .. _mdp-fmm:

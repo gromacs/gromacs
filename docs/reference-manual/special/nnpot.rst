@@ -59,33 +59,33 @@ Available inputs, and their corresponding shapes and dictionary keys, are as fol
 
 * ``positions``: A tensor of shape ``(N_ml, 3)`` containing the positions of the :math:`N_{\text{ml}}` ML atoms.
 * ``atomic-numbers``: A tensor of shape ``(N_ml,)`` containing the atomic numbers of the ML atoms.
-* ``pairs``: A tensor of shape ``(M, 2)`` containing the indices of ``M`` nearest-neighbor pairs.
-    of ML atoms with in the ``pair-cutoff`` specified by the user. Available only if the ``pair-cutoff`` option is set
+* ``pairs``: A tensor of shape ``(M, 2)`` containing the indices of ``M`` nearest-neighbor pairs
+    of ML atoms within a user-specified cutoff. Available only if the :mdp-value:`nnpot-pair-cutoff` option is set
     to a non-zero value in the :ref:`mdp` file.
 * ``shifts``: A tensor of shape ``(M, 3)`` containing periodic shift vectors to apply to the
-    neighbor pairs in order to get the minimum image distance between them. Available only if the ``pair-cutoff`` option
-    is set to a non-zero value in the :ref:`mdp` file.
+    neighbor pairs in order to get the minimum image distance between them. Available only if the
+    :mdp-value:`nnpot-pair-cutoff` option is set to a non-zero value in the :ref:`mdp` file.
 * ``mm-positions``: A tensor of shape ``(N_mm, 3)`` containing the positions of the :math:`N_{\text{mm}}` MM atoms surrounding
     the NNP atoms. Available only if the :mdp-value:`nnpot-embedding=electrostatic-model` option is set in the :ref:`mdp` file.
 * ``mm-charges``: A tensor of shape ``(N_mm,)`` containing the charges of the :math:`N_{\text{mm}}` MM atoms surrounding
     the NNP atoms. Available only if the :mdp-value:`nnpot-embedding=electrostatic-model` option is set in the :ref:`mdp` file.
-* ``total-charge``: A tensor of shape ``(1,)`` containing the total charge of the NNP subsystem, as set by the user with the
+* ``charge``: A tensor of shape ``(1,)`` containing the total charge of the NNP subsystem, as set by the user with the
     :mdp-value:`nnpot-nnp-charge` option.
 * ``box``: A tensor of shape ``(3, 3)`` containing the vectors of the simulation box.
 * ``pbc``: A boolean tensor of shape ``(3,)`` indicating whether PBCs are used along this dimension.
 
-The precision of real-valued input tensors is depends on the precision |Gromacs| was compiled with,
+The precision of real-valued input tensors depends on the precision |Gromacs| was compiled with,
 and can be either 32-bit (single precision) or 64-bit (double precision) floating point. Atom indices
 are passed as 32-bit integers.
 
 The expected and optional outputs, which likewise have to be returned in dictionary form, are:
 
-* ``energy``: A mandatory input tensor of shape ``(1,)`` containing the total energy of the input system.
+* ``energy``: A mandatory output tensor of shape ``(1,)`` containing the total energy of the input system.
 * ``forces``: An optional tensor of shape ``(N_ml, 3)`` containing the forces on the input atoms.
     This can be useful for cases in which the forces can be computed by the model by some technique that
     is more efficient than via backpropagation. If the model does not provide its own forces, they are
     calculated by the interface as gradients w.r.t. the position tensor.
-* ``forces-mm``: A tensor of shape ``(N_mm, 3)``, which is required if
+* ``mm-forces``: A tensor of shape ``(N_mm, 3)``, which is required if
     :mdp-value:`nnpot-embedding=electrostatic-model` was set.
 * ``virial``: An optional tensor of shape ``(3, 3)`` containing a virial stress contribution for the 
     ML subsystem. Note that this tensor has to follow the virial convention of |Gromacs| as described in

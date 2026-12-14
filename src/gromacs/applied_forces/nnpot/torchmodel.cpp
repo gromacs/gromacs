@@ -474,7 +474,7 @@ void TorchModel::Impl::evaluateModel(gmx_enerdata_t*                  enerd,
         inputData.insert("mm-positions", prepareMMPositions(positionsMM));
         inputData.insert("mm-charges", prepareMMCharges(chargesMM));
     }
-    inputData.insert("total-charge", prepareNNPCharge(nnpCharge));
+    inputData.insert("charge", prepareNNPCharge(nnpCharge));
     torch::Stack                            input{ inputData };
     torch::Dict<std::string, torch::Tensor> outputs;
 
@@ -512,7 +512,7 @@ void TorchModel::Impl::evaluateModel(gmx_enerdata_t*                  enerd,
             { return errorMessage.find(substr) != std::string::npos; };
             if (errorMsgContains("RuntimeError: KeyError:"))
             {
-                if (errorMsgContains("positions-mm") || errorMsgContains("charges-mm"))
+                if (errorMsgContains("mm-positions") || errorMsgContains("mm-charges"))
                 {
                     GMX_THROW(InternalError(
                             "Model is missing required electrostatic embedding inputs. Ensure that "
@@ -552,14 +552,14 @@ void TorchModel::Impl::evaluateModel(gmx_enerdata_t*                  enerd,
         // if the model outputs forces, retrieve them
         // otherwise, we calculate them from the energy
         outputsForces_   = outputs.contains("forces");
-        outputsMMForces_ = outputs.contains("forces-mm");
+        outputsMMForces_ = outputs.contains("mm-forces");
         outputsVirial_   = outputs.contains("virial");
         if (outputsForces_)
         {
             forceTensor = outputs.at("forces").to(sc_torchRealType).to(torch::kCPU);
             if (outputsMMForces_)
             {
-                mmForceTensor = outputs.at("forces-mm").to(sc_torchRealType).to(torch::kCPU);
+                mmForceTensor = outputs.at("mm-forces").to(sc_torchRealType).to(torch::kCPU);
             }
         }
         else

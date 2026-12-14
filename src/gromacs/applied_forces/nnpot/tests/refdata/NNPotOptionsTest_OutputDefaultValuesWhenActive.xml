@@ -10,5 +10,6 @@ nnpot-link-type          = H
 nnpot-link-distance      = 0.1
 nnpot-pair-cutoff        = 0
 nnpot-embedding          = mechanical
+nnpot-nnp-charge         = 0
 </String>
 </ReferenceData>
