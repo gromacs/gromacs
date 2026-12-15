@@ -49,10 +49,15 @@
 #include <gtest/gtest.h>
 
 #include "gromacs/commandline/cmdlineoptionsmodule.h"
+#include "gromacs/hardware/detecthardware.h"
+#include "gromacs/hardware/device_management.h"
+#include "gromacs/hardware/hw_info.h"
+#include "gromacs/utility/basenetwork.h"
 #include "gromacs/utility/exceptions.h"
+#include "gromacs/utility/gmxmpi.h"
+#include "gromacs/utility/physicalnodecommunicator.h"
 
 #include "testutils/cmdlinetest.h"
-#include "testutils/test_hardware_environment.h"
 #include "testutils/testasserts.h"
 
 namespace gmx
@@ -115,9 +120,20 @@ TEST(NonbondedBenchTest, EndToEndTestWithInteractionModifiers)
 }
 
 #if GMX_GPU
+bool haveCompatibleGpu()
+{
+    static const bool s_haveCompatibleGpu = []()
+    {
+        const auto hwinfo = gmx_detect_hardware(
+                PhysicalNodeCommunicator{ MPI_COMM_WORLD, gmx_physicalnode_id_hash() }, MPI_COMM_WORLD);
+        return !getCompatibleDevices(hwinfo->deviceInfoList).empty();
+    }();
+    return s_haveCompatibleGpu;
+}
+
 TEST(NonbondedBenchTest, BasicEndToEndGpuTest)
 {
-    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    if (!haveCompatibleGpu())
     {
         GTEST_SKIP() << "No compatible GPUs to test on.";
     }
@@ -134,7 +150,7 @@ TEST(NonbondedBenchTest, BasicEndToEndGpuTest)
 
 TEST(NonbondedBenchTest, BasicEndToEndGpuTestWithEnergy)
 {
-    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    if (!haveCompatibleGpu())
     {
         GTEST_SKIP() << "No compatible GPUs to test on.";
     }
@@ -152,7 +168,7 @@ TEST(NonbondedBenchTest, BasicEndToEndGpuTestWithEnergy)
 
 TEST(NonbondedBenchTest, InvalidGpuIdGivesError)
 {
-    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    if (!haveCompatibleGpu())
     {
         GTEST_SKIP() << "No compatible GPUs to test on.";
     }
@@ -170,7 +186,7 @@ TEST(NonbondedBenchTest, InvalidGpuIdGivesError)
 
 TEST(NonbondedBenchTest, EndToEndTestWithGpuAndInteractionModifiers)
 {
-    if (!getTestHardwareEnvironment()->hasCompatibleDevices())
+    if (!haveCompatibleGpu())
     {
         GTEST_SKIP() << "No compatible GPUs to test on.";
     }
