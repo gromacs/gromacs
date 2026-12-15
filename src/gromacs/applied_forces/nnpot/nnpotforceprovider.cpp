@@ -393,6 +393,13 @@ void NNPotForceProvider::preparePairlistInput(ArrayRef<const RVec> positions, co
     std::array<RVec, c_numShiftVectors> shiftVecs;
     calc_shifts(box, shiftVecs);
 
+    // The shift indices in the pairlist refer to the positions at pair search, which can differ
+    // by lattice vectors from the positions passed to the model (e.g. after centering for
+    // electrostatic embedding). So, we only use the pairlist to select candidate pairs and
+    // determine the shifts by minimum image from the current positions.
+    t_pbc pbc;
+    set_pbc(&pbc, *(params_.pbcType_), box);
+
     // Any model that needs the pairlist input will also need the positions,
     // but we might just have an empty domain.
     GMX_RELEASE_ASSERT(!positions.empty() || mpiComm_.isParallel(), "Position vector is empty");
@@ -406,14 +413,15 @@ void NNPotForceProvider::preparePairlistInput(ArrayRef<const RVec> positions, co
     const real cutoffSquared = params_.pairCutoff_ * params_.pairCutoff_;
     for (int i = 0; i < numPairs; i++)
     {
-        const auto [atomPair, shiftIndex] = filteredPairlist_[i];
-        const int inputIdxA               = localToInputIndex_[atomPair.first];
-        const int inputIdxB               = localToInputIndex_[atomPair.second];
+        const auto& atomPair  = filteredPairlist_[i].first;
+        const int   inputIdxA = localToInputIndex_[atomPair.first];
+        const int   inputIdxB = localToInputIndex_[atomPair.second];
+
+        RVec      dx;
+        const int shiftIndex = pbc_dx_aiuc(&pbc, positions[inputIdxA], positions[inputIdxB], dx);
 
         // filter out pairs that are not within the user-defined cutoff
-        const real distanceSquared =
-                norm2(positions[inputIdxA] - positions[inputIdxB] + shiftVecs[shiftIndex]);
-        if (distanceSquared <= cutoffSquared)
+        if (norm2(dx) <= cutoffSquared)
         {
             pairlistForModel_.push_back(inputIdxA);
             pairlistForModel_.push_back(inputIdxB);

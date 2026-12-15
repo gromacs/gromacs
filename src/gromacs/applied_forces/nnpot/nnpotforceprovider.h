@@ -112,7 +112,9 @@ private:
      * the user-specified cutoff as we add a buffer to account for the pairlist lifetime.
      * This function has to be called at every step to prune the pairlist based on the
      * current atom positions and box vectors. Writes the pruned pairlist to
-     * pairlistForModel_.
+     * pairlistForModel_. The shift vectors written to shiftVectors_ are determined by
+     * minimum image from \p positions, not taken from the pairlist, since the positions
+     * passed to the model can differ by lattice vectors from those at pair search.
      */
     void preparePairlistInput(ArrayRef<const RVec> positions, const matrix& box);
 
