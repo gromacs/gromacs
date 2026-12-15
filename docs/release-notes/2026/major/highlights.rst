@@ -20,7 +20,7 @@ simulations and hardware. The new features are:
   now including link atom treatment for NNP/MM, pairlist input, and electrostatic
   embedding models.
 
-* Experimental support for `H5MD`_ as a trajectory output format for ``mdrun``.
+* Experimental support for :ref:`h5md` as a trajectory output format for ``mdrun``.
 
 * Full support for using HIP as the GPU backend for AMD devices.
 

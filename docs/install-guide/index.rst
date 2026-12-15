@@ -1258,13 +1258,17 @@ though the rest of the code is compiled to support it. In this case, select ``Vk
 H5MD trajectory output file format
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-`H5MD`_ is a specification for output data from molecular dynamics simulations built on
-the HDF5 format. In |Gromacs| 2026 this is added as an experimental feature.
+:ref:`h5md` is a specification for output data from molecular dynamics simulations built on
+the HDF5 format. In |Gromacs| 2026-2027 this is an experimental feature. In addition
+to full precision output, lossy compression of position data is supported through the
+SZ3 filter in |Gromacs| 2027.
+
+See the `H5MD specification`_ for more information about the format.
 
 Build instructions
-""""""""""""""""""""""""""""""
+""""""""""""""""""
 
-To enable support for H5MD output |Gromacs| you need to have an installed copy of the
+To enable support for H5MD output in |Gromacs| you need to have an installed copy of the
 `HDF5`_ library. The minimum supported version is |GMX_HDF5_MINIMUM_REQUIRED_VERSION|.
 If the library is installed you can build with H5MD support by
 
@@ -1274,7 +1278,18 @@ If the library is installed you can build with H5MD support by
 
 Some distributed versions of the HDF5 library may be incorrectly configured, leading
 to CMake not detecting its path or version. In such cases, adding
-``-DHDF5_C_COMPILER_EXECUTABLE=''`` (ie. passing an empty string) may solve the issue.
+``-DHDF5_C_COMPILER_EXECUTABLE=''`` (i.e. passing an empty string) may solve the issue.
+
+Compressed output using SZ3
+"""""""""""""""""""""""""""
+
+For H5MD files, compressed precision output is supported through the `SZ3`_ filter.
+The CMake option ``-DGMX_USE_SZ3`` can be set to ``AUTO``, ``EXTERNAL``, ``INTERNAL``
+or ``NONE`` to control how |Gromacs| builds and links against the library.
+``EXTERNAL`` links against an externally installed library. ``INTERNAL`` builds a
+bundled version of the library and links against it. ``AUTO`` links against an external
+library if available, otherwise is the same as ``INTERNAL``. ``NONE`` fully disables
+compilation against the library.
 
 Static linking
 ~~~~~~~~~~~~~~

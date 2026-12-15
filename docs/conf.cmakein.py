@@ -265,7 +265,9 @@ rst_epilog += """
 .. _ROCm: https://rocm.docs.amd.com/en/latest/index.html
 .. _rocPrim: https://rocm.docs.amd.com/projects/rocPRIM/en/latest/index.html
 .. _HDF5: https://www.hdfgroup.org/solutions/hdf5
-.. _H5MD: https://h5md.nongnu.org
+.. _H5MD specification: https://h5md.nongnu.org
+.. _H5MD Biophysics: https://gromacs.gitlab.io/h5md-biophysics/
+.. _SZ3: https://szcompressor.org/
 .. _OpenMPI: http://www.open-mpi.org
 .. _MPICH: http://www.mpich.org
 .. _OpenMP: http://en.wikipedia.org/wiki/OpenMP

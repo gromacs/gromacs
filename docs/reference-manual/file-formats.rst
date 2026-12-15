@@ -67,6 +67,8 @@ Trajectory files
 
 :ref:`tng`
     Any kind of data (compressed, portable, any precision)
+:ref:`h5md`
+    x, v and f (compressed, portable, any precision)
 :ref:`trr`
     x, v and f (binary, full precision, portable)
 :ref:`xtc`
@@ -78,9 +80,9 @@ Trajectory files
 :ref:`pdb`
     x only (ascii, reduced precision)
 **Formats for full-precision data:**
-    :ref:`tng` or :ref:`trr`
+    :ref:`tng`, :ref:`h5md` or :ref:`trr`
 **Generic trajectory formats:**
-    :ref:`tng`, :ref:`xtc`, :ref:`trr`, :ref:`gro`, :ref:`g96`, or :ref:`pdb`
+    :ref:`tng`, :ref:`h5md`, :ref:`xtc`, :ref:`trr`, :ref:`gro`, :ref:`g96`, or :ref:`pdb`
 
 Energy files
 ------------
@@ -299,6 +301,55 @@ Pascal format
 Note that this is the format for writing, as in the above example
 fields may be written without spaces, and therefore can not be read
 with the same format statement in C.
+
+.. _h5md:
+
+h5md
+----
+
+Files with the ``.h5md`` file extension are H5MD files, i.e. `HDF5`_ files
+following the `H5MD specification`_ for molecular dynamics simulation data. 
+They can contain all kinds of trajectory data (position, velocity and force).
+Various :ref:`mdp` file options control which of these are written by
+:ref:`gmx mdrun`. In addition, simulation metadata, parameters and topology
+data are written following the (in-development)
+`H5MD Biophysics`_ specification.
+
+|Gromacs| supports compressed output for position data using the `SZ3`_ filter
+for HDF5. This output is controlled using the same :ref:`mdp` options as
+:ref:`xtc` output. The compression is lossy with an absolute error bound
+calculated from :mdp:`compressed-x-precision`.
+
+You can get a quick look in the contents of the file (number of
+frames etc.) using:
+
+.. parsed-literal::
+
+   :ref:`gmx check` -f traj.h5md
+
+Additionally, H5MD files can be opened by any tool which reads HDF5 files. 
+For example, using the Python ``h5py`` package::
+
+    import h5py
+
+    f = h5py.File("traj.h5md", 'r')
+
+    positions  = f["/particles/system/position"]
+    velocities = f["/particles/system/velocity"]
+    forces     = f["/particles/system/force"]
+
+    for frame, (xs, step) in enumerate(zip(positions["value"], positions["step"])):
+        print(f"{frame=}, {step=}, ")
+        for i, x in enumerate(xs):
+            print(f"  x[{i}]={x}")
+
+Note that if the file contains data compressed with the SZ3 filter,
+any external tool must be able to access the filter as an HDF5 plugin
+(see the `HDF5 documentation <https://support.hdfgroup.org/documentation/hdf5/latest/_h5_p_l__u_g.html>`__ for more information).
+Set the environment variable ``HDF5_PLUGIN_PATH`` to a directory containing
+the filter. If |Gromacs| was built using an internally-managed library,
+the filter was installed to the ``lib`` directory inside the |Gromacs|
+installation and the path can be set to that.
 
 .. _hdb:
 

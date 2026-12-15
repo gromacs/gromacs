@@ -408,25 +408,25 @@ Output control
 
    (0) [steps]
    number of steps that elapse between writing coordinates to the output
-   trajectory file (:ref:`trr`), the first and last coordinates are always
-   written unless 0, which means coordinates are not written into the
-   trajectory file.
+   trajectory file (:ref:`trr` or :ref:`h5md`), the first and last
+   coordinates are always written unless 0, which means coordinates are
+   not written into the trajectory file.
 
 .. mdp:: nstvout
 
    (0) [steps]
    number of steps that elapse between writing velocities to the output
-   trajectory file (:ref:`trr`), the first and last velocities are always
-   written unless 0, which means velocities are not written into the
-   trajectory file.
+   trajectory file (:ref:`trr` or :ref:`h5md`), the first and last
+   velocities are always written unless 0, which means velocities are
+   not written into the trajectory file.
 
 .. mdp:: nstfout
 
    (0) [steps]
    number of steps that elapse between writing forces to the output
-   trajectory file (:ref:`trr`), the first and last forces are always written,
-   unless 0, which means forces are not written into the trajectory
-   file.
+   trajectory file (:ref:`trr` or :ref:`h5md`), the first and last
+   forces are always written, unless 0, which means forces are
+   not written into the trajectory file.
 
 .. mdp:: nstlog
 
@@ -457,14 +457,17 @@ Output control
 
    (0) [steps]
    number of steps that elapse between writing position coordinates
-   using lossy compression (:ref:`xtc` file), the first and last coordinates
-   are always written, unless 0, which means that there is no compressed
-   coordinates output.
+   using lossy compression (:ref:`xtc` or :ref:`h5md` files), the first and
+   last coordinates are always written, unless 0, which means that there is
+   no compressed coordinates output.
 
 .. mdp:: compressed-x-precision
 
    (1000) [real]
-   precision with which to write to the compressed trajectory file
+   precision with which to write to the compressed trajectory file.
+   For compressed :ref:`h5md` output this corresponds to an absolute error bound
+   of 1 nm / (2 * ``compressed-x-precision``), so for a value of 1000 the
+   absolute error is bounded to +/- 0.0005 nm.
 
 .. mdp:: compressed-x-grps
 
