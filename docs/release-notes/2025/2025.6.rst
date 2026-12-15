@@ -38,6 +38,7 @@ caused by the graph and non-graph streams not being in sync, and could potential
 cause wrong dynamics. However, it is unlikely that this has happened in practice.
 
 :issue:`5833`
+
 Fix memory-ordering races in thread-MPI communication
 """""""""""""""""""""""""""""""""""""""""""""""""""""
 
@@ -68,6 +69,14 @@ Fixes for ``gmx`` tools
 
 Fixes that affect portability
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Fix compilation error with Clang and CUDA build
+"""""""""""""""""""""""""""""""""""""""""""""""
+
+A compilation error was encountered for certain combinations of
+Clang and CUDA versions.
+
+:issue:`5857`
 
 Miscellaneous
 ^^^^^^^^^^^^^

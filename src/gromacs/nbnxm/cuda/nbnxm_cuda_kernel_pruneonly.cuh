@@ -107,7 +107,10 @@ namespace gmx
  */
 template<bool haveFreshList>
 __launch_bounds__(THREADS_PER_BLOCK, MIN_BLOCKS_PER_MP) __global__
-        void nbnxn_kernel_prune_cuda(NBAtomDataGpu atdat, NBParamGpu nbparam, GpuPairlist plist, int numParts)
+        void nbnxn_kernel_prune_cuda(const NBAtomDataGpu atdat,
+                                     const NBParamGpu    nbparam,
+                                     const GpuPairlist   plist,
+                                     int                 numParts)
 #ifdef FUNCTION_DECLARATION_ONLY
                 ; /* Only do function declaration, omit the function body. */
 
