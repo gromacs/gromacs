@@ -27,7 +27,6 @@ interacting across a periodic boundary. The effect is expected to be minor
 in well-equilibrated systems.
 
 :issue:`5724`
-:issue:`5833`
 
 Fix race condition with GPU graphs and x/v output
 """""""""""""""""""""""""""""""""""""""""""""""""
