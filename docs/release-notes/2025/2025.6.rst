@@ -63,6 +63,16 @@ only with ``gmx grompp -v``.
 
 :issue:`5789`
 
+Avoid losing PME force contribution on force-output steps with staged PP-PME communication
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With multiple GPUs, a separate PME rank, staged PP-PME communications, and force-output
+used on non-virial steps, the forces on these steps were lacking the PME contribution.
+This affected both forces written to trajectory files and dynamics on these steps.
+
+:issue:`5844`
+
+
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
 
