@@ -14,6 +14,10 @@ simulations and hardware. The new features are:
 
 * Stochastic dynamics simulations with GPU update on CUDA, HIP and SYCL
 
+* :ref:`h5md` output files now include simulation parameters and topology data.
+
+* :ref:`gmx mdrun` supports :ref:`h5md` as a compressed trajectory format.
+
 .. Note to developers!
    Please use """"""" to underline the individual entries for fixed issues in the subfolders,
    otherwise the formatting on the webpage is messed up.

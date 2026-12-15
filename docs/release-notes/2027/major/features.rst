@@ -162,3 +162,30 @@ This feature is experimental, is currently only available with the CUDA backend,
 and needs to be enabled by setting the ``GMX_GPU_VSITES`` environment variable.
 
 :issue:`5613`
+
+H5MD can now be used for compressed trajectory output
+"""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+:ref:`gmx mdrun` can now use :ref:`h5md` as an output format for compressed
+trajectories. To use this, |Gromacs| must be built with both
+:ref:`HDF5 and SZ3 library support <H5MD build instructions>`.
+
+Position data is compressed using an algorithm which in most tested cases
+is more efficient than :ref:`xtc` compression.
+
+This feature is experimental for |Gromacs| 2027.
+
+H5MD trajectory files store simulation parameters and topology data
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+:ref:`gmx mdrun` now writes various types of simulation details and
+metadata to output :ref:`h5md` files. This includes a selection of
+simulation parameters and topology data which previously was only
+available in :ref:`tpr` files.
+
+The structure of this output is detailed in the in-development `H5MD Biophysics`_
+specification. Since this is not yet stable, any written output might
+change until the specification reaches version 1.0.
+
+This feature is experimental for |Gromacs| 2027.
+

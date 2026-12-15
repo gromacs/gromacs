@@ -1255,6 +1255,8 @@ variable. Please be aware that ``rocFFT`` only works on devices that are officia
 If an incompatible device is detected, |Gromacs| will not use the it when linked against ``rocFFT``, even
 though the rest of the code is compiled to support it. In this case, select ``VkFFT`` as the GPU FFT library.
 
+.. _H5MD build instructions:
+
 H5MD trajectory output file format
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
