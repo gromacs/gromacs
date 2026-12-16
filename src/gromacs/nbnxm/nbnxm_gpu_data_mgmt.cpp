@@ -662,7 +662,7 @@ NbnxmGpu* gpu_init(const DeviceStreamManager&  deviceStreamManager,
     auto* nb        = new NbnxmGpu(deviceStreamManager, nLambda);
     nb->atdat       = new NBAtomDataGpu;
     nb->nbparam     = new NBParamGpu;
-    nb->fephostdata = new GpuFepHostData(nb->hostAllocationPolicy);
+    nb->fephostdata = std::make_unique<GpuFepHostData>(nb->hostAllocationPolicy);
 
     nb->plist = initializeGpuLists(bLocalAndNonlocal);
 
@@ -903,9 +903,10 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
                           const InteractionLocality iloc,
                           ArrayRef<const int>       atomIndices)
 {
-    GpuFeplist*     d_feplist       = nb->feplist[iloc].get();
-    GpuFepHostData* h_fepdata       = nb->fephostdata;
-    const int       atomIndicesSize = atomIndices.ssize();
+    GpuFeplist*         d_feplist       = nb->feplist[iloc].get();
+    GpuFepHostData*     h_fepdata       = nb->fephostdata.get();
+    GpuFepListHostData& fepListHost     = h_fepdata->listHost[iloc];
+    const int           atomIndicesSize = atomIndices.ssize();
 
     const int* atomIndicesData = atomIndices.data();
     h_fepdata->atomIndicesInv.resize(atomIndicesSize);
@@ -923,37 +924,37 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     const int                            numiAtoms = iList.ssize();
     const int                            numjAtoms = jList.ssize();
 
-    h_fepdata->iinrHost.resize(numiAtoms);
+    fepListHost.iinrHost.resize(numiAtoms);
     for (int i = 0; i < numiAtoms; i++)
     {
-        h_fepdata->iinrHost[i] = h_fepdata->atomIndicesInv[iList[i].atom];
+        fepListHost.iinrHost[i] = h_fepdata->atomIndicesInv[iList[i].atom];
     }
 
-    h_fepdata->jjnrHost.resize(numjAtoms);
+    fepListHost.jjnrHost.resize(numjAtoms);
     for (int j = 0; j < numjAtoms; j++)
     {
-        h_fepdata->jjnrHost[j] = h_fepdata->atomIndicesInv[jList[j].atom];
+        fepListHost.jjnrHost[j] = h_fepdata->atomIndicesInv[jList[j].atom];
     }
 
-    h_fepdata->jIndexHost.resize(numiAtoms + 1);
+    fepListHost.jIndexHost.resize(numiAtoms + 1);
     int count = 0;
     for (int i = 0; i < numiAtoms; i++)
     {
         int incr = h_feplist.jList(i).size();
         count += incr;
-        h_fepdata->jIndexHost[i + 1] = count;
+        fepListHost.jIndexHost[i + 1] = count;
     }
 
-    h_fepdata->shiftHost.resize(numiAtoms);
+    fepListHost.shiftHost.resize(numiAtoms);
     for (int i = 0; i < numiAtoms; i++)
     {
-        h_fepdata->shiftHost[i] = iList[i].shiftIndex;
+        fepListHost.shiftHost[i] = iList[i].shiftIndex;
     }
 
-    h_fepdata->exclFepHost.resize(numjAtoms);
+    fepListHost.exclFepHost.resize(numjAtoms);
     for (int j = 0; j < numjAtoms; j++)
     {
-        h_fepdata->exclFepHost[j] = jList[j].interacts;
+        fepListHost.exclFepHost[j] = jList[j].interacts;
     }
 
     bool                bDoTime      = (nb->bDoTime && numiAtoms != 0);
@@ -971,7 +972,7 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     reallocateDeviceBuffer(
             &d_feplist->iinr, numiAtoms, &d_feplist->numiAtoms, &d_feplist->maxNumiAtoms, deviceContext);
     copyToDeviceBuffer(&d_feplist->iinr,
-                       h_fepdata->iinrHost.data(),
+                       fepListHost.iinrHost.data(),
                        0,
                        numiAtoms,
                        deviceStream,
@@ -981,7 +982,7 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     reallocateDeviceBuffer(
             &d_feplist->shift, numiAtoms, &d_feplist->numShift, &d_feplist->maxNumShift, deviceContext);
     copyToDeviceBuffer(&d_feplist->shift,
-                       h_fepdata->shiftHost.data(),
+                       fepListHost.shiftHost.data(),
                        0,
                        numiAtoms,
                        deviceStream,
@@ -991,7 +992,7 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     reallocateDeviceBuffer(
             &d_feplist->jIndex, numiAtoms + 1, &d_feplist->numjIndex, &d_feplist->maxNumjIndex, deviceContext);
     copyToDeviceBuffer(&d_feplist->jIndex,
-                       h_fepdata->jIndexHost.data(),
+                       fepListHost.jIndexHost.data(),
                        0,
                        numiAtoms + 1,
                        deviceStream,
@@ -1001,7 +1002,7 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     reallocateDeviceBuffer(
             &d_feplist->jjnr, numjAtoms, &d_feplist->numjAtoms, &d_feplist->maxNumjAtoms, deviceContext);
     copyToDeviceBuffer(&d_feplist->jjnr,
-                       h_fepdata->jjnrHost.data(),
+                       fepListHost.jjnrHost.data(),
                        0,
                        numjAtoms,
                        deviceStream,
@@ -1011,7 +1012,7 @@ void gpu_init_feppairlist(NbnxmGpu*                 nb,
     reallocateDeviceBuffer(
             &d_feplist->exclFep, numjAtoms, &d_feplist->numExcl, &d_feplist->maxNumExcl, deviceContext);
     copyToDeviceBuffer(&d_feplist->exclFep,
-                       h_fepdata->exclFepHost.data(),
+                       fepListHost.exclFepHost.data(),
                        0,
                        numjAtoms,
                        deviceStream,

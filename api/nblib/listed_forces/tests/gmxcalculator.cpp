@@ -143,7 +143,6 @@ void ListedGmxCalculator::compute(gmx::ArrayRef<const gmx::RVec>     x,
     std::fill(forceBuffer.begin(), forceBuffer.end(), gmx::RVec{ 0, 0, 0 });
     std::fill(shiftBuffer.begin(), shiftBuffer.end(), gmx::RVec{ 0, 0, 0 });
 
-    const int numPerturbed = 0;
     gmxListedForces_->calculate(box_.legacyMatrix(),
                                 { x.data(), x.data() + x.size(), x.data() + x.size() },
                                 gmx::ArrayRef<const gmx::RVec>{},
@@ -157,7 +156,6 @@ void ListedGmxCalculator::compute(gmx::ArrayRef<const gmx::RVec>     x,
                                 gmx::ArrayRef<real>{},
                                 {},
                                 {},
-                                numPerturbed,
                                 nullptr,
                                 stepWork);
 

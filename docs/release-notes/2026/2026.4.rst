@@ -80,11 +80,14 @@ the simulation would deadlock on the first step.
 
 :issue:`5641`
 
-Fixed incorrect output forces with staged PP-PME communication
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+Avoid losing PME force contribution on force-output steps with staged PP-PME communication
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-With GPUs, separate PME rank, staged PP-PME communications, and force-output
-used on non-virial steps, the written forces were lacking the PME contribution.
+With multiple GPUs, a separate PME rank, staged PP-PME communications, and force-output
+used on non-virial steps, the forces on these steps were lacking the PME contribution.
+This affected both forces written to trajectory files and dynamics on these steps.
+
+:issue:`5844`
 
 Fix empty domain handling in PP-PME GPU communication
 """""""""""""""""""""""""""""""""""""""""""""""""""""

@@ -44,6 +44,7 @@ gmx_add_gtest_executable(gmxpreprocess-test
         gpp_bond_atomtype.cpp
         grompp.cpp
         grompp_deform.cpp
+        grompp_degreesoffreedom.cpp
         grompp_directives.cpp
         insert_molecules.cpp
         massrepartitioning.cpp

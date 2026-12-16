@@ -508,28 +508,21 @@ public:
 };
 
 /*! \internal
- * \brief GPU FEP Host Buffers */
-struct GpuFepHostData
+ * \brief Host staging buffers for the FEP pairlist of one interaction locality
+ *
+ * Each locality needs its own buffers, as the asynchronous H2D copy of the local
+ * list can still be pending while the non-local list is constructed.
+ */
+struct GpuFepListHostData
 {
-    GpuFepHostData(const HostAllocationPolicy& hostAllocationPolicy) :
-        allLambdaCoul{ hostAllocationPolicy },
-        allLambdaVdw{ hostAllocationPolicy },
+    explicit GpuFepListHostData(const HostAllocationPolicy& hostAllocationPolicy) :
         iinrHost{ hostAllocationPolicy },
         jjnrHost{ hostAllocationPolicy },
         jIndexHost{ hostAllocationPolicy },
         shiftHost{ hostAllocationPolicy },
-        exclFepHost{ hostAllocationPolicy },
-        atomTypes4Host{ hostAllocationPolicy },
-        ljComb4Host{ hostAllocationPolicy },
-        q4Host{ hostAllocationPolicy }
+        exclFepHost{ hostAllocationPolicy }
     {
     }
-    // Arrays of all lambda values
-    HostVector<float> allLambdaCoul;
-    HostVector<float> allLambdaVdw;
-
-    // The inverse of atom indices, used to find the correct atom indices
-    std::vector<int> atomIndicesInv;
     // The i-atom list on host
     HostVector<int> iinrHost;
     // The j-atom list on host
@@ -540,6 +533,32 @@ struct GpuFepHostData
     HostVector<int> shiftHost;
     // The FEP exclusions on host
     HostVector<int> exclFepHost;
+};
+
+/*! \internal
+ * \brief GPU FEP Host Buffers */
+struct GpuFepHostData
+{
+    explicit GpuFepHostData(const HostAllocationPolicy& hostAllocationPolicy) :
+        allLambdaCoul{ hostAllocationPolicy },
+        allLambdaVdw{ hostAllocationPolicy },
+        listHost{ { GpuFepListHostData{ hostAllocationPolicy },
+                    GpuFepListHostData{ hostAllocationPolicy } } },
+        atomTypes4Host{ hostAllocationPolicy },
+        ljComb4Host{ hostAllocationPolicy },
+        q4Host{ hostAllocationPolicy }
+    {
+        static_assert(static_cast<int>(InteractionLocality::Count) == 2,
+                      "All elements of listHost need a host allocation policy");
+    }
+    // Arrays of all lambda values
+    HostVector<float> allLambdaCoul;
+    HostVector<float> allLambdaVdw;
+
+    // The inverse of atom indices, used to find the correct atom indices
+    std::vector<int> atomIndicesInv;
+    // The pairlist staging buffers, per interaction locality
+    EnumerationArray<InteractionLocality, GpuFepListHostData> listHost;
 
     //! atom typeA&B indices, size numAtoms, only in FEP
     HostVector<int> atomTypes4Host;

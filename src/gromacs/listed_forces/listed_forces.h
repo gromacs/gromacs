@@ -193,7 +193,6 @@ public:
                    gmx::ArrayRef<const real>                 chargeB,
                    gmx::ArrayRef<const bool>                 atomIsPerturbed,
                    gmx::ArrayRef<const unsigned short>       cENER,
-                   int                                       nPerturbed,
                    int*                                      global_atom_index,
                    const gmx::StepWorkload&                  stepWork);
 
@@ -245,7 +244,7 @@ private:
                           gmx::ArrayRef<const real>                         chargeB,
                           gmx::ArrayRef<const bool>                         atomIsPerturbed,
                           gmx::ArrayRef<const unsigned short>               cENER,
-                          int                                               nPerturbed,
+                          int                                               numEnergyGroups,
                           t_fcdata*                                         fcd,
                           int*                                              global_atom_index);
     /*! \brief Internal function that calculates listed force interactions over threads. */

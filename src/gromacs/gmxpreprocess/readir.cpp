@@ -3450,8 +3450,14 @@ bool do_numbering(const int                     natoms,
     return ntot == natoms;
 }
 
-void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::string> gnames)
+} // namespace
+
+double countDegreesOfFreedomAfterMdModules(const gmx_mtop_t& mtop, t_inputrec* ir)
 {
+    GMX_RELEASE_ASSERT(ir->opts.ngtc == 0 || ir->opts.nrdf != nullptr,
+                       "The degrees of freedom can only be counted after do_index() has set up "
+                       "the temperature-coupling groups");
+
     t_grpopts*     opts;
     pull_params_t* pull;
     int            natoms, imin, jmin;
@@ -3469,8 +3475,8 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
 
     opts = &ir->opts;
 
-    const SimulationGroups& groups = mtop->groups;
-    natoms                         = mtop->natoms;
+    const SimulationGroups& groups = mtop.groups;
+    natoms                         = mtop.natoms;
 
     /* Allocate one more for a possible rest group */
     /* We need to sum degrees of freedom into doubles,
@@ -3496,7 +3502,7 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
         nrdf_vcm_sub[i] = 0;
     }
     snew(nrdf2, natoms);
-    for (const AtomProxy atomP : AtomRange(*mtop))
+    for (const AtomProxy atomP : AtomRange(mtop))
     {
         const t_atom& local = atomP.atom();
         int           i     = atomP.globalAtomNumber();
@@ -3523,9 +3529,9 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
     }
 
     as = 0;
-    for (const gmx_molblock_t& molb : mtop->molblock)
+    for (const gmx_molblock_t& molb : mtop.molblock)
     {
-        const gmx_moltype_t& molt = mtop->moltype[molb.type];
+        const gmx_moltype_t& molt = mtop.moltype[molb.type];
         const t_atom*        atom = molt.atoms.atom;
         for (int mol = 0; mol < molb.nmol; mol++)
         {
@@ -3636,12 +3642,12 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
                             0.5 * imin;
                     if (nrdf_tc[getGroupType(groups, SimulationAtomGroupType::TemperatureCoupling, ai)] < 0)
                     {
+                        const int tcGroup =
+                                getGroupType(groups, SimulationAtomGroupType::TemperatureCoupling, ai);
                         gmx_fatal(FARGS,
                                   "Center of mass pulling constraints caused the number of degrees "
                                   "of freedom for temperature coupling group %s to be negative",
-                                  gnames[groups.groups[SimulationAtomGroupType::TemperatureCoupling][getGroupType(
-                                                 groups, SimulationAtomGroupType::TemperatureCoupling, ai)]]
-                                          .c_str());
+                                  *groups.groupNames[groups.groups[SimulationAtomGroupType::TemperatureCoupling][tcGroup]]);
                     }
                 }
                 else
@@ -3740,10 +3746,17 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
         {
             opts->nrdf[i] = 0;
         }
-        fprintf(stderr,
-                "Number of degrees of freedom in T-Coupling group %s is %.2f\n",
-                gnames[groups.groups[SimulationAtomGroupType::TemperatureCoupling][i]].c_str(),
-                opts->nrdf[i]);
+    }
+
+    /* The VCM groups, with the rest group, cover the system once. Their
+     * counts can be half-integer, as pull constraints and constraints on
+     * atoms without degrees of freedom left remove half a degree of freedom */
+    double nrdf_tot = 0;
+    for (gmx::Index j = 0;
+         j < gmx::ssize(groups.groups[SimulationAtomGroupType::MassCenterVelocityRemoval]) + 1;
+         j++)
+    {
+        nrdf_tot += std::max(nrdf_vcm[j] - nrdf_vcm_sub[j], 0.0);
     }
 
     sfree(nrdf2);
@@ -3752,7 +3765,12 @@ void calc_nrdf(const gmx_mtop_t* mtop, t_inputrec* ir, ArrayRef<const std::strin
     sfree(dof_vcm);
     sfree(na_vcm);
     sfree(nrdf_vcm_sub);
+
+    return nrdf_tot;
 }
+
+namespace
+{
 
 bool do_egp_flag(t_inputrec* ir, SimulationGroups* groups, const char* option, const char* val, int flag)
 {
@@ -4561,8 +4579,8 @@ void do_index(const char*                                 mdparin,
         checkAndUpdateVcmFreezeGroupConsistency(groups, natoms, ir->opts, wi);
     }
 
-    /* Now we have filled the freeze struct, so we can calculate NRDF */
-    calc_nrdf(mtop, ir, gnames);
+    /* The degrees of freedom are counted by countDegreesOfFreedomAfterMdModules(),
+     * as the MDModules can change the constraints of the topology */
 
     auto user1GroupNames = splitString(inputrecStrings->user1);
     do_numbering(natoms,

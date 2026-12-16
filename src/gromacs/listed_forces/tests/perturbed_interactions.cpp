@@ -253,7 +253,6 @@ void computeListedForces(const TestSystem&                                  syst
                      charges,
                      {},
                      cENER,
-                     0,
                      nullptr,
                      stepWork);
     }

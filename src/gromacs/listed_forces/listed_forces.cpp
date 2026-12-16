@@ -656,7 +656,7 @@ void ListedForces::calcListedLambda(const InteractionDefinitions& idef,
                                     gmx::ArrayRef<const real>                         chargeB,
                                     gmx::ArrayRef<const bool>           atomIsPerturbed,
                                     gmx::ArrayRef<const unsigned short> cENER,
-                                    int                                 nPerturbed,
+                                    const int                           numEnergyGroups,
                                     t_fcdata*                           fcd,
                                     int*                                global_atom_index)
 {
@@ -718,7 +718,7 @@ void ListedForces::calcListedLambda(const InteractionDefinitions& idef,
                                      chargeB,
                                      atomIsPerturbed,
                                      cENER,
-                                     nPerturbed,
+                                     numEnergyGroups,
                                      fcd,
                                      tempFlags,
                                      global_atom_index);
@@ -741,7 +741,6 @@ void ListedForces::calculate(const matrix                              box,
                              gmx::ArrayRef<const real>                 chargeB,
                              gmx::ArrayRef<const bool>                 atomIsPerturbed,
                              gmx::ArrayRef<const unsigned short>       cENER,
-                             int                                       nPerturbed,
                              int*                                      global_atom_index,
                              const gmx::StepWorkload&                  stepWork)
 {
@@ -910,7 +909,7 @@ void ListedForces::calculate(const matrix                              box,
                                  chargeB,
                                  atomIsPerturbed,
                                  cENER,
-                                 nPerturbed,
+                                 numEnergyGroups_,
                                  fcdata,
                                  global_atom_index);
                 sum_epot(*foreignEnergyGroups_, foreign_term);

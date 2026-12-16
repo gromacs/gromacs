@@ -302,6 +302,11 @@ void tMPI_Mult_recv(tMPI_Comm comm, struct coll_env *cev, int rank,
                     int index, int expected_tag, tMPI_Datatype recvtype,
                     size_t recvsize, void *recvbuf, int *ret)
 {
+
+    /* This acquire barrier pairs with the release barrier in tMPI_Post_multi()
+     * and in alltoall so that we don't read stale values of the sender's tag,
+     * datatype, buf, bufsize, or of its send buffer contents. */
+    tMPI_Atomic_memory_barrier_acq();
     size_t sendsize = cev->met[rank].bufsize[index];
 
     /* check tags, types */

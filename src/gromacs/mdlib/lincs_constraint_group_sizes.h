@@ -68,6 +68,17 @@ struct AtomPair
  *
  * Allows reducing the number of contested atomics in LINCS GPU kernel.
  *
+ * A group is a run of consecutive constraints that share their first atom.
+ * For the first constraint of a group, \p constraintGroupSize is set to the
+ * number of the other constraints in the group, and for those it is set to 0.
+ * The entries of constraints that are not in a group are left unchanged, and
+ * should be -1.
+ *
+ * The kernel updates the shared first atom of a group without atomics, so
+ * constraints are only grouped when no constraint outside the group has that
+ * atom. This excludes e.g. the C-H constraints of a carbon that is also
+ * constrained to another heavy atom, as with all-bonds constraints.
+ *
  * \param[in] numConstraints Number of constraints in system.
  * \param[in] constraintsHost The host constraint array to get sizes from.
  * \param[in,out] constraintGroupSize Number of constraints in a block.

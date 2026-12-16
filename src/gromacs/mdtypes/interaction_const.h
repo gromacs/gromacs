@@ -224,8 +224,8 @@ struct interaction_const_t
 /*! \brief Returns modified shift and switch constants for the VdW interaction modifier
  *
  * Clears the shift and switch constants and then sets those needed for
- * the interaction modifier \p vdw->modifier. Uses \p vdw->cutoff and,
- * for the switch modifiers, \p vdw->switchDistance, which should
+ * the interaction modifier \p vdw.modifier. Uses \p vdw.cutoff and,
+ * for the switch modifiers, \p vdw.switchDistance, which should
  * thus be set before calling this function.
  */
 interaction_const_t::VanDerWaalsSettings

@@ -45,6 +45,9 @@
 
 #include <cassert>
 
+#include <algorithm>
+#include <vector>
+
 #include "gromacs/utility/arrayref.h"
 #include "gromacs/utility/gmxassert.h"
 
@@ -82,13 +85,28 @@ void findConstraintGroupSizes(const int                numConstraints,
      *
      * The logic here is to sweep over the constraints
      * and look up hydrogen groups (CH3 groups depicted)
-     * and accumulate all updates in the heavy atom before
-     * we do an atomicAdd().
+     * and accumulate all updates in the heavy atom.
      *
-     * atomicAdd might still be needed since it's possible
-     * that constraints from different thread blocks
-     * to update the same heavy atom - need to validate this!
+     * The heavy atom is updated without atomics, so a group is
+     * only formed when it contains all constraints of the heavy
+     * atom. This is not the case e.g. for a carbon that is also
+     * constrained to another heavy atom with all-bonds constraints.
      */
+    int maxAtomIndex = -1;
+    for (const AtomPair& pair : constraintsHost)
+    {
+        maxAtomIndex = std::max({ maxAtomIndex, pair.i, pair.j });
+    }
+    std::vector<int> numConstraintsOfAtom(maxAtomIndex + 1, 0);
+    for (const AtomPair& pair : constraintsHost)
+    {
+        if (pair.i != -1)
+        {
+            numConstraintsOfAtom[pair.i]++;
+            numConstraintsOfAtom[pair.j]++;
+        }
+    }
+
     int      c1           = 1;
     AtomPair previousPair = constraintsHost[0];
     while (c1 < numConstraints)
@@ -114,10 +132,11 @@ void findConstraintGroupSizes(const int                numConstraints,
         // If no constraint group is present, then the sentinel value of
         // -1 stays unchanged in the array to indicate that no group has
         // been found.
-        if (hydrogenGroupSize > 0)
+        // Index into c1 - 1, as the very first constraint by definition
+        // can't match any previous constraints
+        if (hydrogenGroupSize > 0
+            && numConstraintsOfAtom[constraintsHost[c1 - 1].i] == hydrogenGroupSize + 1)
         {
-            // Index into c1 - 1, as the very first constraint by definition
-            // can't match any previous constraints
             constraintGroupSize[c1 - 1] = hydrogenGroupSize;
             GMX_RELEASE_ASSERT(c1 + hydrogenGroupSize - 1 < numConstraintsThreads,
                                "Size of constraint group overflows storage");
@@ -125,8 +144,8 @@ void findConstraintGroupSizes(const int                numConstraints,
             {
                 constraintGroupSize[c1 + cgc] = 0;
             }
-            c1 += hydrogenGroupSize;
         }
+        c1 += hydrogenGroupSize;
         c1++;
     }
 }

@@ -837,6 +837,7 @@ void GpuHaloExchangeNvshmemHelper::allocateAndInitSignalBufs(int totalNumPulses)
         CU_RET_ERR(stat, "Initializing the PP halo exchange NVSHMEM signal buffer failed");
         nvshmemx_sync_all_on_stream(stream_.stream());
 #endif
+        stream_.synchronize();
     }
 }
 

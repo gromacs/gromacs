@@ -1117,6 +1117,10 @@ void LegacySimulator::do_md()
         // at the end of the previous step
         const bool isCheckpointingStep =
                 checkpointHandler->decideIfCheckpointingThisStep(bNS, bFirstStep, bLastStep);
+        if (isCheckpointingStep)
+        {
+            mdModulesNotifiers_.simulationRunNotifier_.notify(MDModulesCheckpointingStepSignal{ step });
+        }
 
         runScheduleWork_->stepWork = setupStepWorkload(legacyForceFlags,
                                                        ir->mtsLevels,

@@ -191,6 +191,19 @@ struct MDModulesPairlistConstructedSignal
     ArrayRef<const int> atomTypes_;
 };
 
+/*! \libinternal \brief Notification that a checkpoint will be written at a step
+ *
+ * This notification is emitted on every rank that runs the integrator, before the
+ * force calculation of \p step_, when a checkpoint will be written at that step.
+ * Unlike MDModulesWriteCheckpointData, which is notified on the main rank only while
+ * the checkpoint is written, it lets modules prepare collective work for the step.
+ */
+struct MDModulesCheckpointingStepSignal
+{
+    //! The step at which the checkpoint will be written
+    int64_t step_;
+};
+
 /*! \libinternal \brief Check if module outputs energy to a specific field.
  *
  * Ensures that energy is output for this module.
@@ -551,9 +564,12 @@ struct MDModulesNotifiers
      *
      * \tparam MDModulesAtomsRedistributedSignal  Allows modules to react on atom redistribution
      * \tparam MDModulesPairlistConstructedSignal  Enables access to the pairlist
+     * \tparam MDModulesCheckpointingStepSignal  Tells modules on all ranks that a checkpoint
+     *                                            will be written at a step
      */
     BuildMDModulesNotifier<const MDModulesAtomsRedistributedSignal&,
-                           const MDModulesPairlistConstructedSignal&>::type simulationRunNotifier_;
+                           const MDModulesPairlistConstructedSignal&,
+                           const MDModulesCheckpointingStepSignal&>::type simulationRunNotifier_;
 };
 
 } // namespace gmx

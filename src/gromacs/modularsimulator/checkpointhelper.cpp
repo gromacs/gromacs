@@ -47,6 +47,7 @@
 
 #include "gromacs/domdec/domdec.h"
 #include "gromacs/mdlib/mdoutf.h"
+#include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/checkpointdata.h"
 #include "gromacs/mdtypes/commrec.h"
 #include "gromacs/mdtypes/energyhistory.h"
@@ -70,7 +71,8 @@ CheckpointHelper::CheckpointHelper(std::vector<std::tuple<std::string, ICheckpoi
                                    ObservablesHistory*                observablesHistory,
                                    gmx_walltime_accounting*           walltime_accounting,
                                    t_state*                           state_global,
-                                   bool                               writeFinalCheckpoint) :
+                                   bool                               writeFinalCheckpoint,
+                                   const MDModulesNotifiers&          mdModulesNotifiers) :
     clients_(std::move(clients)),
     checkpointHandler_(std::move(checkpointHandler)),
     initStep_(initStep),
@@ -81,7 +83,8 @@ CheckpointHelper::CheckpointHelper(std::vector<std::tuple<std::string, ICheckpoi
     cr_(cr),
     observablesHistory_(observablesHistory),
     walltime_accounting_(walltime_accounting),
-    state_global_(state_global)
+    state_global_(state_global),
+    mdModulesNotifiers_(mdModulesNotifiers)
 {
     if (!observablesHistory_->energyHistory)
     {
@@ -98,6 +101,8 @@ void CheckpointHelper::run(Step step, Time time)
     // reads out signal, decides if we should signal checkpoint
     if (checkpointHandler_->decideIfCheckpointingThisStep(true, step == initStep_, false))
     {
+        // This runs on all ranks before the force calculation of the step
+        mdModulesNotifiers_.simulationRunNotifier_.notify(MDModulesCheckpointingStepSignal{ step });
         writeCheckpoint(step, time);
     }
 
@@ -112,6 +117,8 @@ void CheckpointHelper::scheduleTask(Step step, Time time, const RegisterRunFunct
     {
         return;
     }
+    // Scheduling happens on all ranks before any task of the step, including the forces, runs
+    mdModulesNotifiers_.simulationRunNotifier_.notify(MDModulesCheckpointingStepSignal{ step });
     registerRunFunction([this, step, time]() { writeCheckpoint(step, time); });
 }
 

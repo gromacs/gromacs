@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="referencedata.xsl"?>
+<ReferenceData>
+  <Sequence Name="FinalPositions">
+    <Int Name="Length">4</Int>
+    <Atom>
+      <Real Name="XX">0.0019186977</Real>
+      <Real Name="YY">0.0040000002</Real>
+      <Real Name="ZZ">-0.003</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">0.15148334</Real>
+      <Real Name="YY">-0.0049785711</Real>
+      <Real Name="ZZ">0.0040668729</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">0.18550304</Real>
+      <Real Name="YY">0.08827956</Real>
+      <Real Name="ZZ">-0.0080000004</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">0.17567243</Real>
+      <Real Name="YY">-0.051536702</Real>
+      <Real Name="ZZ">0.089197531</Real>
+    </Atom>
+  </Sequence>
+  <Sequence Name="FinalVelocities">
+    <Int Name="Length">4</Int>
+    <Atom>
+      <Real Name="XX">7.9186969</Real>
+      <Real Name="YY">0</Real>
+      <Real Name="ZZ">0</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">-6.5166535</Real>
+      <Real Name="YY">2.0214286</Real>
+      <Real Name="ZZ">0.066872455</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">-4.4969482</Real>
+      <Real Name="YY">-12.720443</Real>
+      <Real Name="ZZ">1</Real>
+    </Atom>
+    <Atom>
+      <Real Name="XX">0.67242742</Real>
+      <Real Name="YY">1.4632995</Real>
+      <Real Name="ZZ">-0.80246943</Real>
+    </Atom>
+  </Sequence>
+  <VirialScaled>
+    <Real Name="XX">0.012614457</Real>
+    <Real Name="XY">0.0004085305</Real>
+    <Real Name="XZ">2.67463e-05</Real>
+    <Real Name="YX">0.0004085305</Real>
+    <Real Name="YY">0.0012211233</Real>
+    <Real Name="YZ">-3.7828409e-05</Real>
+    <Real Name="ZX">2.6746302e-05</Real>
+    <Real Name="ZY">-3.7828409e-05</Real>
+    <Real Name="ZZ">6.5521628e-05</Real>
+  </VirialScaled>
+</ReferenceData>
