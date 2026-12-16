@@ -381,16 +381,12 @@ void ThreadedForceBuffer<ForceBufferElementType>::reduceTemplated(
     /* When necessary, reduce virial using one thread only */
     if (stepWork.computeVirial && numBuffers > reductionBeginIndex)
     {
+        GMX_ASSERT(forceBuffer, "Need a valid force buffer for reduction");
+
         gmx::ArrayRef<const std::unique_ptr<ThreadForceBuffer<ForceBufferElementType>>> f_t =
                 threadForceBuffers_;
 
-        if (stepWork.computeVirial)
-        {
-            GMX_ASSERT(forceBuffer, "Need a valid force buffer for reduction");
-
-            reduceVirialData(forceBuffer,
-                             f_t.subArray(reductionBeginIndex, numBuffers - reductionBeginIndex));
-        }
+        reduceVirialData(forceBuffer, f_t.subArray(reductionBeginIndex, numBuffers - reductionBeginIndex));
     }
 
     reduceEnergiesAndDvdl(ener, grpp, dvdl, stepWork, reductionBeginIndex);
@@ -428,7 +424,7 @@ void ThreadedForceBuffer<ForceBufferElementType>::reduceEnergiesAndDvdl(
 {
     const int numBuffers = numThreadBuffers();
 
-    /* When necessary, reduce energy and virial using one thread only */
+    /* When necessary, reduce energies and dV/dlambda using one thread only */
     if ((stepWork.computeEnergy || stepWork.computeDhdl) && numBuffers > reductionBeginIndex)
     {
         gmx::ArrayRef<const std::unique_ptr<ThreadForceBuffer<ForceBufferElementType>>> f_t =
