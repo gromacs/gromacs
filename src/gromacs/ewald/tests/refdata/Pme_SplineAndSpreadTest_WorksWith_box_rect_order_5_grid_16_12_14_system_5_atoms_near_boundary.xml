@@ -1,0 +1,415 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="referencedata.xsl"?>
+<ReferenceData>
+  <Splines Name="Values">
+    <Sequence Name="X">
+      <Int Name="Length">25</Int>
+      <Real>9.7606664551099141e-05</Real>
+      <Real>0.091817572983134588</Real>
+      <Real>0.55149497294226957</Real>
+      <Real>0.3411669073157596</Real>
+      <Real>0.01542294009428501</Real>
+      <Real>0.032531206336622244</Real>
+      <Real>0.42753917208224612</Real>
+      <Real>0.48732857444154098</Real>
+      <Real>0.052600507139504753</Real>
+      <Real>5.4000008583069348e-07</Real>
+      <Real>0.015422937737159855</Real>
+      <Real>0.3411668910884349</Real>
+      <Real>0.55149498271886144</Real>
+      <Real>0.091817581738103476</Real>
+      <Real>9.7606717440297167e-05</Real>
+      <Real>0.0069905060416666862</Real>
+      <Real>0.26646196594182331</Real>
+      <Real>0.58680437579747502</Real>
+      <Real>0.1390433121077983</Real>
+      <Real>0.00069984011123657894</Real>
+      <Real>0.00069984011123657894</Real>
+      <Real>0.1390433121077983</Real>
+      <Real>0.58680437579747502</Real>
+      <Real>0.26646196594182331</Real>
+      <Real>0.0069905060416666862</Real>
+    </Sequence>
+    <Sequence Name="Y">
+      <Int Name="Length">25</Int>
+      <Real>0.00026482436202684712</Real>
+      <Real>0.11134866286598322</Real>
+      <Real>0.56991291318620385</Real>
+      <Real>0.30742181452714107</Real>
+      <Real>0.011051785058644917</Real>
+      <Real>3.2694341323131533e-06</Real>
+      <Real>0.059693342534815029</Real>
+      <Real>0.5027803775560491</Real>
+      <Real>0.40946376433135129</Real>
+      <Real>0.028059246143652173</Real>
+      <Real>0.023935341498005483</Real>
+      <Real>0.39047742642995803</Real>
+      <Real>0.51783889103179159</Real>
+      <Real>0.067736654502774843</Real>
+      <Real>1.1686537470029172e-05</Real>
+      <Real>0.0042371897924294473</Real>
+      <Real>0.22857215437598163</Real>
+      <Real>0.59634593605151953</Real>
+      <Real>0.16934875949050657</Real>
+      <Real>0.0014959602895627678</Real>
+      <Real>0.0016643598673938261</Real>
+      <Real>0.17437605097104794</Real>
+      <Real>0.59720856359344854</Real>
+      <Real>0.22285605074872977</Real>
+      <Real>0.003894974819379803</Real>
+    </Sequence>
+    <Sequence Name="Z">
+      <Int Name="Length">25</Int>
+      <Real>1.6006665235559193e-05</Real>
+      <Real>0.070293305901136791</Real>
+      <Real>0.52215737207117152</Real>
+      <Real>0.38474130836406029</Real>
+      <Real>0.02279200699839572</Real>
+      <Real>0.028572896224475928</Real>
+      <Real>0.41166188053132358</Real>
+      <Real>0.50096025063937932</Real>
+      <Real>0.058802238850765548</Real>
+      <Real>2.7337540555022866e-06</Real>
+      <Real>0.0057691015215450324</Real>
+      <Real>0.2511121131232748</Real>
+      <Real>0.59143243185634342</Real>
+      <Real>0.15072242003758451</Real>
+      <Real>0.00096393346125218525</Real>
+      <Real>0.00049413365003944199</Real>
+      <Real>0.12790462562249191</Real>
+      <Real>0.58110463236885135</Real>
+      <Real>0.28210030710536321</Real>
+      <Real>0.0083963012532540463</Real>
+      <Real>0.0012965398840802946</Real>
+      <Real>0.16292850276630205</Real>
+      <Real>0.59496857239936662</Real>
+      <Real>0.23609117797830781</Real>
+      <Real>0.0047152069719431861</Real>
+    </Sequence>
+  </Splines>
+  <Splines Name="Derivatives">
+    <Sequence Name="X">
+      <Int Name="Length">25</Int>
+      <Real>-0.0017746666378180185</Real>
+      <Real>-0.29376799925708774</Real>
+      <Real>-0.32804800120973576</Real>
+      <Real>0.54449866674200686</Real>
+      <Real>0.079092000362634654</Real>
+      <Real>-0.13843066561333339</Real>
+      <Real>-0.52474400078010552</Real>
+      <Real>0.46481599840450283</Real>
+      <Real>0.19832266798464457</Real>
+      <Real>3.600000429153459e-05</Real>
+      <Real>-0.079091991296768513</Real>
+      <Real>-0.54449866485849929</Real>
+      <Real>0.32804797096633842</Real>
+      <Real>0.29376801782989503</Real>
+      <Real>0.0017746673590343103</Real>
+      <Real>-0.043690663736979225</Real>
+      <Real>-0.51670399541091894</Real>
+      <Real>0.1722559829597472</Real>
+      <Real>0.38036267526117956</Real>
+      <Real>0.0077760009269714726</Real>
+      <Real>-0.0077760009269714726</Real>
+      <Real>-0.38036267526117956</Real>
+      <Real>-0.1722559829597472</Real>
+      <Real>0.51670399541091894</Real>
+      <Real>0.043690663736979225</Real>
+    </Sequence>
+    <Sequence Name="Y">
+      <Int Name="Length">25</Int>
+      <Real>-0.0037516786511352768</Real>
+      <Real>-0.33269800321230386</Real>
+      <Real>-0.26174884540188259</Real>
+      <Real>0.53659841504521799</Real>
+      <Real>0.061600112220103753</Real>
+      <Real>-0.00013895098350821233</Real>
+      <Real>-0.21759873877237662</Real>
+      <Real>-0.44048770256624481</Real>
+      <Real>0.5343274253836523</Real>
+      <Real>0.12389796693847727</Real>
+      <Real>-0.10997321004988203</Real>
+      <Real>-0.54102967151937675</Real>
+      <Real>0.41234019300916841</Real>
+      <Real>0.23830146873932159</Real>
+      <Real>0.00036121982076877231</Real>
+      <Real>-0.030013429209081649</Real>
+      <Real>-0.48841222748544366</Real>
+      <Real>0.08061140381961257</Real>
+      <Real>0.42406759165343255</Real>
+      <Real>0.013746661221480222</Real>
+      <Real>-0.014891642691260943</Real>
+      <Real>-0.4305602531200719</Real>
+      <Real>-0.066028154810564788</Real>
+      <Real>0.48330363974638907</Real>
+      <Real>0.028176410875508533</Real>
+    </Sequence>
+    <Sequence Name="Z">
+      <Int Name="Length">25</Int>
+      <Real>-0.00045733330266674424</Real>
+      <Real>-0.24463733145328359</Real>
+      <Real>-0.40334400269490478</Real>
+      <Real>0.54242933296032736</Real>
+      <Real>0.1060093344905277</Real>
+      <Real>-0.12559515284625739</Real>
+      <Real>-0.53333600821781002</Real>
+      <Real>0.44357897510957578</Real>
+      <Real>0.21523068581930832</Real>
+      <Real>0.00012150013518338448</Real>
+      <Real>-0.037830172100494566</Real>
+      <Real>-0.50639601068365514</Real>
+      <Real>0.13616903544765691</Real>
+      <Real>0.39817064955762993</Real>
+      <Real>0.0098864977788628797</Real>
+      <Real>-0.0059894990912676312</Real>
+      <Real>-0.36215865644947687</Real>
+      <Real>-0.20758701941466312</Real>
+      <Real>0.5256080045428273</Real>
+      <Real>0.05012717041258026</Real>
+      <Real>-0.012347999172002095</Real>
+      <Real>-0.41547466134194527</Real>
+      <Real>-0.099488011554419997</Real>
+      <Real>0.49479200382268423</Real>
+      <Real>0.032518668245683134</Real>
+    </Sequence>
+  </Splines>
+  <Sequence Name="Gridline indices">
+    <Int Name="Length">5</Int>
+    <Vector>
+      <Int Name="X">15</Int>
+      <Int Name="Y">11</Int>
+      <Int Name="Z">13</Int>
+    </Vector>
+    <Vector>
+      <Int Name="X">15</Int>
+      <Int Name="Y">10</Int>
+      <Int Name="Z">13</Int>
+    </Vector>
+    <Vector>
+      <Int Name="X">14</Int>
+      <Int Name="Y">10</Int>
+      <Int Name="Z">12</Int>
+    </Vector>
+    <Vector>
+      <Int Name="X">15</Int>
+      <Int Name="Y">11</Int>
+      <Int Name="Z">12</Int>
+    </Vector>
+    <Vector>
+      <Int Name="X">14</Int>
+      <Int Name="Y">10</Int>
+      <Int Name="Z">13</Int>
+    </Vector>
+  </Sequence>
+  <NonZeroGridValues Name="RealSpaceGrid">
+    <Real Name="Cell 0 0 0">0.91333589421736139</Real>
+    <Real Name="Cell 0 0 1">1.1894261441251341</Real>
+    <Real Name="Cell 0 0 12">0.0050509768355292434</Real>
+    <Real Name="Cell 0 0 13">0.23606206201048369</Real>
+    <Real Name="Cell 0 0 2">0.37687291647272592</Real>
+    <Real Name="Cell 0 0 3">0.0075097753320959287</Real>
+    <Real Name="Cell 0 1 0">0.34755074255407287</Real>
+    <Real Name="Cell 0 1 1">0.57257533394548121</Real>
+    <Real Name="Cell 0 1 12">0.00072484149963832013</Real>
+    <Real Name="Cell 0 1 13">0.053908721919579364</Real>
+    <Real Name="Cell 0 1 2">0.19357030290605792</Real>
+    <Real Name="Cell 0 1 3">0.0054232608535498645</Real>
+    <Real Name="Cell 0 10 0">0.024482199701468522</Real>
+    <Real Name="Cell 0 10 1">0.0085155197345595235</Real>
+    <Real Name="Cell 0 10 12">0.00023226790781638517</Real>
+    <Real Name="Cell 0 10 13">0.010115330296322965</Real>
+    <Real Name="Cell 0 10 2">0.0010096642355514318</Real>
+    <Real Name="Cell 0 10 3">1.9387578122727797e-05</Real>
+    <Real Name="Cell 0 11 0">0.47413098425229255</Real>
+    <Real Name="Cell 0 11 1">0.37375887123464985</Real>
+    <Real Name="Cell 0 11 12">0.0037896622013725801</Real>
+    <Real Name="Cell 0 11 13">0.1666502384769239</Real>
+    <Real Name="Cell 0 11 2">0.10449938308658388</Real>
+    <Real Name="Cell 0 11 3">0.0020326609532774942</Real>
+    <Real Name="Cell 0 2 0">0.035845661761361489</Real>
+    <Real Name="Cell 0 2 1">0.060140310600249082</Real>
+    <Real Name="Cell 0 2 12">1.9289499224934095e-05</Real>
+    <Real Name="Cell 0 2 13">0.0054688791341755399</Real>
+    <Real Name="Cell 0 2 2">0.029337464752253059</Real>
+    <Real Name="Cell 0 2 3">0.0015701423533173839</Real>
+    <Real Name="Cell 0 3 0">0.00036826068800840884</Real>
+    <Real Name="Cell 0 3 1">0.0013524707192579056</Real>
+    <Real Name="Cell 0 3 12">1.6939406165651438e-07</Real>
+    <Real Name="Cell 0 3 13">4.3885507185846433e-05</Real>
+    <Real Name="Cell 0 3 2">0.00092816303863069074</Real>
+    <Real Name="Cell 0 3 3">5.4813701876976669e-05</Real>
+    <Real Name="Cell 1 0 0">0.41541099423136391</Real>
+    <Real Name="Cell 1 0 1">0.70328877949856572</Real>
+    <Real Name="Cell 1 0 12">0.00089361854227404847</Real>
+    <Real Name="Cell 1 0 13">0.061981599231299707</Real>
+    <Real Name="Cell 1 0 2">0.235731120948795</Real>
+    <Real Name="Cell 1 0 3">0.0064770026174968045</Real>
+    <Real Name="Cell 1 1 0">0.39583960414947456</Real>
+    <Real Name="Cell 1 1 1">0.76740236226640512</Real>
+    <Real Name="Cell 1 1 12">0.00025814339994916522</Real>
+    <Real Name="Cell 1 1 13">0.051688153767190929</Real>
+    <Real Name="Cell 1 1 2">0.36482393685752873</Real>
+    <Real Name="Cell 1 1 3">0.018157362997441927</Real>
+    <Real Name="Cell 1 10 0">0.0042694689812192016</Real>
+    <Real Name="Cell 1 10 1">0.002122274803308817</Real>
+    <Real Name="Cell 1 10 12">3.866993949052994e-05</Real>
+    <Real Name="Cell 1 10 13">0.0016856747445993189</Real>
+    <Real Name="Cell 1 10 2">0.00044739700305127932</Real>
+    <Real Name="Cell 1 10 3">8.8037079783884476e-06</Real>
+    <Real Name="Cell 1 11 0">0.11481687929487985</Real>
+    <Real Name="Cell 1 11 1">0.1543446332035896</Real>
+    <Real Name="Cell 1 11 12">0.00063191196757645177</Real>
+    <Real Name="Cell 1 11 13">0.029166711332435157</Real>
+    <Real Name="Cell 1 11 2">0.048868737231468937</Real>
+    <Real Name="Cell 1 11 3">0.00093037156391836647</Real>
+    <Real Name="Cell 1 2 0">0.086614403503413595</Real>
+    <Real Name="Cell 1 2 1">0.24624618660814759</Real>
+    <Real Name="Cell 1 2 12">4.2248605627656938e-05</Real>
+    <Real Name="Cell 1 2 13">0.011498728248155858</Real>
+    <Real Name="Cell 1 2 2">0.15748518634933989</Real>
+    <Real Name="Cell 1 2 3">0.0091787926793717722</Real>
+    <Real Name="Cell 1 3 0">0.0014540965048067205</Real>
+    <Real Name="Cell 1 3 1">0.0077556145542514686</Real>
+    <Real Name="Cell 1 3 12">3.7304076873714947e-07</Real>
+    <Real Name="Cell 1 3 13">9.6791410302712069e-05</Real>
+    <Real Name="Cell 1 3 2">0.00556398789538906</Real>
+    <Real Name="Cell 1 3 3">0.00032923415476317973</Real>
+    <Real Name="Cell 14 0 0">0.014693458185444187</Real>
+    <Real Name="Cell 14 0 1">0.004718355409594404</Real>
+    <Real Name="Cell 14 0 12">0.00014053023850932577</Real>
+    <Real Name="Cell 14 0 13">0.0061191515499527602</Real>
+    <Real Name="Cell 14 0 2">0.00043889991548779291</Real>
+    <Real Name="Cell 14 0 3">8.2967445251111521e-06</Real>
+    <Real Name="Cell 14 1 0">0.0019914785491329588</Real>
+    <Real Name="Cell 14 1 1">0.00087091168570311683</Real>
+    <Real Name="Cell 14 1 12">1.8382258223464222e-05</Real>
+    <Real Name="Cell 14 1 13">0.00080097724449530174</Real>
+    <Real Name="Cell 14 1 2">0.0001580904768223726</Real>
+    <Real Name="Cell 14 1 3">3.0960368481857792e-06</Real>
+    <Real Name="Cell 14 10 0">0.00066670308036919019</Real>
+    <Real Name="Cell 14 10 1">0.00017261858515692281</Real>
+    <Real Name="Cell 14 10 12">6.4955323127910265e-06</Real>
+    <Real Name="Cell 14 10 13">0.00028273787837400491</Real>
+    <Real Name="Cell 14 10 2">2.2430412431264889e-06</Real>
+    <Real Name="Cell 14 10 3">2.3122187891154904e-08</Real>
+    <Real Name="Cell 14 11 0">0.010947163498320896</Real>
+    <Real Name="Cell 14 11 1">0.0030741521010240872</Real>
+    <Real Name="Cell 14 11 12">0.00010596710061574123</Real>
+    <Real Name="Cell 14 11 13">0.0046131040305127579</Real>
+    <Real Name="Cell 14 11 2">0.00013900186328965895</Real>
+    <Real Name="Cell 14 11 3">2.4225264579250521e-06</Real>
+    <Real Name="Cell 14 2 0">2.1948768277982649e-06</Real>
+    <Real Name="Cell 14 2 1">6.9106387112483542e-06</Real>
+    <Real Name="Cell 14 2 12">3.1714726847554332e-09</Real>
+    <Real Name="Cell 14 2 13">1.529238505401598e-07</Real>
+    <Real Name="Cell 14 2 2">2.7098813532814374e-06</Real>
+    <Real Name="Cell 14 2 3">5.411109782768307e-08</Real>
+    <Real Name="Cell 15 0 0">0.38600808116009849</Real>
+    <Real Name="Cell 15 0 1">0.30124644603309458</Real>
+    <Real Name="Cell 15 0 12">0.0031093127450761895</Real>
+    <Real Name="Cell 15 0 13">0.1366023711062844</Real>
+    <Real Name="Cell 15 0 2">0.084441541012757151</Real>
+    <Real Name="Cell 15 0 3">0.0016490368518002725</Real>
+    <Real Name="Cell 15 1 0">0.072820299322008494</Real>
+    <Real Name="Cell 15 1 1">0.098795228343937502</Real>
+    <Real Name="Cell 15 1 12">0.00040840080356715797</Real>
+    <Real Name="Cell 15 1 13">0.01886753173105115</Real>
+    <Real Name="Cell 15 1 2">0.032059989254966233</Real>
+    <Real Name="Cell 15 1 3">0.00061817305717809675</Real>
+    <Real Name="Cell 15 10 0">0.014889094586730236</Real>
+    <Real Name="Cell 15 10 1">0.0043336487854871587</Real>
+    <Real Name="Cell 15 10 12">0.00014368602161830905</Real>
+    <Real Name="Cell 15 10 13">0.0062554996979553128</Real>
+    <Real Name="Cell 15 10 2">0.00025403334778234109</Real>
+    <Real Name="Cell 15 10 3">4.5938862675820095e-06</Real>
+    <Real Name="Cell 15 11 0">0.25808862614943617</Real>
+    <Real Name="Cell 15 11 1">0.12336073103316343</Real>
+    <Real Name="Cell 15 11 12">0.0023440839237360575</Real>
+    <Real Name="Cell 15 11 13">0.10224496017881932</Real>
+    <Real Name="Cell 15 11 2">0.02465303241548485</Real>
+    <Real Name="Cell 15 11 3">0.00048131330248644586</Real>
+    <Real Name="Cell 15 2 0">0.0015088774499999646</Real>
+    <Real Name="Cell 15 2 1">0.0023320396916860098</Real>
+    <Real Name="Cell 15 2 12">5.7323125467929433e-07</Real>
+    <Real Name="Cell 15 2 13">0.0001732657630702686</Real>
+    <Real Name="Cell 15 2 2">0.0006504294490677603</Real>
+    <Real Name="Cell 15 2 3">1.2375123417960267e-05</Real>
+    <Real Name="Cell 15 3 0">5.405856066777588e-06</Real>
+    <Real Name="Cell 15 3 1">3.8719994422243238e-06</Real>
+    <Real Name="Cell 15 3 12">4.4439746109613956e-09</Real>
+    <Real Name="Cell 15 3 13">1.1503469354496859e-06</Real>
+    <Real Name="Cell 15 3 2">1.0591356937675844e-06</Real>
+    <Real Name="Cell 15 3 3">5.8269701954469626e-08</Real>
+    <Real Name="Cell 2 0 0">0.040625813709178789</Real>
+    <Real Name="Cell 2 0 1">0.084015008537974195</Real>
+    <Real Name="Cell 2 0 12">1.4395045432757447e-05</Real>
+    <Real Name="Cell 2 0 13">0.0046318611172860708</Real>
+    <Real Name="Cell 2 0 2">0.041226699996398185</Real>
+    <Real Name="Cell 2 0 3">0.0021350022287386504</Real>
+    <Real Name="Cell 2 1 0">0.087500991579959289</Real>
+    <Real Name="Cell 2 1 1">0.27995934114036453</Real>
+    <Real Name="Cell 2 1 12">3.5352713008578628e-05</Real>
+    <Real Name="Cell 2 1 13">0.010015618764865668</Real>
+    <Real Name="Cell 2 1 2">0.1812389896939044</Real>
+    <Real Name="Cell 2 1 3">0.010533837953474703</Real>
+    <Real Name="Cell 2 10 0">1.2295408248439449e-05</Real>
+    <Real Name="Cell 2 10 1">3.0339165012812593e-05</Real>
+    <Real Name="Cell 2 10 12">4.1108094831462798e-08</Real>
+    <Real Name="Cell 2 10 13">1.8598000276005069e-06</Real>
+    <Real Name="Cell 2 10 2">1.1585484572586802e-05</Real>
+    <Real Name="Cell 2 10 3">2.3096169933849104e-07</Real>
+    <Real Name="Cell 2 11 0">0.0030498232656309106</Real>
+    <Real Name="Cell 2 11 1">0.0055591865991883203</Real>
+    <Real Name="Cell 2 11 12">9.2099448479112184e-07</Real>
+    <Real Name="Cell 2 11 13">0.00022805013971235384</Real>
+    <Real Name="Cell 2 11 2">0.0015605236747233554</Real>
+    <Real Name="Cell 2 11 3">2.9090527807077e-05</Real>
+    <Real Name="Cell 2 2 0">0.030121822553206216</Real>
+    <Real Name="Cell 2 2 1">0.1366237432949281</Real>
+    <Real Name="Cell 2 2 12">1.0006354474424625e-05</Real>
+    <Real Name="Cell 2 2 13">0.0026541137673896931</Real>
+    <Real Name="Cell 2 2 2">0.095955738935507767</Real>
+    <Real Name="Cell 2 2 3">0.0056659709718522317</Real>
+    <Real Name="Cell 2 3 0">0.00073209711496004671</Real>
+    <Real Name="Cell 2 3 1">0.0047165094522298324</Real>
+    <Real Name="Cell 2 3 12">8.8392019854933863e-08</Real>
+    <Real Name="Cell 2 3 13">2.3022976924478868e-05</Real>
+    <Real Name="Cell 2 3 2">0.0034395858578678963</Real>
+    <Real Name="Cell 2 3 3">0.00020367148183421469</Real>
+    <Real Name="Cell 3 0 0">0.0003661984668618443</Real>
+    <Real Name="Cell 3 0 1">0.002164211719487582</Real>
+    <Real Name="Cell 3 0 12">6.7977476826294636e-08</Real>
+    <Real Name="Cell 3 0 13">1.7671876473723508e-05</Real>
+    <Real Name="Cell 3 0 2">0.0015670968376371843</Real>
+    <Real Name="Cell 3 0 3">9.276477113116189e-05</Real>
+    <Real Name="Cell 3 1 0">0.0016730249535423143</Real>
+    <Real Name="Cell 3 1 1">0.010978815974394443</Real>
+    <Real Name="Cell 3 1 12">1.7735358954405033e-07</Real>
+    <Real Name="Cell 3 1 13">4.6249722312180192e-05</Real>
+    <Real Name="Cell 3 1 2">0.0080178343029408614</Real>
+    <Real Name="Cell 3 1 3">0.00047479546759315297</Real>
+    <Real Name="Cell 3 10 0">1.0320373288070382e-12</Real>
+    <Real Name="Cell 3 10 1">1.2559085583563765e-12</Real>
+    <Real Name="Cell 3 10 13">7.1632319848825693e-14</Real>
+    <Real Name="Cell 3 10 2">1.4741735482792626e-13</Real>
+    <Real Name="Cell 3 10 3">6.8535280201668092e-18</Real>
+    <Real Name="Cell 3 11 0">2.1812154515054451e-06</Real>
+    <Real Name="Cell 3 11 1">5.7968051333341748e-06</Real>
+    <Real Name="Cell 3 11 12">1.2601424338403641e-09</Real>
+    <Real Name="Cell 3 11 13">3.2764590794314332e-07</Real>
+    <Real Name="Cell 3 11 2">3.7483831916567717e-06</Real>
+    <Real Name="Cell 3 11 3">2.2062577452847202e-07</Real>
+    <Real Name="Cell 3 2 0">0.00084912326449832843</Real>
+    <Real Name="Cell 3 2 1">0.0058962434130082376</Real>
+    <Real Name="Cell 3 2 12">5.0364408583608842e-08</Real>
+    <Real Name="Cell 3 2 13">1.3217118177350325e-05</Real>
+    <Real Name="Cell 3 2 2">0.0043241931216108833</Real>
+    <Real Name="Cell 3 2 3">0.0002561136632794821</Real>
+    <Real Name="Cell 3 3 0">2.8919513896233678e-05</Real>
+    <Real Name="Cell 3 3 1">0.00021118932926619737</Real>
+    <Real Name="Cell 3 3 12">4.4489936315486652e-10</Real>
+    <Real Name="Cell 3 3 13">1.2162671162606602e-07</Real>
+    <Real Name="Cell 3 3 2">0.00015543108101979052</Real>
+    <Real Name="Cell 3 3 3">9.2072618881996928e-06</Real>
+  </NonZeroGridValues>
+</ReferenceData>

@@ -136,6 +136,17 @@ const std::unordered_map<std::string, TestSystem> c_testSystems = {
                 { 1.28F, 0.46F, 0.38F },
         },
         ChargesVector{ 1.08F, 2.09F, 1.1F, 4.13F, 3.31F, 2.8F, 5.83F, 5.09F, 6.1F, 2.86F, 0.24F, 5.76F, 5.19F } } },
+    // Clustered just below the origin, so that with all test boxes and grids their
+    // contributions wrap around the grid in all dimensions
+    { "5 atoms near boundary",
+      { CoordinatesVector{
+                { -0.11F, -0.08F, -0.02F },
+                { -0.47F, -0.31F, -0.13F },
+                { -0.89F, -0.53F, -0.23F },
+                { -0.32F, -0.16F, -0.19F },
+                { -0.68F, -0.41F, -0.06F },
+        },
+        ChargesVector{ 2.37F, 1.42F, 3.05F, 0.86F, 4.21F } } },
 };
 
 /* Valid input instances */
@@ -476,7 +487,8 @@ const auto c_inputBoxNames = ::testing::Values("rect", "tric");
 //! Moved out from instantiations for readability
 const auto c_inputGridNames = ::testing::Values("first", "second");
 //! Moved out from instantiations for readability
-const auto c_inputTestSystemNames = ::testing::Values("1 atom", "2 atoms", "13 atoms");
+const auto c_inputTestSystemNames =
+        ::testing::Values("1 atom", "2 atoms", "13 atoms", "5 atoms near boundary");
 //! Moved out from instantiations for readability
 const std::array<ThreadsPerAtom, 2> c_inputThreadsPerAtomValues = { ThreadsPerAtom::Order,
                                                                     ThreadsPerAtom::OrderSquared };

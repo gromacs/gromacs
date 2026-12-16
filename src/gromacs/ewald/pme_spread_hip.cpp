@@ -57,6 +57,76 @@ template<int parallelExecutionWidth>
 static constexpr int sc_spreadMaxThreadsPerBlock =
         sc_spreadHipMaxWarpsPerBlock<parallelExecutionWidth> * parallelExecutionWidth;
 
+/*! \brief Adds the contributions of the atom of this thread to \p grid.
+ *
+ * \tparam     order            PME interpolation order.
+ * \tparam     atomsPerWarp     Number of atoms processed by a warp.
+ * \tparam     threadsPerAtom   How many threads work on each atom.
+ * \tparam     wrapX            Whether the X indices should be wrapped at \p nx.
+ * \tparam     wrapY            Whether the Y indices should be wrapped at \p ny.
+ *
+ * \param[in,out] grid             Grid to add the contributions to.
+ * \param[in]     pny              Padded size in Y of \p grid.
+ * \param[in]     pnz              Padded size in Z of \p grid.
+ * \param[in]     xBase            First X index the atom contributes to.
+ * \param[in]     yBase            First Y index the atom contributes to.
+ * \param[in]     z                Z index this thread contributes to.
+ * \param[in]     nx               Grid size in X.
+ * \param[in]     ny               Grid size in Y.
+ * \param[in]     atomCharge       Atom charge/coefficient.
+ * \param[in]     thetaZ           Spline value in Z of this thread.
+ * \param[in]     sm_theta         Atom spline values in shared memory.
+ * \param[in]     splineIndexBase  Index of the atom spline values in \p sm_theta.
+ */
+template<int order, int atomsPerWarp, ThreadsPerAtom threadsPerAtom, bool wrapX, bool wrapY>
+__device__ __forceinline__ void spreadAtomOntoGrid(float* __restrict__ grid,
+                                                   const int   pny,
+                                                   const int   pnz,
+                                                   const int   xBase,
+                                                   const int   yBase,
+                                                   const int   z,
+                                                   const int   nx,
+                                                   const int   ny,
+                                                   const float atomCharge,
+                                                   const float thetaZ,
+                                                   const float* __restrict__ sm_theta,
+                                                   const int splineIndexBase)
+{
+    /* loop not used if order*order threads per atom */
+    const int ithyMin = (threadsPerAtom == ThreadsPerAtom::Order) ? 0 : threadIdx.y;
+    const int ithyMax = (threadsPerAtom == ThreadsPerAtom::Order) ? order : threadIdx.y + 1;
+    for (int ithy = ithyMin; ithy < ithyMax; ithy++)
+    {
+        int iy = yBase + ithy;
+        if (wrapY & (iy >= ny))
+        {
+            iy -= ny;
+        }
+
+        const int splineIndexY = getSplineParamIndex<order, atomsPerWarp>(splineIndexBase, YY, ithy);
+        float       thetaY = sm_theta[splineIndexY];
+        const float Val    = thetaZ * thetaY * atomCharge;
+        GMX_DEVICE_ASSERT(isfinite(Val));
+        const int offset = iy * pnz + z;
+
+#pragma unroll
+        for (int ithx = 0; (ithx < order); ithx++)
+        {
+            int ix = xBase + ithx;
+            if (wrapX & (ix >= nx))
+            {
+                ix -= nx;
+            }
+            const int cellIndex = ix * pny * pnz + offset;
+            const int splineIndexX = getSplineParamIndex<order, atomsPerWarp>(splineIndexBase, XX, ithx);
+            const float thetaX = sm_theta[splineIndexX];
+            GMX_DEVICE_ASSERT(isfinite(thetaX));
+            GMX_DEVICE_ASSERT(isfinite(grid[cellIndex]));
+            atomicAdd(grid + cellIndex, thetaX * Val);
+        }
+    }
+}
+
 /*! \brief
  * Charge spreading onto the grid.
  * This corresponds to the CPU function spread_coefficients_bsplines_thread().
@@ -118,40 +188,8 @@ __device__ __forceinline__ void spread_charges(const PmeGpuKernelParams kernelPa
         const int splineIndexZ = getSplineParamIndex<order, atomsPerWarp>(splineIndexBase, ZZ, ithz);
         const float thetaZ = sm_theta[splineIndexZ];
 
-        /* loop not used if order*order threads per atom */
-        const int ithyMin = (threadsPerAtom == ThreadsPerAtom::Order) ? 0 : threadIdx.y;
-        const int ithyMax = (threadsPerAtom == ThreadsPerAtom::Order) ? order : threadIdx.y + 1;
-        for (int ithy = ithyMin; ithy < ithyMax; ithy++)
-        {
-            int iy = iyBase + ithy;
-            if (wrapY & (iy >= ny))
-            {
-                iy -= ny;
-            }
-
-            const int splineIndexY = getSplineParamIndex<order, atomsPerWarp>(splineIndexBase, YY, ithy);
-            float       thetaY = sm_theta[splineIndexY];
-            const float Val    = thetaZ * thetaY * (*atomCharge);
-            GMX_DEVICE_ASSERT(isfinite(Val));
-            const int offset = iy * pnz + iz;
-
-#pragma unroll
-            for (int ithx = 0; (ithx < order); ithx++)
-            {
-                int ix = ixBase + ithx;
-                if (wrapX & (ix >= nx))
-                {
-                    ix -= nx;
-                }
-                const int gridIndexGlobal = ix * pny * pnz + offset;
-                const int splineIndexX =
-                        getSplineParamIndex<order, atomsPerWarp>(splineIndexBase, XX, ithx);
-                const float thetaX = sm_theta[splineIndexX];
-                GMX_DEVICE_ASSERT(isfinite(thetaX));
-                GMX_DEVICE_ASSERT(isfinite(gm_grid[gridIndexGlobal]));
-                atomicAdd(gm_grid + gridIndexGlobal, thetaX * Val);
-            }
-        }
+        spreadAtomOntoGrid<order, atomsPerWarp, threadsPerAtom, wrapX, wrapY>(
+                gm_grid, pny, pnz, ixBase, iyBase, iz, nx, ny, *atomCharge, thetaZ, sm_theta, splineIndexBase);
     }
 }
 
