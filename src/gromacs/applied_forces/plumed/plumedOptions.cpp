@@ -90,6 +90,11 @@ void PlumedOptionProvider::setComm(const t_commrec& cr)
     opts_.cr_ = &cr;
 }
 
+void PlumedOptionProvider::setMultiSim(const gmx_multisim_t* ms)
+{
+    opts_.ms_ = ms;
+}
+
 bool PlumedOptionProvider::active() const
 {
     return opts_.active_;
