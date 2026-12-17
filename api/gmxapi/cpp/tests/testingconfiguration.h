@@ -86,10 +86,10 @@ public:
     {
         // For files that will always be generated, let's explicitly set the names so that
         // TestFileManager will clean them up properly.
-        runner_.groOutputFileName_ = fileManager_.getTemporaryFilePath("confout.gro");
-        runner_.cptOutputFileName_ = fileManager_.getTemporaryFilePath("state.cpt");
+        runner_.groOutputFileName_ = fileManager_.getTemporaryFilePath("confout.gro").string();
+        runner_.cptOutputFileName_ = fileManager_.getTemporaryFilePath("state.cpt").string();
         runner_.reducedPrecisionTrajectoryFileName_ =
-                fileManager_.getTemporaryFilePath("traj_comp.xtc");
+                fileManager_.getTemporaryFilePath("traj_comp.xtc").string();
     }
 
     /* \brief

@@ -227,7 +227,7 @@ TEST_F(GmxApiTest, RunnerChainedMD)
         // file names may not be exactly as specified by command line options.
         // The suffix here works around these caveats for a particular structure
         // of this test code, but the workaround is brittle.
-        *trajectory_arg = fileManager_.getTemporaryFilePath(".part0002.xtc");
+        *trajectory_arg = fileManager_.getTemporaryFilePath(".part0002.xtc").string().c_str();
 
         context->setMDArgs(args);
         auto session = system.launch(context);
