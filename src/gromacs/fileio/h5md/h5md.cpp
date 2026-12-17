@@ -210,10 +210,10 @@ static void setupUnitsModule(const hid_t modulesGroup, const char* unitSystem = 
 static void setupBiophysicsModule(const hid_t modulesGroup)
 {
     // Only the major and minor versions are stored: files following version
-    // 1.0.0-alpha.1 of the specification carry { 1, 0 }
+    // 1.0.0-alpha.1 of the specification carry { 0, 1 } to distinguish from a stable release
     constexpr char name[]    = "biophysics";
-    constexpr int  version[] = { 1, 0 };
-    constexpr char url[]     = "https://gromacs.gitlab.io/h5md-biophysics/";
+    constexpr int  version[] = { 0, 1 };
+    constexpr char url[]     = "https://gitlab.com/gromacs/h5md-biophysics/-/tree/v0.1";
 
     const auto [group, groupGuard] = makeH5mdGroupGuard(createGroup(modulesGroup, name));
     setAttributeVector(group, c_h5mdVersionAttributeKey, constArrayRefFromArray(version, 2));

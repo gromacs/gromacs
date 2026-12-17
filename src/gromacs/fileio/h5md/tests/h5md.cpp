@@ -342,11 +342,11 @@ TEST_F(H5mdIoTest, SetupFileFromInputWritesModuleInformation)
     EXPECT_EQ(getAttributeVector<int>(unitsGroup, "version").value(), (std::vector<int>{ 1, 0 }))
             << "units module specification version should be 1.0";
 
-    // Check that the file declares the biophysics module, version 1.0.0-alpha.1
+    // Check that the file declares the biophysics module, with unstable version 0.1
     const auto [biophysicsGroup, biophysicsGroupGuard] =
             makeH5mdGroupGuard(openGroup(fileid(), "/h5md/modules/biophysics"));
     EXPECT_THAT(getAttributeVector<int>(biophysicsGroup, "version"),
-                ::testing::Optional(std::vector<int>{ 1, 0 }));
+                ::testing::Optional(std::vector<int>{ 0, 1 }));
 }
 
 TEST_F(H5mdIoTest, SetupFileFromInputCreatesParticlesGroup)
