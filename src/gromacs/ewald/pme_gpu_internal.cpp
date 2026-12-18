@@ -1994,9 +1994,8 @@ void pme_gpu_spread(PmeGpu*                        pmeGpu,
                 std::tie(kernelParamsPtr->pipelineAtomStart, kernelParamsPtr->pipelineAtomEnd) =
                         pmeCoordinateReceiverGpu->ppCommAtomRange(senderIndex);
 
-                const int pipelineBlockCount = static_cast<int>(std::ceil(
-                        static_cast<float>(kernelParamsPtr->pipelineAtomEnd - kernelParamsPtr->pipelineAtomStart)
-                        / atomsPerBlock));
+                const int pipelineBlockCount = gmx::divideRoundUp(
+                        kernelParamsPtr->pipelineAtomEnd - kernelParamsPtr->pipelineAtomStart, atomsPerBlock);
                 if (pipelineBlockCount > 0)
                 {
                     auto pipelineDimGrid = pmeGpuCreateGrid(pmeGpu, pipelineBlockCount);
@@ -2056,6 +2055,9 @@ void pme_gpu_spread(PmeGpu*                        pmeGpu,
         }
         else // pipelining is not in use (but multiple stages can exist)
         {
+            kernelParamsPtr->pipelineAtomStart = 0;
+            kernelParamsPtr->pipelineAtomEnd   = 0;
+
             if (useGpuDirectComm) // Sync all PME-PP communications to PME stream
             {
                 wallcycle_start(wcycle, WallCycleCounter::WaitGpuPmePPRecvX);
