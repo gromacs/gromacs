@@ -153,6 +153,27 @@ inline void spread_charges(const float                  atomCharge,
     }
 }
 
+/*! \brief Loads the charges of the atoms of the work-group to local memory
+ *
+ * The first \p atomsPerWorkGroup threads of the work-group each load the charge of one atom.
+ *
+ * \tparam     atomsPerWorkGroup  Number of atoms processed by a work-group
+ * \param[out] sm_destination     Local memory array for output
+ * \param[in]  gm_source          Global memory array with the charges of all atoms
+ * \param[in]  localIndex         Index of this thread in the work-group, and of its element in \p sm_destination
+ * \param[in]  atomIndex          Index in \p gm_source of the atom whose charge this thread loads
+ */
+template<int atomsPerWorkGroup>
+static inline void stageSpreadAtomCharges(sycl::local_ptr<float> sm_destination,
+                                          const float* __restrict__ gm_source,
+                                          const int localIndex,
+                                          const int atomIndex)
+{
+    if (localIndex < atomsPerWorkGroup)
+    {
+        sm_destination[localIndex] = gm_source[atomIndex];
+    }
+}
 
 /*! \brief
  * A spline computation and charge spreading kernel function.
@@ -268,16 +289,30 @@ auto pmeSplineAndSpreadKernel(CommandGroupHandler cgh,
             return;
         }
 
+        /* The end of the atoms of this kernel launch. The work-groups of a pipeline stage
+         * start at its first atom, so the last work-group can extend past the atom buffers,
+         * which are only padded to whole work-groups from atom 0. */
+        const int atomIndexEnd = (pipeliningParams.usePipeline && pipeliningParams.pipelineAtomEnd < nAtoms)
+                                         ? pipeliningParams.pipelineAtomEnd
+                                         : nAtoms;
+        // Threads for atoms at and after the end use the data of the first atom of the work-group
+        const auto validAtomIndex = [atomIndexOffset, atomIndexEnd](const int atomIndex)
+        { return (atomIndex < atomIndexEnd) ? atomIndex : atomIndexOffset; };
+        // The atom of this thread
+        const int atomIndexData = validAtomIndex(atomIndexGlobal);
+        // The atom whose charge this thread stages to local memory, thread i of the work-group that of atom i
+        const int atomIndexStaged = validAtomIndex(atomIndexOffset + threadLocalId);
+
         /* Charges, required for both spline and spread */
-        pmeGpuStageAtomData<float, atomsPerBlock, 1>(
-                sm_coefficients, gm_coefficients_0 + pipeliningParams.pipelineAtomStart, itemIdx);
+        stageSpreadAtomCharges<atomsPerBlock>(
+                sm_coefficients, gm_coefficients_0, threadLocalId, atomIndexStaged);
         itemIdx.barrier(fence_space::local_space);
         const float atomCharge = sm_coefficients[atomIndexLocal];
 
         if constexpr (computeSplines)
         {
             // SYCL-TODO: Use prefetching? Issue #4153.
-            const Float3 atomX = gm_coordinates[atomIndexGlobal];
+            const Float3 atomX = gm_coordinates[atomIndexData];
             // This declaration works on the device.
             typename FractCoords::DeviceStorage sm_fractCoordsDeviceStorage;
             calculateSplines<order, atomsPerBlock, atomsPerWarp, false, writeGlobal, numGrids, subGroupSize>(
@@ -316,33 +351,22 @@ auto pmeSplineAndSpreadKernel(CommandGroupHandler cgh,
         }
 
         /* Spreading */
-        if (spreadCharges && atomIndexGlobal < nAtoms)
+        if (spreadCharges && atomIndexGlobal < atomIndexEnd)
         {
-            if (!pipeliningParams.usePipeline || (atomIndexGlobal < pipeliningParams.pipelineAtomEnd))
-            {
-                spread_charges<order, wrapX, wrapY, threadsPerAtom, subGroupSize>(
-                        atomCharge, realGridSize, realGridSizePadded, gm_realGrid_0, sm_gridlineIndices, sm_theta, itemIdx);
-            }
+            spread_charges<order, wrapX, wrapY, threadsPerAtom, subGroupSize>(
+                    atomCharge, realGridSize, realGridSizePadded, gm_realGrid_0, sm_gridlineIndices, sm_theta, itemIdx);
         }
         if constexpr (numGrids == 2 && spreadCharges)
         {
             itemIdx.barrier(fence_space::local_space);
-            pmeGpuStageAtomData<float, atomsPerBlock, 1>(
-                    sm_coefficients, gm_coefficients_1 + pipeliningParams.pipelineAtomStart, itemIdx);
+            stageSpreadAtomCharges<atomsPerBlock>(
+                    sm_coefficients, gm_coefficients_1, threadLocalId, atomIndexStaged);
             itemIdx.barrier(fence_space::local_space);
             const float atomCharge = sm_coefficients[atomIndexLocal];
-            if (atomIndexGlobal < nAtoms)
+            if (atomIndexGlobal < atomIndexEnd)
             {
-                if (!pipeliningParams.usePipeline || (atomIndexGlobal < pipeliningParams.pipelineAtomEnd))
-                {
-                    spread_charges<order, wrapX, wrapY, threadsPerAtom, subGroupSize>(atomCharge,
-                                                                                      realGridSize,
-                                                                                      realGridSizePadded,
-                                                                                      gm_realGrid_1,
-                                                                                      sm_gridlineIndices,
-                                                                                      sm_theta,
-                                                                                      itemIdx);
-                }
+                spread_charges<order, wrapX, wrapY, threadsPerAtom, subGroupSize>(
+                        atomCharge, realGridSize, realGridSizePadded, gm_realGrid_1, sm_gridlineIndices, sm_theta, itemIdx);
             }
         }
     };
