@@ -58,7 +58,7 @@
 #include "gromacs/utility/stringutil.h"
 
 #if GMX_NVSHMEM
-#    include <nvshmem.h>
+#    include <nvshmem_host.h>
 #endif
 
 /*! \brief

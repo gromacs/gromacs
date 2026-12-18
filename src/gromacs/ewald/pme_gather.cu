@@ -49,6 +49,7 @@
 #include "pme_gpu_calculate_splines.cuh"
 #include "pme_grid.h"
 #if GMX_NVSHMEM
+#    include <nvshmem.h>
 #    include <nvshmemx.h>
 #endif
 

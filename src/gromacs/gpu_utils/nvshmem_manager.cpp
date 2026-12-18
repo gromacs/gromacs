@@ -51,7 +51,7 @@
 #include "gromacs/utility/gmxassert.h"
 #include "gromacs/utility/logger.h"
 #if GMX_NVSHMEM
-#    include <nvshmem.h>
+#    include <nvshmem_host.h>
 #endif
 
 namespace gmx

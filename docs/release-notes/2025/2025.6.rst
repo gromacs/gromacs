@@ -1,7 +1,7 @@
 GROMACS 2025.6 release notes
 ----------------------------
 
-This version was released on TODO, 2026. These release notes
+This version was released on December 17th, 2026. These release notes
 document the changes that have taken place in |Gromacs| since the
 previous 2025.5 version, to fix known issues. It also incorporates all
 fixes made in version 2024.6 and earlier, which you can find described
@@ -16,6 +16,16 @@ in the :ref:`release-notes`.
 Fixes where mdrun could behave incorrectly
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Fix incorrect virial and pressure with perturbed atoms
+""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With free-energy calculations, perturbed non-bonded interactions would have
+incorrect virial contributions when interacting over a periodic boundary.
+This led to incorrect pressures. The effect would be small when only a few
+atoms were perturbed. This bug has been present in release 2025.0 to 2026.4.
+
+:issue:`5730`
+
 Fix race condition with stale shift vectors in GPU non-local nonbonded kernel
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
@@ -27,7 +37,6 @@ interacting across a periodic boundary. The effect is expected to be minor
 in well-equilibrated systems.
 
 :issue:`5724`
-:issue:`5833`
 
 Fix race condition with GPU graphs and x/v output
 """""""""""""""""""""""""""""""""""""""""""""""""
@@ -64,11 +73,52 @@ only with ``gmx grompp -v``.
 
 :issue:`5789`
 
+Avoid losing PME force contribution on force-output steps with staged PP-PME communication
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With multiple GPUs, a separate PME rank, staged PP-PME communications, and force-output
+used on non-virial steps, the forces on these steps were lacking the PME contribution.
+This affected both forces written to trajectory files and dynamics on these steps.
+
+:issue:`5844`
+
+Fixed incorrect LJ-PME forces and energies for perturbed particles
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+In the free-energy non-bonded kernel, the indexing of the coefficient buffer for
+LJ-PME grid corrections was incorrect. This meant that forces and energies were incorrect.
+In addition, the coefficient buffer for LJ-PME grid corrections was not allocated sufficiently
+large, which meant that LJ forces and energies could be random, depending on whether the memory
+accessed was used for other data. And finally, the PME grids were mixed up for computing the
+B-state forces and energies. These issues have been present in versions 2025.0 to 2026.4.
+
+:issue:`5716`
+
+Fixed PLUMED acting on a single simulation with ``mdrun -multidir``
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+With ``mdrun -multidir`` and ``-plumed``, PLUMED was not given the
+communicator between the simulations, so each simulation acted as if it
+were the only one. PLUMED biases that couple simulations, such as
+``ENSEMBLE`` or multiple-walker metadynamics, then silently acted on each
+simulation alone. Such runs now also checkpoint and stop at the same step
+in all simulations. This has been present in versions 2025.0 to 2026.4.
+
+:issue:`5684`
+
 Fixes for ``gmx`` tools
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 Fixes that affect portability
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Fix compilation error with Clang and CUDA build
+"""""""""""""""""""""""""""""""""""""""""""""""
+
+A compilation error was encountered for certain combinations of
+Clang and CUDA versions.
+
+:issue:`5857`
 
 Miscellaneous
 ^^^^^^^^^^^^^

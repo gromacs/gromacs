@@ -194,6 +194,17 @@ in all simulations. This has been present in versions 2025.0 to 2026.4.
 
 :issue:`5684`
 
+Fixed out-of-bounds reads in PME spread on GPUs with PP-PME pipelining
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+When a separate PME rank received coordinates directly from several PP
+ranks on GPUs, the spline and spread kernel could read atom data past the
+end of its buffers, which occasionally caused a GPU memory access fault.
+This has been present with CUDA since version 2022.0, with SYCL since
+2024.0 and with HIP since 2026.0.
+
+:issue:`5845`
+
 Fixed ``mdrun -plumed`` hanging at checkpoints with more than one rank
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
@@ -297,6 +308,12 @@ nonbonded kernel called sub-group shuffles from only part of a sub-group
 when reducing shift forces, which is undefined behavior in SYCL. No
 incorrect results have been observed on supported hardware. The shuffles
 are now called by the whole sub-group.
+
+Fix compilation error with NVSHMEM 3.6 and newer
+""""""""""""""""""""""""""""""""""""""""""""""""
+
+Enable separable compilation for ``gpuforcereduction_impl_internal.cu``.
+Use more specific headers.
 
 Miscellaneous
 ^^^^^^^^^^^^^

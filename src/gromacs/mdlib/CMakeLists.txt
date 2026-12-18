@@ -92,7 +92,6 @@ set(MDLIB_SOURCES ${MDLIB_SOURCES} PARENT_SCOPE)
 if(GMX_GPU_CUDA)
     gmx_add_libgromacs_sources(
        gpuforcereduction_impl.cpp
-       gpuforcereduction_impl_internal.cu
        leapfrog_gpu.cpp
        leapfrog_gpu_internal.cu
        lincs_gpu.cpp
@@ -110,6 +109,12 @@ if(GMX_GPU_CUDA)
     # the CI build that does clang-tidy analysis of a CUDA build.
     if (NOT GMX_CLANG_TIDY)
        gmx_add_libgromacs_sources(lincs_gpu_internal.cu)
+    endif()
+
+    if(NOT GMX_NVSHMEM)
+       # With NVSHMEM this kernel calls device APIs and needs separable
+       # compilation, see mdlib_gpuforcereduction_gpu below
+       gmx_add_libgromacs_sources(gpuforcereduction_impl_internal.cu)
     endif()
     _gmx_add_files_to_property(CUDA_SOURCES
        gpuforcereduction_impl.cpp
@@ -220,6 +225,24 @@ target_link_libraries(mdlib INTERFACE
 #target_link_libraries(mdlib PRIVATE tng_io)
 # TODO: Explicitly link specific modules.
 #target_link_libraries(mdlib PRIVATE legacy_modules)
+
+
+# NVSHMEM-specific static library for separable compilation
+if(GMX_NVSHMEM AND GMX_GPU_CUDA)
+    gmx_add_library_for_nvshmem(
+        TARGET_NAME mdlib_gpuforcereduction_gpu
+        STATIC
+        SOURCES gpuforcereduction_impl_internal.cu
+        PRIVATE_TARGET_DEPENDENCIES
+            legacy_api
+            gpu_utils
+            math
+            timing
+            utility
+    )
+    # Link the separable library into mdlib
+    target_link_libraries(mdlib INTERFACE mdlib_gpuforcereduction_gpu)
+endif()
 
 if (BUILD_TESTING)
     add_subdirectory(tests)

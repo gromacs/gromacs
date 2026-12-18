@@ -148,6 +148,29 @@ __device__ __forceinline__ void spread_charges(const PmeGpuKernelParams kernelPa
     }
 }
 
+/*! \brief Loads the charges or coordinates of the atoms of the block to shared memory
+ *
+ * The first \p atomsPerBlock threads of the block each load the data of one atom.
+ *
+ * \tparam     T                 Data type
+ * \tparam     atomsPerBlock     Number of atoms processed by a block
+ * \param[out] sm_destination    Shared memory array for output
+ * \param[in]  gm_source         Global memory array with the data of all atoms
+ * \param[in]  threadLocalIndex  Index of this thread in the block, and of its element in \p sm_destination
+ * \param[in]  atomIndex         Index in \p gm_source of the atom whose data this thread loads
+ */
+template<typename T, int atomsPerBlock>
+static __device__ __forceinline__ void stageSpreadAtomData(T* __restrict__ sm_destination,
+                                                           const T* __restrict__ gm_source,
+                                                           const int threadLocalIndex,
+                                                           const int atomIndex)
+{
+    if (threadLocalIndex < atomsPerBlock)
+    {
+        sm_destination[threadLocalIndex] = gm_source[atomIndex];
+    }
+}
+
 /*! \brief
  * A spline computation and charge spreading kernel function.
  *
@@ -212,17 +235,33 @@ __launch_bounds__(c_spreadMaxThreadsPerBlock) CLANG_DISABLE_OPTIMIZATION_ATTRIBU
     {
         return;
     }
+
+    /* The end of the atoms of this kernel launch. The blocks of a pipeline stage start at
+     * its first atom, so the last block can extend past the atom buffers, which are only
+     * padded to whole blocks from atom 0. */
+    const int atomIndexEnd =
+            (kernelParams.usePipeline && kernelParams.pipelineAtomEnd < kernelParams.atoms.nAtoms)
+                    ? kernelParams.pipelineAtomEnd
+                    : kernelParams.atoms.nAtoms;
+    // Threads for atoms at and after the end use the data of the first atom of the block
+    const auto validAtomIndex = [atomIndexOffset, atomIndexEnd](const int atomIndex)
+    { return (atomIndex < atomIndexEnd) ? atomIndex : atomIndexOffset; };
+    // The atom of this thread
+    const int atomIndexData = validAtomIndex(atomIndexGlobal);
+    // The atom whose data this thread stages to shared memory, thread i of the block that of atom i
+    const int atomIndexStaged = validAtomIndex(atomIndexOffset + threadLocalId);
+
     /* Charges, required for both spline and spread */
     if constexpr (c_useAtomDataPrefetch)
     {
-        pme_gpu_stage_atom_data<float, atomsPerBlock, 1>(
-                sm_coefficients, &kernelParams.atoms.d_coefficients[0][kernelParams.pipelineAtomStart]);
+        stageSpreadAtomData<float, atomsPerBlock>(
+                sm_coefficients, kernelParams.atoms.d_coefficients[0], threadLocalId, atomIndexStaged);
         __syncthreads();
         atomCharge = sm_coefficients[atomIndexLocal];
     }
     else
     {
-        atomCharge = kernelParams.atoms.d_coefficients[0][atomIndexGlobal];
+        atomCharge = kernelParams.atoms.d_coefficients[0][atomIndexData];
     }
 
     if constexpr (computeSplines)
@@ -234,14 +273,14 @@ __launch_bounds__(c_spreadMaxThreadsPerBlock) CLANG_DISABLE_OPTIMIZATION_ATTRIBU
             __shared__ float3 sm_coordinates[atomsPerBlock];
 
             /* Staging coordinates */
-            pme_gpu_stage_atom_data<float3, atomsPerBlock, 1>(
-                    sm_coordinates, gm_coordinates + kernelParams.pipelineAtomStart);
+            stageSpreadAtomData<float3, atomsPerBlock>(
+                    sm_coordinates, gm_coordinates, threadLocalId, atomIndexStaged);
             __syncthreads();
             atomX = sm_coordinates[atomIndexLocal];
         }
         else
         {
-            atomX = gm_coordinates[atomIndexGlobal];
+            atomX = gm_coordinates[atomIndexData];
         }
         calculate_splines<order, atomsPerBlock, atomsPerWarp, false, writeGlobal, numGrids>(
                 kernelParams, atomIndexOffset, atomX, atomCharge, sm_theta, &dtheta, sm_gridlineIndices);
@@ -265,8 +304,7 @@ __launch_bounds__(c_spreadMaxThreadsPerBlock) CLANG_DISABLE_OPTIMIZATION_ATTRIBU
     /* Spreading */
     if constexpr (spreadCharges)
     {
-        if (atomIndexGlobal < kernelParams.atoms.nAtoms
-            && (!kernelParams.usePipeline || (atomIndexGlobal < kernelParams.pipelineAtomEnd)))
+        if (atomIndexGlobal < atomIndexEnd)
         {
             spread_charges<order, wrapX, wrapY, 0, threadsPerAtom>(
                     kernelParams, &atomCharge, sm_gridlineIndices, sm_theta);
@@ -277,19 +315,18 @@ __launch_bounds__(c_spreadMaxThreadsPerBlock) CLANG_DISABLE_OPTIMIZATION_ATTRIBU
         __syncthreads();
         if constexpr (c_useAtomDataPrefetch)
         {
-            pme_gpu_stage_atom_data<float, atomsPerBlock, 1>(
-                    sm_coefficients, &kernelParams.atoms.d_coefficients[1][kernelParams.pipelineAtomStart]);
+            stageSpreadAtomData<float, atomsPerBlock>(
+                    sm_coefficients, kernelParams.atoms.d_coefficients[1], threadLocalId, atomIndexStaged);
             __syncthreads();
             atomCharge = sm_coefficients[atomIndexLocal];
         }
         else
         {
-            atomCharge = kernelParams.atoms.d_coefficients[1][atomIndexGlobal];
+            atomCharge = kernelParams.atoms.d_coefficients[1][atomIndexData];
         }
         if constexpr (spreadCharges)
         {
-            if (atomIndexGlobal < kernelParams.atoms.nAtoms
-                && (!kernelParams.usePipeline || (atomIndexGlobal < kernelParams.pipelineAtomEnd)))
+            if (atomIndexGlobal < atomIndexEnd)
             {
                 spread_charges<order, wrapX, wrapY, 1, threadsPerAtom>(
                         kernelParams, &atomCharge, sm_gridlineIndices, sm_theta);
