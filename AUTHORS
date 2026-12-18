@@ -2,42 +2,44 @@ CURRENT CONTRIBUTORS
 ====================
 Mark Abraham
 Andrey Alekseenko
+Amr Alhossary
 Brian Andrews
 Paul Bauer
 Cathrine Bergh
-Hugh Bird
-Eliane Briand
+Kevin Boyd
 Ania Brown
 Yiqi Chen
 Mahesh Doijade
 Giacomo Fiorin
 Stefan Fleischmann
+Tye Gonzalez
 Sergey Gorelov
 Gilles Gouaillardet
 Alan Gray
-Farzaneh Jalalypour
+Dylan Holdren
+Michael Holmboe
+Mahdi Jafarkhani
 Petter Johansson
+Thomas D. Kühne
+Gauranga Kumar
 Carsten Kutzner
 Grzegorz Łazarski
-Justin A. Lemkul
 Magnus Lundborg
 Julio Maia
-Pascal Merz
 Vedran Miletić
 Dmitry Morozov
 Lukas Müllender
+Tapio Nevalainen
+Brian Ochoa
 Szilárd Páll
-Andrea Pasquadibisceglie
-Michele Pellegrino
-Nicola Piasentin
+Jan Walther Perthold
 Daniele Rapetti
 Muhammad Umair Sadiq
 Hubert Santuz
-Michael Shirts
-Tatiana Shugaeva
+Yoel Sevi
 Alexey Shvetsov
 Bálint Soproni
-Philip Turner
+Anatoly Titov
 Alessandra Villa
 Yang Zhang
 
@@ -48,10 +50,11 @@ Rossen Apostolov
 James Barnett
 Vladimir Basov
 Herman J.C. Berendsen
+Hugh Bird
 Pär Bjelkmar
 Christian Blau
 Viacheslav Bolnykh
-Kevin Boyd
+Eliane Briand
 Aldert van Buuren
 Carlo Camilloni
 Rudi van Drunen
@@ -66,6 +69,7 @@ Vincent Hindriksen
 Victor Holanda
 M. Eric Irrgang
 Aleksei Iupinov
+Farzaneh Jalalypour
 Joe Jordan
 Christoph Junghans
 Prashanth Kanduri
@@ -75,16 +79,24 @@ Sebastian Kehl
 Sebastian Keller
 Jiri Kraus
 Per Larsson
+Justin A. Lemkul
 Viveca Lindahl
 Erik Marklund
+Pascal Merz
 Pieter Meulenhoff
 Teemu Murtola
 Julien Nabet
+Andrea Pasquadibisceglie
+Michele Pellegrino
+Nicola Piasentin
 Sander Pronk
 Roland Schulz
+Michael Shirts
+Tatiana Shugaeva
 Alfons Sijbers
 David van der Spoel
 Peter Tieleman
+Philip Turner
 Carsten Uphoff
 Jon Vincent
 Teemu Virolainen
