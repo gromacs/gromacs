@@ -50,7 +50,7 @@
 #include "gromacs/gpu_utils/vectype_ops_cuda.h"
 
 #if GMX_NVSHMEM
-#    include <nvshmemx.h>
+#    include <nvshmem.h>
 #endif
 
 namespace gmx

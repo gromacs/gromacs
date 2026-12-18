@@ -308,6 +308,11 @@ nonbonded kernel called sub-group shuffles from only part of a sub-group
 when reducing shift forces, which is undefined behavior in SYCL. No
 incorrect results have been observed on supported hardware. The shuffles
 are now called by the whole sub-group.
+Fix compilation error with NVSHMEM 3.6 and newer
+""""""""""""""""""""""""""""""""""""""""""""""""
+
+Enable separable compilation for ``gpuforcereduction_impl_internal.cu``.
+Use more specific headers.
 
 Miscellaneous
 ^^^^^^^^^^^^^

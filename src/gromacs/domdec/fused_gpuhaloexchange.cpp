@@ -64,8 +64,7 @@
 #include "halo_plan_utils.h"
 
 #if GMX_NVSHMEM
-#    include <nvshmem.h>
-#    include <nvshmemx.h>
+#    include <nvshmem_host.h>
 #endif
 
 namespace gmx

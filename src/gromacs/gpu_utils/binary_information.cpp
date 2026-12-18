@@ -51,7 +51,7 @@
 #include "gpuinfo.h"
 
 #if GMX_NVSHMEM
-#    include <nvshmem.h>
+#    include <nvshmem_host.h>
 #endif
 
 #if GMX_GPU_SYCL

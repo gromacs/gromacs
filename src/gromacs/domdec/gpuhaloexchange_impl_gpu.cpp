@@ -50,8 +50,7 @@
 #include "fused_gpuhaloexchange.h"
 
 #if GMX_NVSHMEM
-#    include <nvshmem.h>
-#    include <nvshmemx.h>
+#    include <nvshmem_host.h>
 #endif
 
 #include <cstdint>
